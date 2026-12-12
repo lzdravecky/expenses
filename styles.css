@@ -147,3 +147,5 @@
 #incomeList{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.income-settings .income-goal-row{min-height:48px}.income-settings .income-goal-edit{min-height:48px}.income-settings .income-goal-row .icon-action{margin-right:8px}
 
 .notification-status{white-space:nowrap;display:block;max-width:100%;font-size:12px;line-height:1.35;}
+
+.month-control #monthLabel{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1.2;padding:8px 5px;min-width:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}.month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
