@@ -40,7 +40,7 @@
           <div class="usage-wrap"><div><div class="chart-title">Čerpanie mesačného budgetu</div><p class="hint">Podiel minutých peňazí z nastavených kategórií.</p></div><div class="usage-ring" id="usageRing"><strong id="usageRingValue">0 %</strong><span>minuté</span></div></div>
         </section>
 
-        <section class="allocation-panel card">
+        <section class="allocation-panel card hidden" id="allocationPanel">
           <div class="allocation-heading"><div><p class="eyebrow">MESAČNÁ BILANCIA</p><h2>Príjem a voľné peniaze</h2></div><button class="text-btn" data-open-page="settings">Nastaviť príjmy a budgety ↗</button></div>
           <div class="allocation-grid">
             <div><span>Celkový príjem</span><strong id="incomeTotalInline">0 €</strong></div>
@@ -67,6 +67,7 @@
           <div class="section-heading compact"><div><p class="eyebrow">HISTÓRIA</p><h2>Posledné výdavky</h2></div><span class="muted" id="transactionCount"></span></div>
           <div class="table-head"><span>Dátum</span><span>Popis</span><span>Kategória</span><span class="right">Suma</span></div>
           <div id="transactionList" class="transaction-list"></div>
+          <button class="outline-btn hidden" id="showAllTransactions" type="button" data-expanded="false">Zobraziť všetky</button>
           <div id="emptyState" class="empty-state hidden"><div class="empty-icon">＋</div><strong>Zatiaľ tu nič nie je</strong><span>Pridaj prvý výdavok a začni sledovať svoj budget.</span><button class="outline-btn" id="emptyAddBtn">Pridať prvý výdavok</button></div>
         </section>
       </section>
@@ -101,6 +102,8 @@
   <dialog id="reminderDialog" class="modal"><form id="reminderForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">DÔLEŽITÝ FINANČNÝ TERMÍN</p><h2>Pridať pripomienku</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov<input id="reminderName" required placeholder="Napr. Koniec fixácie hypotéky"></label><div class="form-row"><label>Suma (€)<input id="reminderAmount" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Dátum<input id="reminderDate" type="date"></label></div><label>Poznámka<input id="reminderNote" maxlength="180" placeholder="Napr. preveriť ponuky bánk / poistné"></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť termín</button></div></form></dialog>
 
   <dialog id="savingDialog" class="modal"><form id="savingForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">NOVÝ FOND</p><h2>Pridať sporenie alebo investíciu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov fondu<input id="savingName" required placeholder="Napr. Rezerva, Výlety, ETF…"></label><div class="form-row"><label>Aktuálny stav (€)<input id="savingBalance" type="number" min="0" step="0.01" value="0"></label><label>Plánovaný mesačný vklad (€)<input id="savingMonthly" type="number" min="0" step="0.01" value="0"></label></div><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť fond</button></div></form></dialog>
+
+  <dialog id="creditCardLimitDialog" class="modal"><form id="creditCardLimitForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">KREDITNÁ KARTA</p><h2>Limit mesačného obratu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Limit (€)<input id="creditCardLimitInput" type="number" min="0" step="0.01" required></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť limit</button></div></form></dialog>
 
   <dialog id="incomeDialog" class="modal"><form id="incomeForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">NOVÝ ZDROJ PRÍJMU</p><h2>Pridať príjem</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov zdroja<input id="incomeName" required maxlength="50" placeholder="Napr. Môj príjem, prenájom…"></label><label>Aktuálna mesačná suma (€)<input id="incomeAmount" type="number" min="0" step="0.01" required placeholder="0,00"></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Pridať príjem</button></div></form></dialog>
   <script type="module" src="/app.js"></script>
