@@ -263,7 +263,7 @@ function openSaving(id) {
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
   $('#savingName').value = item?.name || ''; $('#savingBalance').value = item ? item.balance : ''; $('#savingMonthly').value = item ? item.monthly : '';
   $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').value = monthKey(currentMonth);
-  $('#savingContributionAmount').value = item ? ((item.contributions || []).find(entry => entry.month === monthKey(currentMonth))?.amount ?? '') : '';
+  $('#savingContributionAmount').value = '';
   $('#savingReportBtn').classList.toggle('hidden', !item);
   $('#savingContributionFields').classList.toggle('hidden', !item); $('#deleteSavingBtn').classList.toggle('hidden', !item); showDialog('#savingDialog');
 }
@@ -328,7 +328,7 @@ $('#regularForm').onsubmit = event => {
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
-  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').value; if (month) { const amount = Number($('#savingContributionAmount').value) || 0; const old = saving.contributions.find(entry => entry.month === month); if (old) old.amount = amount; else if (amount > 0) saving.contributions.push({ month, amount }); saving.contributions = saving.contributions.filter(entry => entry.amount > 0); } }
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').value; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount }); }
   else state.savings.push({ id: uid(), ...item, contributions: [] });
   editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -373,8 +373,9 @@ $('#toggleReminders').onchange = event => {
 let calendarTarget=null;
 let calendarViewDate=new Date(today.getFullYear(),today.getMonth(),1);
 let calendarYearMode=false;
-function openCalendar(input){
- calendarTarget=input;
+let calendarMonthOnly=false;
+function openCalendar(input,monthOnly=false){
+ calendarTarget=input;calendarMonthOnly=monthOnly;
  const parsed=input.value?new Date(input.value+'T12:00:00'):new Date();
  calendarViewDate=new Date(parsed.getFullYear(),parsed.getMonth(),1);
  calendarYearMode=false;renderCalendar();showDialog('#calendarDialog');
@@ -385,9 +386,9 @@ function renderCalendar(){
  $('#calendarYearLabel').textContent=calendarViewDate.getFullYear();
  $('#calendarYearPicker').classList.toggle('hidden',!calendarYearMode);
  $('#calendarDaysView').classList.toggle('hidden',calendarYearMode);
- if(calendarYearMode){
+ if(calendarYearMode || calendarMonthOnly){
   $('#calendarMonthGrid').innerHTML=names.map((n,i)=>'<button type="button" data-calendar-month="'+i+'" class="'+(i===calendarViewDate.getMonth()?'selected':'')+'">'+n.slice(0,3)+'</button>').join('');
-  $$('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));calendarYearMode=false;renderCalendar();});
+  $('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.value=monthKey(calendarViewDate);calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));closeDialogs();}else{calendarYearMode=false;renderCalendar();}});
   return;
  }
  const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.value||'',cells=[];
@@ -408,6 +409,7 @@ $('#calendarNext').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMo
 $('#calendarYearPrev').onclick=()=>{calendarViewDate.setFullYear(calendarViewDate.getFullYear()-1);renderCalendar();};
 $('#calendarYearNext').onclick=()=>{calendarViewDate.setFullYear(calendarViewDate.getFullYear()+1);renderCalendar();};
 ['expenseDate','regularDate','reminderDate'].forEach(id=>{const input=$('#'+id);input.onclick=()=>openCalendar(input);});
+$('#savingContributionMonth').onclick=()=>openCalendar($('#savingContributionMonth'),true);
 function openMonthPicker(){
  const proxy={value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(v+'T12:00:00');render();}};
  openCalendar(proxy);
