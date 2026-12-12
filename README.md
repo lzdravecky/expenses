@@ -1,31 +1,32 @@
-# Expenses – prvý klikateľný prototyp
+# Expenses
 
-## Spustenie vo VS Code
-1. Rozbaľ ZIP do priečinka.
-2. Otvor priečinok `expenses-prototype` vo VS Code.
-3. Nainštaluj rozšírenie **Live Server** (Ritwick Dey), ak ho ešte nemáš.
-4. Klikni pravým tlačidlom na `index.html` → **Open with Live Server**.
+Personalizable monthly budget and expense tracker. The project currently uses Vite and plain HTML, CSS and JavaScript.
 
-Prípadne spusti v termináli v tomto priečinku:
+## Local development
 
-```bash
-python3 -m http.server 5173
-```
+1. Install Node.js (20.19+ or 22.12+).
+2. In the project folder run:
 
-A otvor `http://localhost:5173`.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-## Čo už funguje
-- Prepínanie mesiacov a pohľadov Život / Celkom.
-- Pridávanie výdavkov: popis, suma, dátum a kategória.
-- Vytváranie a úprava kategórií s vlastným mesačným budgetom.
-- Automatické prepočítanie minutého, zostatku a progress barov.
-- Základný graf výdavkov.
-- Pridávanie pravidelných platieb a pripomienok.
-- Pridávanie sporiacich a investičných fondov.
-- Nastavenie voliteľných modulov.
-- Ukladanie dát do localStorage prehliadača.
+3. Open the local URL printed by Vite (normally http://localhost:5173).
 
-## Poznámky k prototypu
-Toto je zatiaľ front-end demo bez databázy a bez synchronizácie medzi zariadeniami. Dáta sú uložené iba v konkrétnom prehliadači. Čísla a transakcie sú ukážkové a môžeš ich upraviť alebo vymazať. Pravidelné platby sú zatiaľ evidencia; ich automatické vytváranie transakcií a presné pravidlá účtovania dopracujeme po odsúhlasení logiky.
+## Current prototype features
 
-Na iPhone sa po nasadení na HTTPS stránku dá web pridať cez Safari → Zdieľať → Pridať na plochu. Manifest a ikona sú už pripravené ako základ PWA.
+- Monthly navigation and two perspectives: Life (category budgets) and Total (income, expenses, regular payments and planned savings).
+- User-created categories with optional monthly budgets.
+- Expense entry with description, amount, date, category and optional credit-card (KK) flag.
+- Monthly credit-card payment total.
+- Editable monthly income sources and a remaining travel allocation estimate.
+- Regular payments with monthly, quarterly, annual or one-off frequency.
+- Reminders for important dates such as insurance renewals and mortgage fixed-rate expiry.
+- Savings and investment funds.
+- Optional regular-payment and savings modules.
+- Browser localStorage persistence.
+
+## Current limitations
+
+This is a front-end prototype. Data is stored only in the current browser and is not synchronized between devices. The travel amount is a planning estimate: monthly income minus category budgets, included regular payments and planned monthly savings contributions. Regular payments are represented as monthly equivalents; one-off payments count only in their selected month. Reminders are not counted as expenses.
