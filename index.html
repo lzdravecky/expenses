@@ -19,6 +19,7 @@
       <nav class="main-nav" aria-label="Hlavná navigácia">
         <button class="nav-btn active" data-page="expenses">▥ <span>Expenses</span></button>
         <button class="nav-btn" data-page="regular">◷ <span>Pravidelné</span></button>
+        <button class="nav-btn" data-page="reminders">⌖ <span>Termíny</span></button>
         <button class="nav-btn" data-page="savings">◇ <span>Sporenie</span></button>
         <button class="nav-btn" data-page="settings">⚙ <span>Nastavenia</span></button>
       </nav>
@@ -36,26 +37,29 @@
             <div class="progress-caption"><span id="spentPercent">0 % minuté</span><span id="budgetCaption"></span></div>
             <p class="scope-note" id="scopeNote"></p>
           </div>
-          <div class="chart-wrap"><div class="chart-title">Výdavky v mesiaci</div><div class="chart" id="chart"><div class="chart-y"><span>1 800 €</span><span>1 200 €</span><span>600 €</span><span>0 €</span></div><div class="chart-plot"><div class="chart-grid"><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 520 170" preserveAspectRatio="none" aria-label="Graf výdavkov"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#24a66c" stop-opacity=".25"/><stop offset="1" stop-color="#24a66c" stop-opacity="0"/></linearGradient></defs><path id="chartArea" d="" fill="url(#area)"/><polyline id="chartLine" points="" fill="none" stroke="#08764f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle id="chartDot" cx="0" cy="0" r="6" fill="#08764f"/></svg><div class="chart-x"><span>1</span><span>8</span><span>15</span><span>22</span><span>31</span></div></div></div></div>
+          <div class="usage-wrap"><div><div class="chart-title">Čerpanie mesačného budgetu</div><p class="hint">Podiel minutých peňazí z nastavených kategórií.</p></div><div class="usage-ring" id="usageRing"><strong id="usageRingValue">0 %</strong><span>minuté</span></div></div>
         </section>
 
         <section class="allocation-panel card">
           <div class="allocation-heading"><div><p class="eyebrow">MESAČNÁ BILANCIA</p><h2>Príjem a voľné peniaze</h2></div><button class="text-btn" data-open-page="settings">Nastaviť príjmy a budgety ↗</button></div>
           <div class="allocation-grid">
             <div><span>Celkový príjem</span><strong id="incomeTotalInline">0 €</strong></div>
-            <div><span>Bežné výdavky</span><strong id="lifeSpentInline">0 €</strong></div>
-            <div><span>Pravidelné platby / mes.</span><strong id="regularMonthlyInline">0 €</strong></div>
-            <div><span>Plánované sporenie / mes.</span><strong id="savingsMonthlyInline">0 €</strong></div>
-            <div class="travel-balance"><span>Voľné na cestovanie</span><strong id="travelAvailable">0 €</strong></div>
+            <div><span>Na život</span><strong id="plannedEveryday">0 €</strong></div>
+            <div><span>Extra výdavky</span><strong id="plannedExtra">0 €</strong></div>
+            <div><span>Hypotéka, energie, domácnosť</span><strong id="plannedHome">0 €</strong></div>
+            <div><span>Rezerva</span><strong id="plannedReserve">0 €</strong></div>
+            <div><span>Investície</span><strong id="plannedInvestment">0 €</strong></div>
+            <div><span>Sporenie</span><strong id="plannedSavings">0 €</strong></div>
+            <div class="travel-balance"><span>Zostatok na výlety</span><strong id="travelAvailable">0 €</strong></div>
           </div>
-          <p class="hint">Voľná suma = príjmy mínus zaevidované výdavky, mesačný ekvivalent pravidelných platieb a plánované mesačné vklady do sporenia. Je to priebežný odhad, nie bankový zostatok.</p>
+          <p class="hint">Rozdelenie príjmu podľa plánovaných súm. Zostatok na výlety sa automaticky dopočíta ako príjem mínus všetky ostatné položky.</p>
         </section>
 
         <div class="section-heading"><div><p class="eyebrow">VLASTNÉ NASTAVENIA</p><h2>Kategórie a budgety</h2></div><button class="primary-btn" id="addCategoryBtn">＋ Pridať kategóriu</button></div>
         <section class="category-grid" id="categoryGrid"></section>
 
         <section class="credit-card-summary card">
-          <div><span class="eyebrow">SLEDOVANIE KREDITNEJ KARTY</span><h2>Platby cez KK tento mesiac</h2><p>Samostatný súčet označených platieb, ktoré bude potrebné vrátiť.</p></div>
+          <div><span class="eyebrow">SLEDOVANIE KREDITNEJ KARTY</span><h2>Platby cez KK tento mesiac</h2><p>Obratový limit: <button class="text-btn" id="creditCardLimitBtn"><strong id="creditCardLimit">250,00 €</strong> upraviť</button></p></div>
           <div class="credit-card-amount"><strong id="creditCardTotal">0 €</strong><span id="creditCardCount">0 platieb KK</span></div>
         </section>
 
@@ -68,17 +72,20 @@
       </section>
 
       <section id="regularPage" class="page">
-        <div class="page-heading"><div><p class="eyebrow">PLÁNOVANÉ PLATBY A UPOZORNENIA</p><h1>Pravidelné a pripomienky</h1><p class="lead">Hypotéky, energie, poistky, ročné platby a dôležité finančné termíny.</p></div><button class="primary-btn" id="addRegularBtn">＋ Pridať položku</button></div>
+        <div class="page-heading"><div><p class="eyebrow">PLÁNOVANÉ PLATBY A UPOZORNENIA</p><h1>Pravidelné a pripomienky</h1><p class="lead">Hypotéky, energie, poistky, ročné platby a dôležité finančné termíny.</p></div><button class="primary-btn" id="addRegularBtn">＋ Pridať platbu</button></div>
         <div class="summary-strip card"><div><span>Plánované mesačne</span><strong id="regularTotal">0 €</strong></div><div><span>Platby a pripomienky</span><strong id="regularCount">0</strong></div><div><span>Najbližší termín</span><strong id="nextReminder">—</strong></div></div>
         <div id="regularList" class="simple-list"></div>
-        <p class="hint">Ročné platby sa v prehľade Celkom rozpočítajú na mesačný ekvivalent. Pripomienky, napríklad koniec fixácie hypotéky, sa do výdavkov nezapočítavajú.</p>
+        <p class="hint">Ročné a štvrťročné platby sa rozpočítajú na mesačný ekvivalent. Jednorazové termíny patria do samostatnej sekcie Termíny.</p>
       </section>
+
+      <section id="remindersPage" class="page"><div class="page-heading"><div><p class="eyebrow">DÔLEŽITÉ FINANČNÉ DÁTUMY</p><h1>Termíny a pripomienky</h1><p class="lead">Koniec fixácie, poistky a ďalšie jednorazové finančné udalosti.</p></div><button class="primary-btn" id="addReminderBtn">＋ Pridať termín</button></div><div class="summary-strip card"><div><span>Pripomienky</span><strong id="reminderCount">0</strong></div></div><div id="reminderList" class="simple-list"></div></section>
 
       <section id="savingsPage" class="page"><div class="page-heading"><div><p class="eyebrow">DLHODOBÉ CIELE</p><h1>Sporenie a investície</h1><p class="lead">Rezervy, fondy a investície – oddelené od bežnej spotreby.</p></div><button class="primary-btn" id="addSavingBtn">＋ Pridať fond</button></div><div id="savingsList" class="savings-grid"></div><p class="hint">Presun peňazí medzi vlastnými účtami nie je spotreba. Plánované mesačné vklady sa však zohľadnia pri výpočte voľných peňazí.</p></section>
 
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia a budgety</h1><p class="lead">Nastav si vlastné príjmy a vyber moduly, ktoré chceš používať.</p></div></div>
         <section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">＋ Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
+        <section class="settings-card card"><div class="settings-section-heading"><div><h2>Rozdelenie mesačného príjmu</h2><p>Uprav plánované sumy. Zostatok na výlety sa dopočíta automaticky.</p></div></div><div class="allocation-settings-grid"><label>Na život (€)<input type="number" min="0" step="0.01" data-allocation="everyday"></label><label>Extra výdavky (€)<input type="number" min="0" step="0.01" data-allocation="extra"></label><label>Hypotéka, energie, domácnosť (€)<input type="number" min="0" step="0.01" data-allocation="home"></label><label>Rezerva (€)<input type="number" min="0" step="0.01" data-allocation="reserve"></label><label>Investície (€)<input type="number" min="0" step="0.01" data-allocation="investment"></label><label>Sporenie (€)<input type="number" min="0" step="0.01" data-allocation="savings"></label></div></section>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby a pripomienky</strong><small>Hypotéky, energie, predplatné, poistky a dôležité dátumy</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><div class="settings-actions"><button class="outline-btn" id="resetDemo">Obnoviť ukážkové dáta</button><span class="muted">Dáta sa zatiaľ ukladajú iba v tomto prehliadači.</span></div></section>
       </section>
     </main>
@@ -89,7 +96,9 @@
 
   <dialog id="categoryDialog" class="modal"><form id="categoryForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">VLASTNÁ KATEGÓRIA</p><h2 id="categoryDialogTitle">Pridať kategóriu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov kategórie<input id="categoryName" required maxlength="30" placeholder="Napr. Vydaje, Extra, Cestovanie…"></label><label>Mesačný budget (€)<input id="categoryBudget" type="number" min="0" step="0.01" placeholder="0"></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť kategóriu</button></div></form></dialog>
 
-  <dialog id="regularDialog" class="modal"><form id="regularForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">PLATBA ALEBO UPOZORNENIE</p><h2>Pridať položku</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov<input id="regularName" required placeholder="Napr. Hypotéka, VSE, poistka…"></label><div class="form-row"><label>Suma (€)<input id="regularAmount" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Typ položky<select id="regularKind"><option value="payment">Pravidelná platba</option><option value="reminder">Pripomienka / termín</option></select></label></div><div class="form-row"><label>Periodicita<select id="regularFrequency"><option>Mesačne</option><option>Štvrťročne</option><option>Ročne</option><option>Jednorazovo</option></select></label><label>Najbližší dátum<input id="regularDate" type="date"></label></div><label>Poznámka<input id="regularNote" maxlength="180" placeholder="Napr. koniec fixácie, skontrolovať výšku poistky…"></label><label class="check-label"><input id="regularInclude" type="checkbox" checked> Započítať mesačný ekvivalent do pohľadu Celkom</label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť</button></div></form></dialog>
+  <dialog id="regularDialog" class="modal"><form id="regularForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">PRAVIDELNÁ PLATBA</p><h2>Pridať platbu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov<input id="regularName" required placeholder="Napr. Hypotéka, VSE, internet…"></label><div class="form-row"><label>Suma (€)<input id="regularAmount" type="number" min="0" step="0.01" placeholder="0,00"></label><input id="regularKind" type="hidden" value="payment"></div><div class="form-row"><label>Periodicita<select id="regularFrequency"><option>Mesačne</option><option>Štvrťročne</option><option>Ročne</option><option>Jednorazovo</option></select></label><label>Najbližší dátum<input id="regularDate" type="date"></label></div><label>Poznámka<input id="regularNote" maxlength="180" placeholder="Napr. koniec fixácie, skontrolovať výšku poistky…"></label><label class="check-label"><input id="regularInclude" type="checkbox" checked> Započítať mesačný ekvivalent do pohľadu Celkom</label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť</button></div></form></dialog>
+
+  <dialog id="reminderDialog" class="modal"><form id="reminderForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">DÔLEŽITÝ FINANČNÝ TERMÍN</p><h2>Pridať pripomienku</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov<input id="reminderName" required placeholder="Napr. Koniec fixácie hypotéky"></label><div class="form-row"><label>Suma (€)<input id="reminderAmount" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Dátum<input id="reminderDate" type="date"></label></div><label>Poznámka<input id="reminderNote" maxlength="180" placeholder="Napr. preveriť ponuky bánk / poistné"></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť termín</button></div></form></dialog>
 
   <dialog id="savingDialog" class="modal"><form id="savingForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">NOVÝ FOND</p><h2>Pridať sporenie alebo investíciu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov fondu<input id="savingName" required placeholder="Napr. Rezerva, Výlety, ETF…"></label><div class="form-row"><label>Aktuálny stav (€)<input id="savingBalance" type="number" min="0" step="0.01" value="0"></label><label>Plánovaný mesačný vklad (€)<input id="savingMonthly" type="number" min="0" step="0.01" value="0"></label></div><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť fond</button></div></form></dialog>
 
