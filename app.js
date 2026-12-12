@@ -305,13 +305,13 @@ $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
-  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $$$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
 });
-$('.nav-btn').forEach(button => button.onclick = () => {
+$$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
-  $('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
-  $('.page').forEach(item => item.classList.remove('active'));
+  $$('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
+  $$('.page').forEach(item => item.classList.remove('active'));
   $('#' + page + 'Page').classList.add('active');
   $('.main-nav').classList.remove('open');
 });
