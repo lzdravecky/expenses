@@ -120,3 +120,8 @@
 .total-breakdown-amount{font-size:14px;white-space:nowrap}
 .total-breakdown-arrow{color:var(--green);font-size:21px}
 @media(max-width:720px){.total-breakdown{grid-template-columns:1fr}}
+
+.category-card-clickable{cursor:pointer;transition:border-color .15s,transform .15s}
+.category-card-clickable:hover{border-color:#b7d9c7;transform:translateY(-1px)}
+.category-card-clickable:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.category-card-clickable .category-top{margin-bottom:15px}
