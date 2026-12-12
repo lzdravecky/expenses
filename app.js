@@ -217,8 +217,8 @@ function renderIncomes() {
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
-  $('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
-  $('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
+  $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
+  $$('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
   $('#incomeList').innerHTML = state.incomes.map(income => `<div class="income-row">
     <label>${esc(income.name)}<input type="number" min="0" step="0.01" value="${Number(income.amount) || 0}" data-income-id="${income.id}" aria-label="Mesačný príjem – ${esc(income.name)}"></label>
     <button class="icon-action" type="button" data-delete-income="${income.id}" aria-label="Odstrániť zdroj príjmu">×</button>
