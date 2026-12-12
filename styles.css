@@ -108,3 +108,15 @@
     font-size: 15px;
   }
 }
+
+/* Clickable total budget categories */
+.total-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.total-breakdown-item{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.total-breakdown-item:hover{border-color:#b7d9c7;background:#fbfefc}
+.total-breakdown-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-size:17px}
+.total-breakdown-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.total-breakdown-copy strong{font-size:13px}
+.total-breakdown-copy small{font-size:11px;color:var(--muted)}
+.total-breakdown-amount{font-size:14px;white-space:nowrap}
+.total-breakdown-arrow{color:var(--green);font-size:21px}
+@media(max-width:720px){.total-breakdown{grid-template-columns:1fr}}
