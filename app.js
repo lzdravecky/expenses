@@ -134,22 +134,6 @@ function render() {
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !$('#toggleRegular').checked);
   $('.nav-btn[data-page="savings"]').classList.toggle('hidden', !$('#toggleSavings').checked);
 }
-function renderChart(spent, transactions) {
-  const day = monthKey(currentMonth) === monthKey(today) ? today.getDate() : new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
-  let running = 0;
-  const points = [];
-  for (let d = 1; d <= day; d++) {
-    running += transactions.filter(expense => Number(expense.date.slice(8, 10)) === d).reduce((sum, expense) => sum + Number(expense.amount), 0);
-    if (d === 1 || d % 3 === 0 || d === day) points.push([d, running]);
-  }
-  const max = Math.max(600, Math.ceil(Math.max(spent, 1) / 600) * 600);
-  const coords = points.map(([d, value]) => [((d - 1) / 30) * 520, 160 - (value / max) * 150]);
-  $('#chartLine').setAttribute('points', coords.map(point => point.join(',')).join(' '));
-  $('#chartArea').setAttribute('d', coords.length ? `M ${coords[0][0]} 160 L ${coords.map(point => point.join(' ')).join(' L ')} L ${coords.at(-1)[0]} 160 Z` : '');
-  $('#chartDot').setAttribute('cx', coords.at(-1)?.[0] || 0);
-  $('#chartDot').setAttribute('cy', coords.at(-1)?.[1] || 160);
-  $('.chart-y').innerHTML = `<span>${money(max)}</span><span>${money(max * 2 / 3)}</span><span>${money(max / 3)}</span><span>0 €</span>`;
-}
 function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
     const spent = amountForCategory(category);
