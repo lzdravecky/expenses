@@ -191,7 +191,7 @@ function renderSavings() {
 }
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
-  $('[data-allocation]').forEach(input => { input.value = Number(state.allocations[input.dataset.allocation]) || 0; });
+  $$('[data-allocation]').forEach(input => { input.value = Number(state.allocations[input.dataset.allocation]) || 0; });
   $('#incomeList').innerHTML = state.incomes.map(income => `<div class="income-row">
     <label>${esc(income.name)}<input type="number" min="0" step="0.01" value="${Number(income.amount) || 0}" data-income-id="${income.id}" aria-label="Mesačný príjem – ${esc(income.name)}"></label>
     <button class="icon-action" type="button" data-delete-income="${income.id}" aria-label="Odstrániť zdroj príjmu">×</button>
@@ -249,7 +249,7 @@ $('#creditCardLimitForm').onsubmit = event => {
   if (!Number.isFinite(amount) || amount < 0) return;
   state.creditCardLimit = amount; closeDialogs(); save();
 };
-$('[data-allocation]').forEach(input => input.onchange = () => {
+$$('[data-allocation]').forEach(input => input.onchange = () => {
   state.allocations[input.dataset.allocation] = Number(input.value) || 0; save();
 });
 $('#addIncomeBtn').onclick = () => {
@@ -302,15 +302,15 @@ $$('[data-scope]').forEach(button => button.onclick = () => {
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
-$('[data-open-page]').forEach(button => button.onclick = () => {
+$$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
-  $('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
 });
-$('.nav-btn').forEach(button => button.onclick = () => {
+$$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
-  $$('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
-  $$('.page').forEach(item => item.classList.remove('active'));
+  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
+  $$$('.page').forEach(item => item.classList.remove('active'));
   $('#' + page + 'Page').classList.add('active');
   $('.main-nav').classList.remove('open');
 });
