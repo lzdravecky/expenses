@@ -66,8 +66,12 @@ function lifeBudgetTotal() { return state.categories.reduce((sum, category) => s
 function allocatedTotal() { return lifeBudgetTotal() + regularMonthlyTotal() + plannedSavingsTotal(); }
 function travelAvailable() { return incomeTotal() - allocatedTotal(); }
 function formatDate(date) {
-  return date ? new Date(date + 'T12:00:00').toLocaleDateString('sk-SK') : 'Bez dátumu';
+  if (!date) return 'Bez dátumu';
+  const [year, month, day] = date.split('-');
+  return year && month && day ? `${day}.${month}.${year}` : date;
 }
+function setDateInput(input, iso) { input.dataset.isoDate = iso || ''; input.value = iso ? formatDate(iso) : ''; }
+function getDateInput(input) { return input.dataset.isoDate || ''; }
 function render() {
   $('#monthLabel').textContent = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
   const categories = state.categories;
@@ -283,13 +287,13 @@ $('#addCategoryBtn').onclick = () => openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; $('#regularAmount').value = item?.amount ?? ''; $('#regularFrequency').value = item?.frequency || 'Mesačne'; $('#regularDate').value = item?.date || ''; $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; $('#regularAmount').value = item?.amount ?? ''; $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
-  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená · ' + formatDate(item.notifyDate) : ''; $('#reminderNotifyDate').classList.toggle('hidden', !item?.notifyDate);
+  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; setDateInput($('#reminderDate'), item?.date || ''); $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená · ' + formatDate(item.notifyDate) : ''; $('#reminderNotifyDate').classList.toggle('hidden', !item?.notifyDate);
   $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
 }
 function openSaving(id) {
@@ -304,7 +308,7 @@ function openSaving(id) {
 $('#addRegularBtn').onclick = () => openRegular();
 $('#addReminderBtn').onclick = () => openReminder();
 $('#reminderForm').onsubmit = event => {
-  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: $('#reminderDate').value, kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked, notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || state.regular.find(row => row.id === editingRegularId)?.notifyDate || '') : '' };
+  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked, notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || state.regular.find(row => row.id === editingRegularId)?.notifyDate || '') : '' };
   if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -335,7 +339,7 @@ $$('[data-close]').forEach(button => button.onclick = closeDialogs);
 $('#expenseForm').onsubmit = event => {
   event.preventDefault();
   state.expenses.push({
-    id: uid(), date: $('#expenseDate').value, description: $('#expenseDescription').value.trim(),
+    id: uid(), date: getDateInput($('#expenseDate')), description: $('#expenseDescription').value.trim(),
     amount: Number($('#expenseAmount').value), categoryId: $('#expenseCategory').value,
     creditCard: $('#expenseCreditCard').checked
   });
@@ -354,7 +358,7 @@ $('#categoryForm').onsubmit = event => {
   editingCategoryId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#regularForm').onsubmit = event => {
-  event.preventDefault(); const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: $('#regularDate').value, kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim() };
+  event.preventDefault(); const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: getDateInput($('#regularDate')), kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim() };
   if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -410,7 +414,7 @@ let calendarYearMode=false;
 let calendarMonthOnly=false;
 function openCalendar(input,monthOnly=false){
  calendarTarget=input;calendarMonthOnly=monthOnly;
- const monthValue=monthOnly?(input.dataset.monthKey||''):''; const parsed=input.value?(monthOnly?new Date(monthValue+'-01T12:00:00'):new Date(input.value+'T12:00:00')):new Date();
+ const monthValue=monthOnly?(input.dataset.monthKey||''):''; const isoValue=monthOnly?monthValue:(input.dataset.isoDate||''); const parsed=isoValue?new Date((monthOnly?isoValue+'-01':isoValue)+'T12:00:00'):new Date();
  calendarViewDate=new Date(parsed.getFullYear(),parsed.getMonth(),1);
  calendarYearMode=false;renderCalendar();showDialog('#calendarDialog');
 }
@@ -426,7 +430,7 @@ function renderCalendar(){
   $$('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.dataset.monthKey=monthKey(calendarViewDate);calendarTarget.value=monthName(calendarViewDate).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));$('#calendarDialog').close();}else{calendarYearMode=false;renderCalendar();}});
   return;
  }
- const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.value||'',cells=[];
+ const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.dataset.isoDate||calendarTarget.value||'',cells=[];
  for(let i=0;i<42;i++){
   let d,muted=false;
   if(i<offset){d=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,prev-offset+i+1);muted=true;}
@@ -436,14 +440,14 @@ function renderCalendar(){
   cells.push('<button type="button" data-calendar-date="'+iso+'" class="'+(muted?'muted-day ':'')+(selected===iso?'selected':'')+'">'+d.getDate()+'</button>');
  }
  $('#calendarDays').innerHTML=cells.join('');
- $$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{calendarTarget.value=b.dataset.calendarDate;calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));$('#calendarDialog').close();});
+ $$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{if(calendarTarget.dataset){calendarTarget.dataset.isoDate=b.dataset.calendarDate;calendarTarget.value=formatDate(b.dataset.calendarDate);}else{calendarTarget.value=b.dataset.calendarDate;}calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));$('#calendarDialog').close();});
 }
 $('#calendarMonthLabel').onclick=()=>{calendarYearMode=!calendarYearMode;renderCalendar();};
 $('#calendarPrev').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMonth()-1);renderCalendar();};
 $('#calendarNext').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMonth()+1);renderCalendar();};
 $('#calendarYearPrev').onclick=()=>{calendarViewDate.setFullYear(calendarViewDate.getFullYear()-1);renderCalendar();};
 $('#calendarYearNext').onclick=()=>{calendarViewDate.setFullYear(calendarViewDate.getFullYear()+1);renderCalendar();};
-['expenseDate','regularDate','reminderDate'].forEach(id=>{const input=$('#'+id);input.onclick=()=>openCalendar(input);});
+['expenseDate','regularDate','reminderDate'].forEach(id=>{const input=$('#'+id);input.readOnly=true;input.onclick=()=>openCalendar(input);});
 $('#savingContributionMonth').onclick=()=>openCalendar($('#savingContributionMonth'),true);
 function openMonthPicker(){
  const proxy={value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(v+'T12:00:00');render();},dispatchEvent(){}};
@@ -464,8 +468,8 @@ function requestReminderPermission() {
   if (Notification.permission === 'default') Notification.requestPermission().then(permission=>{if(permission!=='granted')$('#reminderNotify').checked=false;});
   else if (Notification.permission !== 'granted') { alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.'); $('#reminderNotify').checked=false; }
 }
-$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');requestReminderPermission();const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
-$('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}$('#reminderNotifyDate').classList.remove('hidden');const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);};
+$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');requestReminderPermission();const input={value:$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
+$('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}$('#reminderNotifyDate').classList.remove('hidden');const input={value:$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);};
 function checkDueReminders() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const now=new Date(),todayKey=localDateISO(now);
