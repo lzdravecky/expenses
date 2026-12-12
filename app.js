@@ -267,7 +267,7 @@ function openRegular(id) {
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
-  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená: ' + formatDate(item.notifyDate) : 'Vyber dátum upozornenia';
+  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená: ' + formatDate(item.notifyDate) : 'Vyber dátum upozornenia';
   $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
 }
 function openSaving(id) {
