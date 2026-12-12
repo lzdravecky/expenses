@@ -384,9 +384,10 @@ function renderCalendar(){
  const names=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('sk-SK',{month:'long'}).format(new Date(2026,i,1)));
  $('#calendarMonthLabel').textContent=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(calendarViewDate);
  $('#calendarYearLabel').textContent=calendarViewDate.getFullYear();
- $('#calendarYearPicker').classList.toggle('hidden',!calendarYearMode);
- $('#calendarDaysView').classList.toggle('hidden',calendarYearMode);
- if(calendarYearMode || calendarMonthOnly){
+ const showMonthGrid=calendarYearMode||calendarMonthOnly;
+ $('#calendarYearPicker').classList.toggle('hidden',!showMonthGrid);
+ $('#calendarDaysView').classList.toggle('hidden',showMonthGrid);
+ if(showMonthGrid){
   $('#calendarMonthGrid').innerHTML=names.map((n,i)=>'<button type="button" data-calendar-month="'+i+'" class="'+(i===calendarViewDate.getMonth()?'selected':'')+'">'+n.slice(0,3)+'</button>').join('');
   $('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.value=monthKey(calendarViewDate);calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));closeDialogs();}else{calendarYearMode=false;renderCalendar();}});
   return;
