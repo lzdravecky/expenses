@@ -1,7 +1,7 @@
 {
   "name": "expenses",
   "version": "1.0.0",
-  "description": "1. Rozbaľ ZIP do priečinka. 2. Otvor priečinok `expenses-prototype` vo VS Code. 3. Nainštaluj rozšírenie **Live Server** (Ritwick Dey), ak ho ešte nemáš. 4. Klikni pravým tlačidlom na `index.html` → **Open with Live Server**.",
+  "description": "Personalizable monthly budget and expense tracker built with Vite.",
   "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
