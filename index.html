@@ -51,17 +51,16 @@
         <section class="category-grid" id="categoryGrid"></section></div>
 
         <div id="lifeOnlySections">
-        <section class="credit-card-summary card">
-          <div><span class="eyebrow">SLEDOVANIE KREDITNEJ KARTY</span><h2>Platby cez KK tento mesiac</h2><p>Obratový limit: <button class="text-btn" id="creditCardLimitBtn" type="button"><strong id="creditCardLimit">250,00 €</strong></button></p></div>
-          <div class="credit-card-amount"><strong id="creditCardTotal">0 €</strong><span id="creditCardCount">0 platieb KK</span><label class="settled-label">Splatené <input id="creditCardSettled" type="checkbox"></label></div>
-        </section>
-
         <section class="transactions card">
           <div class="section-heading compact"><div><p class="eyebrow">HISTÓRIA</p><h2>Posledné výdavky</h2></div><span class="muted" id="transactionCount"></span></div>
           <div class="table-head"><span>Dátum</span><span>Popis</span><span>Kategória</span><span class="right">Suma</span></div>
           <div id="transactionList" class="transaction-list"></div>
           <button class="outline-btn hidden" id="showAllTransactions" type="button" data-expanded="false">Zobraziť všetky</button>
           <div id="emptyState" class="empty-state hidden"><div class="empty-icon">＋</div><strong>Zatiaľ tu nič nie je</strong><span>Pridaj prvý výdavok a začni sledovať svoj budget.</span><button class="outline-btn" id="emptyAddBtn">Pridať prvý výdavok</button></div>
+        </section>
+        <section class="credit-card-summary card">
+          <div><span class="eyebrow">SLEDOVANIE KREDITNEJ KARTY</span><h2>Platby cez KK tento mesiac</h2><p>Obratový limit: <button class="text-btn" id="creditCardLimitBtn" type="button"><strong id="creditCardLimit">250,00 €</strong></button></p></div>
+          <div class="credit-card-amount"><strong id="creditCardTotal">0 €</strong><span id="creditCardCount">0 platieb KK</span><label class="settled-label">Splatené <input id="creditCardSettled" type="checkbox"></label></div>
         </section>
         </div>
       </section>
@@ -93,7 +92,7 @@
 
   <dialog id="expenseDialog" class="modal"><form id="expenseForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">NOVÁ TRANSAKCIA</p><h2>Pridať výdavok</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Popis<input id="expenseDescription" required placeholder="Napr. Nákup, OMV, darček…" maxlength="70"></label><div class="form-row"><label>Suma (€)<input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>Dátum<input id="expenseDate" type="date" required></label></div><label>Kategória<select id="expenseCategory" required></select></label><label class="check-label"><input id="expenseCreditCard" type="checkbox"> Platené kreditnou kartou (KK)</label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť výdavok</button></div></form></dialog>
 
-  <dialog id="categoryDialog" class="modal"><form id="categoryForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">VLASTNÁ KATEGÓRIA</p><h2 id="categoryDialogTitle">Pridať kategóriu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov kategórie<input id="categoryName" required maxlength="30" placeholder="Napr. Vydaje, Extra, Cestovanie…"></label><label>Mesačný budget (€)<input id="categoryBudget" type="number" min="0" step="0.01" placeholder="0"></label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť kategóriu</button></div></form></dialog>
+  <dialog id="categoryDialog" class="modal"><form id="categoryForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">VLASTNÁ KATEGÓRIA</p><h2 id="categoryDialogTitle">Pridať kategóriu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov kategórie<input id="categoryName" required maxlength="30" placeholder="Napr. Vydaje, Extra, Cestovanie…"></label><label>Mesačný budget (€)<input id="categoryBudget" type="number" min="0" step="0.01" placeholder="0"></label><div class="modal-foot"><button type="button" class="danger-btn hidden" id="deleteCategoryBtn">Odstrániť</button><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť kategóriu</button></div></form></dialog>
 
   <dialog id="regularDialog" class="modal"><form id="regularForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">PRAVIDELNÁ PLATBA</p><h2 id="regularDialogTitle">Pridať platbu</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov<input id="regularName" required placeholder="Napr. Hypotéka, VSE, internet…"></label><div class="form-row"><label>Suma (€)<input id="regularAmount" type="number" min="0" step="0.01" placeholder="0,00"></label><input id="regularKind" type="hidden" value="payment"></div><div class="form-row"><label>Periodicita<select id="regularFrequency"><option>Mesačne</option><option>Štvrťročne</option><option>Ročne</option><option>Jednorazovo</option></select></label><label>Najbližší dátum<input id="regularDate" type="date"></label></div><label>Poznámka<input id="regularNote" maxlength="180" placeholder="Napr. koniec fixácie, skontrolovať výšku poistky…"></label><label class="check-label"><input id="regularInclude" type="checkbox" checked> Započítať mesačný ekvivalent do pohľadu Celkom</label><div class="modal-foot"><button type="button" class="danger-btn hidden" id="deleteRegularBtn">Odstrániť</button><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť</button></div></form></dialog>
 
