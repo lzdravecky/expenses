@@ -21,6 +21,7 @@
         <button class="nav-btn" data-page="regular">◷ <span>Pravidelné</span></button>
         <button class="nav-btn" data-page="reminders">⌖ <span>Termíny</span></button>
         <button class="nav-btn" data-page="savings">◇ <span>Sporenie</span></button>
+        <button class="nav-btn" data-page="income">€ <span>Príjmy a budgety</span></button>
         <button class="nav-btn" data-page="settings">⚙ <span>Nastavenia</span></button>
       </nav>
       <button class="mobile-menu" id="mobileMenu" aria-label="Otvoriť menu">☰</button>
@@ -85,10 +86,14 @@
 
       <section id="savingsPage" class="page"><div class="page-heading"><div><p class="eyebrow">DLHODOBÉ CIELE</p><h1>Sporenie a investície</h1><p class="lead">Rezervy, fondy a investície – oddelené od bežnej spotreby.</p></div><button class="primary-btn" id="addSavingBtn">＋ Pridať fond</button></div><div id="savingsList" class="savings-grid"></div><p class="hint">Presun peňazí medzi vlastnými účtami nie je spotreba. Plánované mesačné vklady sa však zohľadnia pri výpočte voľných peňazí.</p></section>
 
+      <section id="incomePage" class="page">
+        <div class="page-heading"><div><p class="eyebrow">MESAČNÉ FINANCIE</p><h1>Príjmy a budgety</h1><p class="lead">Spravuj zdroje príjmov a rozdelenie peňazí na jednotlivé oblasti.</p></div></div>
+<section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">＋ Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
+<section class="settings-card card"><div class="settings-section-heading"><div><h2>Rozdelenie mesačného príjmu</h2><p>Uprav plánované sumy. Zostatok na výlety sa dopočíta automaticky.</p></div></div><div class="allocation-settings-grid"><label>Na život (€)<input type="number" min="0" step="0.01" data-allocation="everyday"></label><label>Extra výdavky (€)<input type="number" min="0" step="0.01" data-allocation="extra"></label><label>Hypotéka, energie, domácnosť (€)<input type="number" min="0" step="0.01" data-allocation="home"></label><label>Rezerva (€)<input type="number" min="0" step="0.01" data-allocation="reserve"></label><label>Investície (€)<input type="number" min="0" step="0.01" data-allocation="investment"></label><label>Sporenie (€)<input type="number" min="0" step="0.01" data-allocation="savings"></label></div></section>
+      </section>
+
       <section id="settingsPage" class="page">
-        <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia a budgety</h1><p class="lead">Nastav si vlastné príjmy a vyber moduly, ktoré chceš používať.</p></div></div>
-        <section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">＋ Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
-        <section class="settings-card card"><div class="settings-section-heading"><div><h2>Rozdelenie mesačného príjmu</h2><p>Uprav plánované sumy. Zostatok na výlety sa dopočíta automaticky.</p></div></div><div class="allocation-settings-grid"><label>Na život (€)<input type="number" min="0" step="0.01" data-allocation="everyday"></label><label>Extra výdavky (€)<input type="number" min="0" step="0.01" data-allocation="extra"></label><label>Hypotéka, energie, domácnosť (€)<input type="number" min="0" step="0.01" data-allocation="home"></label><label>Rezerva (€)<input type="number" min="0" step="0.01" data-allocation="reserve"></label><label>Investície (€)<input type="number" min="0" step="0.01" data-allocation="investment"></label><label>Sporenie (€)<input type="number" min="0" step="0.01" data-allocation="savings"></label></div></section>
+        <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby a pripomienky</strong><small>Hypotéky, energie, predplatné, poistky a dôležité dátumy</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><div class="settings-actions"><button class="outline-btn" id="resetDemo">Obnoviť ukážkové dáta</button><span class="muted">Dáta sa zatiaľ ukladajú iba v tomto prehliadači.</span></div></section>
       </section>
     </main>
