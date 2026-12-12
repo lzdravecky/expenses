@@ -309,8 +309,8 @@ $$('[data-open-page]').forEach(button => button.onclick = () => {
 });
 $$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
-  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
-  $$$('.page').forEach(item => item.classList.remove('active'));
+  $('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
+  $('.page').forEach(item => item.classList.remove('active'));
   $('#' + page + 'Page').classList.add('active');
   $('.main-nav').classList.remove('open');
 });
