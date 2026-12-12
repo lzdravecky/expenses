@@ -18,7 +18,7 @@ const emptyState = {
   regular: [],
   savings: [],
   incomes: [],
-  allocations: { reserve: 0, investment: 0, savings: 0 },
+  allocations: { reserve: 0, investment: 0, savings: 0, items: [] },
   creditCardLimit: 250,
   creditCardSettled: {}
 };
@@ -31,7 +31,7 @@ let state = stored ? {
   regular: (stored.regular || []).map(item => ({ note: '', ...item })),
   savings: stored.savings || [],
   incomes: stored.incomes || [],
-  allocations: { ...emptyState.allocations, ...(stored.allocations || {}) },
+  allocations: { ...emptyState.allocations, ...(stored.allocations || {}), items: stored.allocations?.items || [] },
   creditCardSettled: stored.creditCardSettled || {}
 } : structuredClone(emptyState);
 
@@ -60,7 +60,7 @@ function regularMonthlyTotal() {
 }
 function incomeTotal() { return state.incomes.reduce((sum, income) => sum + Number(income.amount || 0), 0); }
 function savingsMonthlyTotal() { return state.savings.reduce((sum, saving) => sum + Number(saving.monthly || 0), 0); }
-function plannedSavingsTotal() { return savingsMonthlyTotal(); }
+function plannedSavingsTotal() { return (state.allocations.items || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function lifeBudgetTotal() { return state.categories.reduce((sum, category) => sum + Number(category.budget || 0), 0); }
 function allocatedTotal() { return lifeBudgetTotal() + regularMonthlyTotal() + plannedSavingsTotal(); }
 function travelAvailable() { return incomeTotal() - allocatedTotal(); }
@@ -185,7 +185,7 @@ function renderTotalBreakdown() {
   const groups = [
     { label: 'Život', amount: lifeBudgetTotal(), detail: state.categories.length + ' kategórií', page: 'expenses', icon: '▣' },
     { label: 'Pravidelné platby', amount: regularMonthlyTotal(), detail: state.regular.filter(item => item.kind === 'payment' && item.include).length + ' platieb', page: 'regular', icon: '◷' },
-    { label: 'Sporiace ciele', amount: savingsMonthlyTotal(), detail: state.savings.length + ' cieľov', page: 'savings', icon: '◇' },
+    
     { label: 'Zostatok na výlety', amount: travelAvailable(), detail: 'Voľné peniaze po rozdelení príjmu', page: 'income', icon: '✈' }
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${group.icon}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow">›</span></button>`).join('');
@@ -201,14 +201,24 @@ function openPage(page) {
     render();
   }
 }
+let editingAllocationId = null;
+function openAllocation(id) {
+  editingAllocationId = id || null;
+  const item = id ? (state.allocations.items || []).find(row => row.id === id) : null;
+  $('#allocationDialogTitle').textContent = item ? 'Upraviť rozdelenie' : 'Pridať rozdelenie';
+  $('#allocationName').value = item?.name || '';
+  $('#allocationAmount').value = item ? item.amount : '';
+  $('#deleteAllocationBtn').classList.toggle('hidden', !item);
+  showDialog('#allocationDialog');
+}
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
-  $('#budgetSavingsPreview').textContent = money(savingsMonthlyTotal());
-  $('#incomeSavingsList').innerHTML = state.savings.map(saving => '<button type="button" class="income-goal-row" data-edit-income-saving="' + saving.id + '"><span>' + esc(saving.name) + '</span><strong>' + money(saving.monthly || 0) + '</strong></button>').join('') || '<p class="hint">Zatiaľ nemáš vytvorené sporiace ciele.</p>';
-  $('#incomeSavingsList [data-edit-income-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editIncomeSaving));
+  $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
+  $('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
+  $('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
   $('#incomeList').innerHTML = state.incomes.map(income => `<div class="income-row">
     <label>${esc(income.name)}<input type="number" min="0" step="0.01" value="${Number(income.amount) || 0}" data-income-id="${income.id}" aria-label="Mesačný príjem – ${esc(income.name)}"></label>
     <button class="icon-action" type="button" data-delete-income="${income.id}" aria-label="Odstrániť zdroj príjmu">×</button>
@@ -293,6 +303,8 @@ $$('[data-open-page]').forEach(button => button.onclick = () => openPage(button.
 $('#deleteRegularBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť túto platbu?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteReminderBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť tento termín?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj odstrániť toto sporenie?')) return; state.savings = state.savings.filter(row => row.id !== editingSavingId); editingSavingId = null; closeDialogs(); save(); };
+$('#deleteAllocationBtn').onclick = () => { if (!editingAllocationId || !confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== editingAllocationId); editingAllocationId = null; closeDialogs(); save(); };
+$('#allocationForm').onsubmit = event => { event.preventDefault(); const item = { name: $('#allocationName').value.trim(), amount: Number($('#allocationAmount').value) || 0 }; state.allocations.items ||= []; if (editingAllocationId) Object.assign(state.allocations.items.find(row => row.id === editingAllocationId), item); else state.allocations.items.push({ id: uid(), ...item }); editingAllocationId = null; event.target.reset(); closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => {
   $('#incomeName').value = '';
   $('#incomeAmount').value = '';
@@ -422,6 +434,6 @@ $('#savingReportBtn').onclick=()=>{
  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(entries.map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00'))+'</span><strong>'+money(e.amount)+'</strong></div>').join('')||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
  showDialog('#savingReportDialog');
 };
-$('#addIncomeSavingBtn').onclick=()=>openSaving();
+$('#addIncomeSavingBtn').onclick=()=>openAllocation();
 
 render();
