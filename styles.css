@@ -149,3 +149,6 @@
 .notification-status{white-space:nowrap;display:block;max-width:100%;font-size:12px;line-height:1.35;}
 
 .month-control #monthLabel{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1.2;padding:8px 5px;min-width:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}.month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+
+/* Mobile header: keep the month selector on one line and preserve the original compact header */
+@media(max-width:720px){.topbar{gap:8px}.brand{flex:0 0 auto;gap:8px;font-size:19px}.month-control{flex:0 1 auto;min-width:0;padding-left:8px;gap:2px;margin-left:auto;margin-right:auto;white-space:nowrap}.month-control>button:not(#monthLabel){flex:0 0 18px;width:18px;padding:0;font-size:20px;line-height:1}.month-control #monthLabel{display:block;flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:11px;font-weight:700;line-height:1;padding:7px 1px}.mobile-menu{flex:0 0 28px;width:28px;padding:0;font-size:20px}}
