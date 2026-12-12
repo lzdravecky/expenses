@@ -48,3 +48,6 @@
 
 /* Interactive rows and KK settlement */
 .simple-item-button{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;appearance:none}.simple-item-button:hover{border-color:#b9d8c6;background:#fbfefb}.simple-item-button .right-side{flex:0 0 auto}.settled-label{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}.settled-label input{width:18px;height:18px;accent-color:var(--green)}.danger-btn{border:1px solid #f0c7c3;background:#fff2f0;color:#b33b31;border-radius:10px;padding:11px 14px;font:600 13px inherit;cursor:pointer}
+
+/* Centered progressive loading for recent expenses */
+#showAllTransactions{display:flex;margin:14px auto 0;min-width:76px;justify-content:center}
