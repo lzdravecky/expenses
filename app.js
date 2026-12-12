@@ -157,12 +157,12 @@ function renderCategories() {
   $('#expenseCategory').innerHTML = state.categories.map(category => `<option value="${category.id}">${esc(category.name)}</option>`).join('');
 }
 function renderTransactions() {
-  const transactions = expensesThisMonth().sort((a, b) => b.date.localeCompare(a.date));
+  const transactions = expensesThisMonth().reverse();
   const showAll = $('#showAllTransactions').dataset.expanded === 'true';
   const visibleTransactions = showAll ? transactions : transactions.slice(0, 7);
   $('#transactionCount').textContent = `${transactions.length} záznamov`;
   $('#showAllTransactions').classList.toggle('hidden', transactions.length <= 7);
-  $('#showAllTransactions').textContent = showAll ? 'Zobraziť menej' : `Zobraziť všetky (${transactions.length})`;
+  $('#showAllTransactions').textContent = showAll ? 'Menej' : 'Viac';
   $('#transactionList').innerHTML = visibleTransactions.map(expense => {
     const category = categoryById(expense.categoryId);
     return `<div class="transaction-row">
@@ -329,8 +329,8 @@ $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
-  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
 });
 $$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
