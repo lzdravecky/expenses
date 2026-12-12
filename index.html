@@ -42,18 +42,9 @@
         </section>
 
         <section class="allocation-panel card hidden" id="allocationPanel">
-          <div class="allocation-heading"><div><p class="eyebrow">MESAČNÁ BILANCIA</p><h2>Príjem a voľné peniaze</h2></div><button class="text-btn" data-open-page="settings">Nastaviť príjmy a budgety ↗</button></div>
-          <div class="allocation-grid">
-            <div><span>Celkový príjem</span><strong id="incomeTotalInline">0 €</strong></div>
-            <div><span>Na život</span><strong id="plannedEveryday">0 €</strong></div>
-            <div><span>Extra výdavky</span><strong id="plannedExtra">0 €</strong></div>
-            <div><span>Hypotéka, energie, domácnosť</span><strong id="plannedHome">0 €</strong></div>
-            <div><span>Rezerva</span><strong id="plannedReserve">0 €</strong></div>
-            <div><span>Investície</span><strong id="plannedInvestment">0 €</strong></div>
-            <div><span>Sporenie</span><strong id="plannedSavings">0 €</strong></div>
-            <div class="travel-balance"><span>Zostatok na výlety</span><strong id="travelAvailable">0 €</strong></div>
-          </div>
-          <p class="hint">Rozdelenie príjmu podľa plánovaných súm. Zostatok na výlety sa automaticky dopočíta ako príjem mínus všetky ostatné položky.</p>
+          <div class="allocation-heading"><div><p class="eyebrow">MESAČNÁ BILANCIA</p><h2>Príjem a voľné peniaze</h2></div><button class="text-btn" data-open-page="income">Nastaviť príjmy a budgety ↗</button></div>
+          <div class="allocation-grid total-breakdown" id="totalBreakdown"></div>
+          <p class="hint">Každá položka preberá svoj rozpočet z príslušnej časti aplikácie. Zostatok na výlety je automatický rozdiel medzi príjmom a ostatnými rozdelenými sumami.</p>
         </section>
 
         <div id="categoriesPanel"><div class="section-heading"><div><p class="eyebrow">VLASTNÉ NASTAVENIA</p><h2>Kategórie a budgety</h2></div><button class="primary-btn" id="addCategoryBtn">＋ Pridať kategóriu</button></div>
@@ -89,7 +80,7 @@
       <section id="incomePage" class="page">
         <div class="page-heading"><div><p class="eyebrow">MESAČNÉ FINANCIE</p><h1>Príjmy a budgety</h1><p class="lead">Spravuj zdroje príjmov a rozdelenie peňazí na jednotlivé oblasti.</p></div></div>
 <section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">＋ Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
-<section class="settings-card card"><div class="settings-section-heading"><div><h2>Rozdelenie mesačného príjmu</h2><p>Uprav plánované sumy. Zostatok na výlety sa dopočíta automaticky.</p></div></div><div class="allocation-settings-grid"><label>Na život (€)<input type="number" min="0" step="0.01" data-allocation="everyday"></label><label>Extra výdavky (€)<input type="number" min="0" step="0.01" data-allocation="extra"></label><label>Hypotéka, energie, domácnosť (€)<input type="number" min="0" step="0.01" data-allocation="home"></label><label>Rezerva (€)<input type="number" min="0" step="0.01" data-allocation="reserve"></label><label>Investície (€)<input type="number" min="0" step="0.01" data-allocation="investment"></label><label>Sporenie (€)<input type="number" min="0" step="0.01" data-allocation="savings"></label></div></section>
+<section class="settings-card card"><div class="settings-section-heading"><div><h2>Rozdelenie mesačného príjmu</h2><p>Život a pravidelné platby sa preberajú z ich vlastných záložiek. Tu nastav rezervu, investície a sporenie.</p></div></div><div class="allocation-settings-grid"><label>Rezerva (€)<input type="number" min="0" step="0.01" data-allocation="reserve"></label><label>Investície (€)<input type="number" min="0" step="0.01" data-allocation="investment"></label><label>Sporenie (€)<input type="number" min="0" step="0.01" data-allocation="savings"></label></div><div class="income-total-row"><span>Život – budget kategórií</span><strong id="budgetLifePreview">0 €</strong></div><div class="income-total-row"><span>Pravidelné platby</span><strong id="budgetRegularPreview">0 €</strong></div><div class="income-total-row"><span>Zostatok na výlety</span><strong id="budgetTravelPreview">0 €</strong></div></section>
       </section>
 
       <section id="settingsPage" class="page">
