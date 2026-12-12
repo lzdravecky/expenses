@@ -50,12 +50,15 @@ let state = stored ? {
   regular: (stored.regular || demo.regular).map(item => ({ note: '', ...item })),
   incomes: (stored.incomes?.some(income => Number(income.amount) > 0) ? stored.incomes : demo.incomes),
   allocations: { ...demo.allocations, ...(stored.allocations || {}) },
-  creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250
-} : structuredClone(demo);
+  creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250,
+  creditCardSettled: stored.creditCardSettled || {}
+} : { ...structuredClone(demo), creditCardSettled: {} };
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
 let editingCategoryId = null;
+let editingRegularId = null;
+let editingSavingId = null;
 
 function save() {
   localStorage.setItem('expenses-prototype-v1', JSON.stringify(state));
@@ -120,6 +123,7 @@ function render() {
   $('#creditCardLimit').textContent = money(state.creditCardLimit);
   $('#creditCardTotal').textContent = money(cardTotal);
   $('#creditCardCount').textContent = transactions.filter(expense => expense.creditCard).length + ' platieb KK';
+  $('#creditCardSettled').checked = Boolean(state.creditCardSettled[monthKey(currentMonth)]);
 
   const lifeBudget = categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
   const usage = lifeBudget > 0 ? Math.min(100, lifeSpent / lifeBudget * 100) : 0;
@@ -177,18 +181,20 @@ function renderRegular() {
   $('#regularCount').textContent = items.length;
   const upcoming = items.filter(item => item.date && item.date >= localDateISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.date) : '—';
-  $('#regularList').innerHTML = items.map(item => `<div class="simple-item">
-    <div><strong>${esc(item.name)}</strong><small>${item.kind === 'reminder' ? 'Pripomienka' : item.frequency}${item.date ? ' · ' + formatDate(item.date) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div>
-    <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.kind === 'reminder' ? 'Upozornenie – nezapočítava sa' : (item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia')}</small></div>
-  </div>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby ani pripomienky.</p>';
+  $('#regularList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${item.date ? ' · ' + formatDate(item.date) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  $('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   $('#reminderCount').textContent = items.length;
-  $('#reminderList').innerHTML = items.map(item => `<div class="simple-item"><div><strong>${esc(item.name)}</strong><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>Pripomienka – nezapočítava sa do rozpočtu</small></div></div>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>Pripomienka – nezapočítava sa do rozpočtu</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
+function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function renderSavings() {
-  $('#savingsList').innerHTML = state.savings.map(saving => `<article class="saving-card"><span>FOND / CIEĽ</span><h3>${esc(saving.name)}</h3><strong>${money(saving.balance)}</strong><span>Plánovaný mesačný vklad: ${money(saving.monthly)}</span></article>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
+  $('#savingsList').className = 'simple-list';
+  $('#savingsList').innerHTML = state.savings.map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)} · Referenčný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav · upraviť / pridať vklad</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
+  $('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
 }
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
@@ -227,23 +233,39 @@ $('#addExpenseBtn').onclick = () => {
 };
 $('#emptyAddBtn').onclick = $('#addExpenseBtn').onclick;
 $('#addCategoryBtn').onclick = () => openCategory();
-$('#addRegularBtn').onclick = () => {
-  $('#regularDate').value = '';
-  $('#regularKind').value = 'payment';
-  $('#regularFrequency').value = 'Mesačne';
-  showDialog('#regularDialog');
-};
-$('#addReminderBtn').onclick = () => showDialog('#reminderDialog');
+function openRegular(id) {
+  editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
+  $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
+  $('#regularName').value = item?.name || ''; $('#regularAmount').value = item?.amount ?? ''; $('#regularFrequency').value = item?.frequency || 'Mesačne'; $('#regularDate').value = item?.date || ''; $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
+}
+function openReminder(id) {
+  editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
+  $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
+  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || '';
+  $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
+}
+function openSaving(id) {
+  editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
+  $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
+  $('#savingName').value = item?.name || ''; $('#savingBalance').value = item?.balance ?? 0; $('#savingMonthly').value = item?.monthly ?? 0;
+  $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').value = monthKey(currentMonth);
+  $('#savingContributionAmount').value = item ? ((item.contributions || []).find(entry => entry.month === monthKey(currentMonth))?.amount ?? '') : '';
+  $('#savingContributionFields').classList.toggle('hidden', !item); $('#deleteSavingBtn').classList.toggle('hidden', !item); showDialog('#savingDialog');
+}
+$('#addRegularBtn').onclick = () => openRegular();
+$('#addReminderBtn').onclick = () => openReminder();
 $('#reminderForm').onsubmit = event => {
-  event.preventDefault();
-  state.regular.push({ id: uid(), name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: $('#reminderDate').value, kind: 'reminder', include: false, note: $('#reminderNote').value.trim() });
-  event.target.reset(); closeDialogs(); save();
+  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: $('#reminderDate').value, kind: 'reminder', include: false, note: $('#reminderNote').value.trim() };
+  if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
+  editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
-$('#addSavingBtn').onclick = () => showDialog('#savingDialog');
+$('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardLimitBtn').onclick = () => {
   $('#creditCardLimitInput').value = state.creditCardLimit;
   showDialog('#creditCardLimitDialog');
 };
+$('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
 $('#creditCardLimitForm').onsubmit = event => {
   event.preventDefault();
   const amount = Number($('#creditCardLimitInput').value);
@@ -253,6 +275,9 @@ $('#creditCardLimitForm').onsubmit = event => {
 $$('[data-allocation]').forEach(input => input.onchange = () => {
   state.allocations[input.dataset.allocation] = Number(input.value) || 0; save();
 });
+$('#deleteRegularBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť túto platbu?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
+$('#deleteReminderBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť tento termín?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
+$('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj odstrániť toto sporenie?')) return; state.savings = state.savings.filter(row => row.id !== editingSavingId); editingSavingId = null; closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => {
   $('#incomeName').value = '';
   $('#incomeAmount').value = '';
@@ -277,18 +302,15 @@ $('#categoryForm').onsubmit = event => {
   closeDialogs(); save();
 };
 $('#regularForm').onsubmit = event => {
-  event.preventDefault();
-  state.regular.push({
-    id: uid(), name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0,
-    frequency: $('#regularFrequency').value, date: $('#regularDate').value, kind: $('#regularKind').value,
-    include: $('#regularInclude').checked && $('#regularKind').value === 'payment', note: $('#regularNote').value.trim()
-  });
-  event.target.reset(); closeDialogs(); save();
+  event.preventDefault(); const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: $('#regularDate').value, kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim() };
+  if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
+  editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#savingForm').onsubmit = event => {
-  event.preventDefault();
-  state.savings.push({ id: uid(), name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 });
-  event.target.reset(); closeDialogs(); save();
+  event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').value; if (month) { const amount = Number($('#savingContributionAmount').value) || 0; const old = saving.contributions.find(entry => entry.month === month); if (old) old.amount = amount; else if (amount > 0) saving.contributions.push({ month, amount }); saving.contributions = saving.contributions.filter(entry => entry.amount > 0); } }
+  else state.savings.push({ id: uid(), ...item, contributions: [] });
+  editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#incomeForm').onsubmit = event => {
   event.preventDefault();
