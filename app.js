@@ -63,7 +63,11 @@ function amountForCategory(category) {
 }
 function regularMonthlyTotal() {
   return state.regular.filter(item => item.kind === 'payment' && item.include)
-    .reduce((sum, item) => sum + Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1), 0);
+    .reduce((sum, item) => {
+      if (item.frequency === 'Jednorazovo') return sum + (item.date?.slice(0, 7) === monthKey(currentMonth) ? Number(item.amount) : 0);
+      const divisor = item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1;
+      return sum + Number(item.amount) / divisor;
+    }, 0);
 }
 function incomeTotal() { return state.incomes.reduce((sum, income) => sum + Number(income.amount || 0), 0); }
 function savingsMonthlyTotal() { return state.savings.reduce((sum, saving) => sum + Number(saving.monthly || 0), 0); }
@@ -86,6 +90,8 @@ function render() {
   const remaining = budget - spent;
   const percent = budget > 0 ? Math.min(100, spent / budget * 100) : 0;
 
+  $('#budgetMetricLabel').textContent = scope === 'life' ? 'Budget kategórií' : 'Celkový príjem';
+  $('#spentMetricLabel').textContent = scope === 'life' ? 'Minuté' : 'Výdavky + odložené';
   $('#budgetTotal').textContent = money(budget);
   $('#spentTotal').textContent = money(spent);
   $('#remainingTotal').textContent = money(remaining);
