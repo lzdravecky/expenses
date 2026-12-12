@@ -111,6 +111,7 @@ function render() {
 
   $('#allocationPanel').classList.toggle('hidden', scope !== 'total');
   $('#categoriesPanel').classList.toggle('hidden', scope === 'total');
+  $('#lifeOnlySections').classList.toggle('hidden', scope === 'total');
   const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
   $('#incomeTotalInline').textContent = money(incomeTotal());
   $('#travelAvailable').textContent = money(travelAvailable());
@@ -261,6 +262,7 @@ $('#reminderForm').onsubmit = event => {
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#addSavingBtn').onclick = () => openSaving();
+$('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
 $('#creditCardLimitBtn').onclick = () => {
   $('#creditCardLimitInput').value = state.creditCardLimit;
   showDialog('#creditCardLimitDialog');
