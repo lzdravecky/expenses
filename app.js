@@ -147,7 +147,7 @@ function renderCategories() {
       <div class="category-foot"><span>${Math.round(percent)} % minuté</span><span>${budget ? money(budget - spent) : 'Bez budgetu'}</span></div>
     </article>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
-  $('#categoryGrid [data-edit-category]').forEach(card => {
+  $$('#categoryGrid [data-edit-category]').forEach(card => {
     card.onclick = () => openCategory(card.dataset.editCategory);
     card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
   });
