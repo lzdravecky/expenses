@@ -113,13 +113,6 @@ function render() {
   $('#categoriesPanel').classList.toggle('hidden', scope === 'total');
   $('#lifeOnlySections').classList.toggle('hidden', scope === 'total');
   const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
-  $('#incomeTotalInline').textContent = money(incomeTotal());
-  $('#travelAvailable').textContent = money(travelAvailable());
-  $('#plannedLife').textContent = money(lifeBudgetTotal());
-  $('#plannedRegular').textContent = money(regularMonthlyTotal());
-  $('#plannedReserve').textContent = money(state.allocations.reserve);
-  $('#plannedInvestment').textContent = money(state.allocations.investment);
-  $('#plannedSavings').textContent = money(state.allocations.savings);
   $('#creditCardLimit').textContent = money(state.creditCardLimit);
   $('#creditCardTotal').textContent = money(cardTotal);
   $('#creditCardCount').textContent = transactions.filter(expense => expense.creditCard).length + ' platieb KK';
@@ -221,7 +214,6 @@ function openPage(page) {
 }
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
-  $('#allocationTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
