@@ -107,6 +107,7 @@ function render() {
     : 'Celkom = príjmy mínus výdavky, pravidelné platby a plánované vklady do sporenia.';
 
   $('#allocationPanel').classList.toggle('hidden', scope !== 'total');
+  $('#categoriesPanel').classList.toggle('hidden', scope === 'total');
   const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
   $('#incomeTotalInline').textContent = money(incomeTotal());
   $('#travelAvailable').textContent = money(travelAvailable());
@@ -307,7 +308,7 @@ $$('[data-open-page]').forEach(button => button.onclick = () => {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
   $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
 });
-$$('.nav-btn').forEach(button => button.onclick = () => {
+$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
   $('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
   $('.page').forEach(item => item.classList.remove('active'));
