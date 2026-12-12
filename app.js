@@ -44,7 +44,7 @@ let state = stored ? {
   ...demo,
   ...stored,
   categories: (stored.categories?.length ? stored.categories : demo.categories).map(({ type, ...category }) => category),
-  expenses: (stored.expenses || demo.expenses).map(expense => ({ creditCard: false, ...expense })),
+  expenses: (stored.expenses?.length ? stored.expenses : demo.expenses).map(expense => ({ creditCard: false, ...expense })),
   regular: (stored.regular?.length ? stored.regular : demo.regular).map(item => ({ note: '', ...item })),
   savings: (stored.savings?.length ? stored.savings : demo.savings),
   incomes: (stored.incomes?.some(income => Number(income.amount) > 0) ? stored.incomes : demo.incomes),
