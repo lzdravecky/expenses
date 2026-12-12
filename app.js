@@ -383,7 +383,8 @@ $$('[data-scope]').forEach(button => button.onclick = () => {
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
-$('#monthLabel').onclick = () => openMonthPicker();
+$('#monthLabel').onclick = event => { event.preventDefault(); event.stopPropagation(); openMonthPicker(); };
+$('.month-control').onclick = event => { if (event.target.closest('#monthLabel')) { event.preventDefault(); openMonthPicker(); } };
 $$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
