@@ -68,8 +68,8 @@ function regularMonthlyTotal() {
 function incomeTotal() { return state.incomes.reduce((sum, income) => sum + Number(income.amount || 0), 0); }
 function savingsMonthlyTotal() { return state.savings.reduce((sum, saving) => sum + Number(saving.monthly || 0), 0); }
 function travelAvailable() {
-  const lifeSpent = expensesThisMonth().reduce((sum, expense) => sum + Number(expense.amount), 0);
-  return incomeTotal() - lifeSpent - regularMonthlyTotal() - savingsMonthlyTotal();
+  const plannedLifeBudget = state.categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
+  return incomeTotal() - plannedLifeBudget - regularMonthlyTotal() - savingsMonthlyTotal();
 }
 function formatDate(date) {
   return date ? new Date(date + 'T12:00:00').toLocaleDateString('sk-SK') : 'Bez dátumu';
@@ -179,6 +179,7 @@ function renderSavings() {
   $('#savingsList').innerHTML = state.savings.map(saving => `<article class="saving-card"><span>FOND / CIEĽ</span><h3>${esc(saving.name)}</h3><strong>${money(saving.balance)}</strong><span>Plánovaný mesačný vklad: ${money(saving.monthly)}</span></article>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
 }
 function renderIncomes() {
+  $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#incomeList').innerHTML = state.incomes.map(income => `<div class="income-row">
     <label>${esc(income.name)}<input type="number" min="0" step="0.01" value="${Number(income.amount) || 0}" data-income-id="${income.id}" aria-label="Mesačný príjem – ${esc(income.name)}"></label>
     <button class="icon-action" type="button" data-delete-income="${income.id}" aria-label="Odstrániť zdroj príjmu">×</button>
