@@ -384,7 +384,6 @@ function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear()
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $('#monthLabel').onclick = event => { event.preventDefault(); event.stopPropagation(); openMonthPicker(); };
-$('.month-control').onclick = event => { if (event.target.closest('#monthLabel')) { event.preventDefault(); openMonthPicker(); } };
 $$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
@@ -431,7 +430,7 @@ function renderCalendar(){
   $$('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.dataset.monthKey=monthKey(calendarViewDate);calendarTarget.value=monthName(calendarViewDate).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));$('#calendarDialog').close();}else{calendarYearMode=false;renderCalendar();}});
   return;
  }
- const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.dataset.isoDate||calendarTarget.value||'',cells=[];
+ const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.dataset?.isoDate||calendarTarget.value||'',cells=[];
  for(let i=0;i<42;i++){
   let d,muted=false;
   if(i<offset){d=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,prev-offset+i+1);muted=true;}
