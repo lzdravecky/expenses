@@ -43,9 +43,10 @@ const stored = JSON.parse(localStorage.getItem('expenses-prototype-v1') || 'null
 let state = stored ? {
   ...demo,
   ...stored,
-  categories: (stored.categories || demo.categories).map(({ type, ...category }) => category),
+  categories: (stored.categories?.length ? stored.categories : demo.categories).map(({ type, ...category }) => category),
   expenses: (stored.expenses || demo.expenses).map(expense => ({ creditCard: false, ...expense })),
-  regular: (stored.regular || demo.regular).map(item => ({ note: '', ...item })),
+  regular: (stored.regular?.length ? stored.regular : demo.regular).map(item => ({ note: '', ...item })),
+  savings: (stored.savings?.length ? stored.savings : demo.savings),
   incomes: (stored.incomes?.some(income => Number(income.amount) > 0) ? stored.incomes : demo.incomes),
   allocations: { ...demo.allocations, reserve: 300, investment: 100, savings: 80, ...(stored.allocations || {}) },
   creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250,
@@ -139,15 +140,21 @@ function renderCategories() {
     const spent = amountForCategory(category);
     const budget = Number(category.budget) || 0;
     const percent = budget ? Math.min(100, spent / budget * 100) : 0;
-    return `<article class="category-card">
-      <div class="category-top"><div class="category-icon">▣</div><div class="category-name">${esc(category.name)}</div><button class="more-btn" data-edit-category="${category.id}" aria-label="Upraviť kategóriu">···</button></div>
+    return `<article class="category-card category-card-clickable" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
+      <div class="category-top"><div class="category-icon">▣</div><div class="category-name">${esc(category.name)}</div></div>
       <div class="category-values"><div><span>Budget</span><strong>${money(budget)}</strong></div><div><span>Minuté</span><strong>${money(spent)}</strong></div><div><span>Zostáva</span><strong>${money(budget - spent)}</strong></div></div>
       <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
       <div class="category-foot"><span>${Math.round(percent)} % minuté</span><span>${budget ? money(budget - spent) : 'Bez budgetu'}</span></div>
     </article>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
-  $$('#categoryGrid').querySelectorAll('[data-edit-category]').forEach(button => button.onclick = () => openCategory(button.dataset.editCategory));
+  $('#categoryGrid [data-edit-category]').forEach(card => {
+    card.onclick = () => openCategory(card.dataset.editCategory);
+    card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
+  });
+  const previousCategory = $('#expenseCategory').value;
   $('#expenseCategory').innerHTML = state.categories.map(category => `<option value="${category.id}">${esc(category.name)}</option>`).join('');
+  if (state.categories.some(category => category.id === previousCategory)) $('#expenseCategory').value = previousCategory;
+  $('#expenseCategory').disabled = state.categories.length === 0;
 }
 function renderTransactions() {
   const transactions = expensesThisMonth().reverse();
@@ -242,12 +249,15 @@ function openCategory(id) {
   $('#categoryDialogTitle').textContent = category ? 'Upraviť kategóriu' : 'Pridať kategóriu';
   $('#categoryName').value = category?.name || '';
   $('#categoryBudget').value = category?.budget ?? '';
+  $('#deleteCategoryBtn').classList.toggle('hidden', !category);
   showDialog('#categoryDialog');
 }
 
 $('#addExpenseBtn').onclick = () => {
+  renderCategories();
   $('#expenseDate').value = localDateISO();
   $('#expenseCreditCard').checked = false;
+  if (!state.categories.length) { alert('Najprv vytvor kategóriu v časti Kategórie a budgety.'); return; }
   showDialog('#expenseDialog');
 };
 $('#emptyAddBtn').onclick = $('#addExpenseBtn').onclick;
@@ -316,12 +326,17 @@ $('#expenseForm').onsubmit = event => {
   });
   event.target.reset(); closeDialogs(); save();
 };
+$('#deleteCategoryBtn').onclick = () => {
+  if (!editingCategoryId || !confirm('Naozaj odstrániť túto kategóriu? Výdavky zostanú zachované bez kategórie.')) return;
+  state.categories = state.categories.filter(category => category.id !== editingCategoryId);
+  editingCategoryId = null; closeDialogs(); save();
+};
 $('#categoryForm').onsubmit = event => {
   event.preventDefault();
   const category = { name: $('#categoryName').value.trim(), budget: Number($('#categoryBudget').value) || 0 };
   if (editingCategoryId) Object.assign(categoryById(editingCategoryId), category);
   else state.categories.push({ id: uid(), ...category });
-  closeDialogs(); save();
+  editingCategoryId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#regularForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: $('#regularDate').value, kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim() };
