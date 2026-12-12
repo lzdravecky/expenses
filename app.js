@@ -117,9 +117,6 @@ function render() {
   $('#plannedSavings').textContent = money(state.allocations.savings);
   $('#creditCardLimit').textContent = money(state.creditCardLimit);
   $('#creditCardTotal').textContent = money(cardTotal);
-  $('#regularMonthlyInline').textContent = money(regularMonthlyTotal());
-  $('#savingsMonthlyInline').textContent = money(savingsMonthlyTotal());
-  $('#lifeSpentInline').textContent = money(lifeSpent);
   $('#creditCardCount').textContent = transactions.filter(expense => expense.creditCard).length + ' platieb KK';
 
   const lifeBudget = categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
