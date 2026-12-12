@@ -174,7 +174,7 @@ function renderTransactions() {
   $('#transactionList').innerHTML = transactions.map(expense => {
     const category = categoryById(expense.categoryId);
     return `<div class="transaction-row">
-      <span>${formatDate(expense.date).slice(0, 5)}</span>
+      <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
       <span class="transaction-description">${esc(expense.description)} ${expense.creditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
       <span><span class="transaction-category">${esc(category?.name || 'Bez kategórie')}</span></span>
       <span class="amount">${money(expense.amount)}</span>
