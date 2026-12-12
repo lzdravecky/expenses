@@ -5,6 +5,7 @@ const today = new Date();
 const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(date);
 const uid = () => crypto.randomUUID();
+const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const demo = {
   categories: [
@@ -31,11 +32,13 @@ const demo = {
     { id: 's3', name: 'Rent', balance: 770, monthly: 100 }
   ],
   incomes: [
-    { id: 'i1', name: 'Môj príjem', amount: 0 },
-    { id: 'i2', name: 'Príjem manželky', amount: 0 },
+    { id: 'i1', name: 'Môj príjem', amount: 2500 },
+    { id: 'i2', name: 'Príjem manželky', amount: 500.1 },
     { id: 'i3', name: 'Prenájom', amount: 0 },
     { id: 'i4', name: 'Stravné', amount: 0 }
-  ]
+  ],
+  allocations: { everyday: 900, extra: 300, home: 984.58, reserve: 300, investment: 100, savings: 80 },
+  creditCardLimit: 250
 };
 
 const stored = JSON.parse(localStorage.getItem('expenses-prototype-v1') || 'null');
@@ -45,7 +48,9 @@ let state = stored ? {
   categories: (stored.categories || demo.categories).map(({ type, ...category }) => category),
   expenses: (stored.expenses || demo.expenses).map(expense => ({ creditCard: false, ...expense })),
   regular: (stored.regular || demo.regular).map(item => ({ note: '', ...item })),
-  incomes: stored.incomes || demo.incomes
+  incomes: stored.incomes || demo.incomes,
+  allocations: { ...demo.allocations, ...(stored.allocations || {}) },
+  creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250
 } : structuredClone(demo);
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -71,10 +76,8 @@ function regularMonthlyTotal() {
 }
 function incomeTotal() { return state.incomes.reduce((sum, income) => sum + Number(income.amount || 0), 0); }
 function savingsMonthlyTotal() { return state.savings.reduce((sum, saving) => sum + Number(saving.monthly || 0), 0); }
-function travelAvailable() {
-  const plannedLifeBudget = state.categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
-  return incomeTotal() - plannedLifeBudget - regularMonthlyTotal() - savingsMonthlyTotal();
-}
+function allocatedTotal() { return Object.values(state.allocations).reduce((sum, value) => sum + Number(value || 0), 0); }
+function travelAvailable() { return incomeTotal() - allocatedTotal(); }
 function formatDate(date) {
   return date ? new Date(date + 'T12:00:00').toLocaleDateString('sk-SK') : 'Bez dátumu';
 }
@@ -105,6 +108,14 @@ function render() {
 
   $('#incomeTotalInline').textContent = money(incomeTotal());
   $('#travelAvailable').textContent = money(travelAvailable());
+  $('#plannedEveryday').textContent = money(state.allocations.everyday);
+  $('#plannedExtra').textContent = money(state.allocations.extra);
+  $('#plannedHome').textContent = money(state.allocations.home);
+  $('#plannedReserve').textContent = money(state.allocations.reserve);
+  $('#plannedInvestment').textContent = money(state.allocations.investment);
+  $('#plannedSavings').textContent = money(state.allocations.savings);
+  $('#creditCardLimit').textContent = money(state.creditCardLimit);
+  $('#creditCardTotal').textContent = money(cardTotal);
   $('#regularMonthlyInline').textContent = money(regularMonthlyTotal());
   $('#savingsMonthlyInline').textContent = money(savingsMonthlyTotal());
   $('#lifeSpentInline').textContent = money(lifeSpent);
@@ -112,10 +123,14 @@ function render() {
   $('#creditCardTotal').textContent = money(cardTotal);
   $('#creditCardCount').textContent = transactions.filter(expense => expense.creditCard).length + ' platieb KK';
 
-  renderChart(lifeSpent, transactions);
+  const lifeBudget = categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
+  const usage = lifeBudget > 0 ? Math.min(100, lifeSpent / lifeBudget * 100) : 0;
+  $('#usageRing').style.background = `conic-gradient(var(--green2) ${usage}%, #e8eeea ${usage}% 100%)`;
+  $('#usageRingValue').textContent = `${Math.round(usage)} %`;
   renderCategories();
   renderTransactions();
   renderRegular();
+  renderReminders();
   renderSavings();
   renderIncomes();
   $('#toggleRegular').checked = localStorage.getItem('expenses-show-regular') !== 'false';
@@ -163,14 +178,14 @@ function renderTransactions() {
       <span>${formatDate(expense.date).slice(0, 5)}</span>
       <span class="transaction-description">${esc(expense.description)} ${expense.creditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
       <span><span class="transaction-category">${esc(category?.name || 'Bez kategórie')}</span></span>
-      <span class="amount">− ${money(expense.amount)}</span>
+      <span class="amount">${money(expense.amount)}</span>
     </div>`;
   }).join('');
   $('#emptyState').classList.toggle('hidden', transactions.length > 0);
   $('.table-head').classList.toggle('hidden', transactions.length === 0);
 }
 function renderRegular() {
-  const items = state.regular;
+  const items = state.regular.filter(item => item.kind === 'payment');
   const monthly = regularMonthlyTotal();
   $('#regularTotal').textContent = money(monthly);
   $('#regularCount').textContent = items.length;
@@ -181,11 +196,17 @@ function renderRegular() {
     <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.kind === 'reminder' ? 'Upozornenie – nezapočítava sa' : (item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia')}</small></div>
   </div>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby ani pripomienky.</p>';
 }
+function renderReminders() {
+  const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  $('#reminderCount').textContent = items.length;
+  $('#reminderList').innerHTML = items.map(item => `<div class="simple-item"><div><strong>${esc(item.name)}</strong><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>Pripomienka – nezapočítava sa do rozpočtu</small></div></div>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+}
 function renderSavings() {
   $('#savingsList').innerHTML = state.savings.map(saving => `<article class="saving-card"><span>FOND / CIEĽ</span><h3>${esc(saving.name)}</h3><strong>${money(saving.balance)}</strong><span>Plánovaný mesačný vklad: ${money(saving.monthly)}</span></article>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
 }
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
+  $('[data-allocation]').forEach(input => { input.value = Number(state.allocations[input.dataset.allocation]) || 0; });
   $('#incomeList').innerHTML = state.incomes.map(income => `<div class="income-row">
     <label>${esc(income.name)}<input type="number" min="0" step="0.01" value="${Number(income.amount) || 0}" data-income-id="${income.id}" aria-label="Mesačný príjem – ${esc(income.name)}"></label>
     <button class="icon-action" type="button" data-delete-income="${income.id}" aria-label="Odstrániť zdroj príjmu">×</button>
@@ -214,7 +235,7 @@ function openCategory(id) {
 }
 
 $('#addExpenseBtn').onclick = () => {
-  $('#expenseDate').value = new Date().toISOString().slice(0, 10);
+  $('#expenseDate').value = localDateISO();
   $('#expenseCreditCard').checked = false;
   showDialog('#expenseDialog');
 };
@@ -227,6 +248,16 @@ $('#addRegularBtn').onclick = () => {
   showDialog('#regularDialog');
 };
 $('#addSavingBtn').onclick = () => showDialog('#savingDialog');
+$('#creditCardLimitBtn').onclick = () => {
+  const value = prompt('Nastav mesačný limit obratu kreditnej karty (€):', String(state.creditCardLimit));
+  if (value === null) return;
+  const amount = Number(value.replace(',', '.'));
+  if (!Number.isFinite(amount) || amount < 0) { alert('Zadaj platnú nezápornú sumu.'); return; }
+  state.creditCardLimit = amount; save();
+};
+$('[data-allocation]').forEach(input => input.onchange = () => {
+  state.allocations[input.dataset.allocation] = Number(input.value) || 0; save();
+});
 $('#addIncomeBtn').onclick = () => {
   $('#incomeName').value = '';
   $('#incomeAmount').value = '';
@@ -277,7 +308,12 @@ $$('[data-scope]').forEach(button => button.onclick = () => {
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
-$$('.nav-btn').forEach(button => button.onclick = () => {
+$('[data-open-page]').forEach(button => button.onclick = () => {
+  const page = button.dataset.openPage;
+  $('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+});
+$('.nav-btn').forEach(button => button.onclick = () => {
   const page = button.dataset.page;
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item === button));
   $$('.page').forEach(item => item.classList.remove('active'));
