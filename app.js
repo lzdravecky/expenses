@@ -160,14 +160,31 @@ function renderTransactions() {
   $('#emptyState').classList.toggle('hidden', transactions.length > 0);
   $('.table-head').classList.toggle('hidden', transactions.length === 0);
 }
+
+function nextPaymentDate(item, fromDate = new Date()) {
+  if (!item.date) return '';
+  const [year, month, day] = item.date.split('-').map(Number);
+  let candidate = new Date(year, month - 1, day);
+  if (item.frequency === 'Jednorazovo') return localDateISO(candidate) >= localDateISO(fromDate) ? localDateISO(candidate) : '';
+  const step = item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1;
+  while (localDateISO(candidate) < localDateISO(fromDate)) {
+    const nextMonth = candidate.getMonth() + step;
+    const target = new Date(candidate.getFullYear(), nextMonth, 1);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    candidate = new Date(target.getFullYear(), target.getMonth(), Math.min(day, lastDay));
+  }
+  return localDateISO(candidate);
+}
+
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
   const monthly = regularMonthlyTotal();
   $('#regularTotal').textContent = money(monthly);
   $('#regularCount').textContent = items.length;
-  const upcoming = items.filter(item => item.date && item.date >= localDateISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
-  $('#nextReminder').textContent = upcoming ? formatDate(upcoming.date) : '—';
-  $('#regularList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${item.date ? ' · ' + formatDate(item.date) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  const upcomingItems = items.map(item => ({ item, nextDate: nextPaymentDate(item) })).filter(row => row.nextDate).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+  const upcoming = upcomingItems[0];
+  $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
+  $('#regularList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextPaymentDate(item) ? ' · ' + formatDate(nextPaymentDate(item)) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
@@ -267,7 +284,7 @@ function openRegular(id) {
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
-  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená: ' + formatDate(item.notifyDate) : 'Vyber dátum upozornenia';
+  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; $('#reminderDate').value = item?.date || ''; $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená · ' + formatDate(item.notifyDate) : ''; $('#reminderNotifyDate').classList.toggle('hidden', !item?.notifyDate);
   $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
 }
 function openSaving(id) {
@@ -416,7 +433,7 @@ function renderCalendar(){
   cells.push('<button type="button" data-calendar-date="'+iso+'" class="'+(muted?'muted-day ':'')+(selected===iso?'selected':'')+'">'+d.getDate()+'</button>');
  }
  $('#calendarDays').innerHTML=cells.join('');
- $$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{calendarTarget.value=b.dataset.calendarDate;calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));$('#calendarDialog').close();});
+ $('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{calendarTarget.value=b.dataset.calendarDate;calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));$('#calendarDialog').close();});
 }
 $('#calendarMonthLabel').onclick=()=>{calendarYearMode=!calendarYearMode;renderCalendar();};
 $('#calendarPrev').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMonth()-1);renderCalendar();};
@@ -426,7 +443,7 @@ $('#calendarYearNext').onclick=()=>{calendarViewDate.setFullYear(calendarViewDat
 ['expenseDate','regularDate','reminderDate'].forEach(id=>{const input=$('#'+id);input.onclick=()=>openCalendar(input);});
 $('#savingContributionMonth').onclick=()=>openCalendar($('#savingContributionMonth'),true);
 function openMonthPicker(){
- const proxy={value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(v+'T12:00:00');render();}};
+ const proxy={value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(v+'T12:00:00');render();},dispatchEvent(){}};
  openCalendar(proxy);
 }
 $('#savingReportBtn').onclick=()=>{
@@ -444,8 +461,8 @@ function requestReminderPermission() {
   if (Notification.permission === 'default') Notification.requestPermission().then(permission=>{if(permission!=='granted')$('#reminderNotify').checked=false;});
   else if (Notification.permission !== 'granted') { alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.'); $('#reminderNotify').checked=false; }
 }
-$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){requestReminderPermission();const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='Vyber dátum upozornenia';}};
-$('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);}};openCalendar(input);};
+$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');requestReminderPermission();const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
+$('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}$('#reminderNotifyDate').classList.remove('hidden');const input={value:$('#reminderNotifyDate').dataset.date||$('#reminderDate').value||localDateISO(),set value(v){$('#reminderNotifyDate').dataset.date=v;$('#reminderNotifyDate').textContent='Notifikácia nastavená: '+formatDate(v);},dispatchEvent(){}};openCalendar(input);};
 function checkDueReminders() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const now=new Date(),todayKey=localDateISO(now);
