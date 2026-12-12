@@ -12,7 +12,7 @@ if (localStorage.getItem('expenses-clean-start-v2') !== 'done') {
   localStorage.removeItem('expenses-prototype-v1');
   localStorage.setItem('expenses-clean-start-v2', 'done');
 }
-let state = {
+const emptyState = {
   categories: [],
   expenses: [],
   regular: [],
@@ -22,6 +22,18 @@ let state = {
   creditCardLimit: 250,
   creditCardSettled: {}
 };
+const stored = JSON.parse(localStorage.getItem('expenses-prototype-v1') || 'null');
+let state = stored ? {
+  ...emptyState,
+  ...stored,
+  categories: stored.categories || [],
+  expenses: (stored.expenses || []).map(expense => ({ creditCard: false, ...expense })),
+  regular: (stored.regular || []).map(item => ({ note: '', ...item })),
+  savings: stored.savings || [],
+  incomes: stored.incomes || [],
+  allocations: { ...emptyState.allocations, ...(stored.allocations || {}) },
+  creditCardSettled: stored.creditCardSettled || {}
+} : structuredClone(emptyState);
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
