@@ -106,6 +106,7 @@ function render() {
     ? 'Život = tvoje vlastné kategórie a ich mesačné budgety.'
     : 'Celkom = príjmy mínus výdavky, pravidelné platby a plánované vklady do sporenia.';
 
+  const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
   $('#incomeTotalInline').textContent = money(incomeTotal());
   $('#travelAvailable').textContent = money(travelAvailable());
   $('#plannedEveryday').textContent = money(state.allocations.everyday);
@@ -119,8 +120,6 @@ function render() {
   $('#regularMonthlyInline').textContent = money(regularMonthlyTotal());
   $('#savingsMonthlyInline').textContent = money(savingsMonthlyTotal());
   $('#lifeSpentInline').textContent = money(lifeSpent);
-  const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
-  $('#creditCardTotal').textContent = money(cardTotal);
   $('#creditCardCount').textContent = transactions.filter(expense => expense.creditCard).length + ' platieb KK';
 
   const lifeBudget = categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
@@ -189,7 +188,7 @@ function renderRegular() {
   const monthly = regularMonthlyTotal();
   $('#regularTotal').textContent = money(monthly);
   $('#regularCount').textContent = items.length;
-  const upcoming = items.filter(item => item.date && item.date >= monthKey(today) + '-01').sort((a, b) => a.date.localeCompare(b.date))[0];
+  const upcoming = items.filter(item => item.date && item.date >= localDateISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.date) : '—';
   $('#regularList').innerHTML = items.map(item => `<div class="simple-item">
     <div><strong>${esc(item.name)}</strong><small>${item.kind === 'reminder' ? 'Pripomienka' : item.frequency}${item.date ? ' · ' + formatDate(item.date) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div>
@@ -246,6 +245,12 @@ $('#addRegularBtn').onclick = () => {
   $('#regularKind').value = 'payment';
   $('#regularFrequency').value = 'Mesačne';
   showDialog('#regularDialog');
+};
+$('#addReminderBtn').onclick = () => showDialog('#reminderDialog');
+$('#reminderForm').onsubmit = event => {
+  event.preventDefault();
+  state.regular.push({ id: uid(), name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: $('#reminderDate').value, kind: 'reminder', include: false, note: $('#reminderNote').value.trim() });
+  event.target.reset(); closeDialogs(); save();
 };
 $('#addSavingBtn').onclick = () => showDialog('#savingDialog');
 $('#creditCardLimitBtn').onclick = () => {
