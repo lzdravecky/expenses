@@ -48,7 +48,7 @@ let state = stored ? {
   categories: (stored.categories || demo.categories).map(({ type, ...category }) => category),
   expenses: (stored.expenses || demo.expenses).map(expense => ({ creditCard: false, ...expense })),
   regular: (stored.regular || demo.regular).map(item => ({ note: '', ...item })),
-  incomes: stored.incomes || demo.incomes,
+  incomes: (stored.incomes?.some(income => Number(income.amount) > 0) ? stored.incomes : demo.incomes),
   allocations: { ...demo.allocations, ...(stored.allocations || {}) },
   creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250
 } : structuredClone(demo);
@@ -106,6 +106,7 @@ function render() {
     ? 'Život = tvoje vlastné kategórie a ich mesačné budgety.'
     : 'Celkom = príjmy mínus výdavky, pravidelné platby a plánované vklady do sporenia.';
 
+  $('#allocationPanel').classList.toggle('hidden', scope !== 'total');
   const cardTotal = transactions.filter(expense => expense.creditCard).reduce((sum, expense) => sum + Number(expense.amount), 0);
   $('#incomeTotalInline').textContent = money(incomeTotal());
   $('#travelAvailable').textContent = money(travelAvailable());
@@ -151,8 +152,12 @@ function renderCategories() {
 }
 function renderTransactions() {
   const transactions = expensesThisMonth().sort((a, b) => b.date.localeCompare(a.date));
+  const showAll = $('#showAllTransactions').dataset.expanded === 'true';
+  const visibleTransactions = showAll ? transactions : transactions.slice(0, 7);
   $('#transactionCount').textContent = `${transactions.length} záznamov`;
-  $('#transactionList').innerHTML = transactions.map(expense => {
+  $('#showAllTransactions').classList.toggle('hidden', transactions.length <= 7);
+  $('#showAllTransactions').textContent = showAll ? 'Zobraziť menej' : `Zobraziť všetky (${transactions.length})`;
+  $('#transactionList').innerHTML = visibleTransactions.map(expense => {
     const category = categoryById(expense.categoryId);
     return `<div class="transaction-row">
       <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
@@ -235,11 +240,14 @@ $('#reminderForm').onsubmit = event => {
 };
 $('#addSavingBtn').onclick = () => showDialog('#savingDialog');
 $('#creditCardLimitBtn').onclick = () => {
-  const value = prompt('Nastav mesačný limit obratu kreditnej karty (€):', String(state.creditCardLimit));
-  if (value === null) return;
-  const amount = Number(value.replace(',', '.'));
-  if (!Number.isFinite(amount) || amount < 0) { alert('Zadaj platnú nezápornú sumu.'); return; }
-  state.creditCardLimit = amount; save();
+  $('#creditCardLimitInput').value = state.creditCardLimit;
+  showDialog('#creditCardLimitDialog');
+};
+$('#creditCardLimitForm').onsubmit = event => {
+  event.preventDefault();
+  const amount = Number($('#creditCardLimitInput').value);
+  if (!Number.isFinite(amount) || amount < 0) return;
+  state.creditCardLimit = amount; closeDialogs(); save();
 };
 $('[data-allocation]').forEach(input => input.onchange = () => {
   state.allocations[input.dataset.allocation] = Number(input.value) || 0; save();
@@ -307,6 +315,10 @@ $('.nav-btn').forEach(button => button.onclick = () => {
   $('.main-nav').classList.remove('open');
 });
 $('#mobileMenu').onclick = () => $('.main-nav').classList.toggle('open');
+$('#showAllTransactions').onclick = () => {
+  $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
+  renderTransactions();
+};
 $('#toggleRegular').onchange = event => {
   localStorage.setItem('expenses-show-regular', event.target.checked);
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !event.target.checked);
