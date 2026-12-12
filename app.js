@@ -7,51 +7,21 @@ const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', ye
 const uid = () => crypto.randomUUID();
 const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-const demo = {
-  categories: [
-    { id: 'c1', name: 'Vydaje', budget: 900 },
-    { id: 'c2', name: 'Extra', budget: 300 }
-  ],
-  expenses: [
-    { id: 'e1', date: monthKey(today) + '-03', description: 'Nákup', amount: 54.27, categoryId: 'c1', creditCard: false },
-    { id: 'e2', date: monthKey(today) + '-05', description: 'Tankovanie (OMV)', amount: 40, categoryId: 'c1', creditCard: false },
-    { id: 'e3', date: monthKey(today) + '-07', description: 'Darček', amount: 32, categoryId: 'c2', creditCard: false },
-    { id: 'e4', date: monthKey(today) + '-09', description: 'Parkovanie', amount: 2.70, categoryId: 'c1', creditCard: true }
-  ],
-  regular: [
-    { id: 'r1', name: 'Hypotéka', amount: 766.67, frequency: 'Mesačne', date: '2027-12-28', kind: 'payment', include: true, note: 'Mesačná splátka' },
-    { id: 'r2', name: 'VSE', amount: 140, frequency: 'Mesačne', date: '', kind: 'payment', include: true, note: '' },
-    { id: 'r3', name: 'Poistka domu', amount: 202.46, frequency: 'Ročne', date: '2027-11-10', kind: 'payment', include: true, note: 'Ročná platba – skontrolovať výšku pri výročí.' },
-    { id: 'r4', name: 'Koniec fixácie – hypotéka', amount: 0, frequency: 'Jednorazovo', date: '2027-12-28', kind: 'reminder', include: false, note: 'Overiť novú úrokovú sadzbu a výšku splátky.' }
-  ],
-  savings: [
-    { id: 's1', name: 'Extra rezerva', balance: 7039.78, monthly: 100 },
-    { id: 's2', name: 'Výlety', balance: 569.47, monthly: 150 },
-    { id: 's3', name: 'Rent', balance: 770, monthly: 100 }
-  ],
-  incomes: [
-    { id: 'i1', name: 'Môj príjem', amount: 2500 },
-    { id: 'i2', name: 'Príjem manželky', amount: 500.1 },
-    { id: 'i3', name: 'Prenájom', amount: 0 },
-    { id: 'i4', name: 'Stravné', amount: 0 }
-  ],
-  allocations: { reserve: 300, investment: 100, savings: 80 },
-  creditCardLimit: 250
+// Jednorazové odstránenie pôvodných demo dát.
+if (localStorage.getItem('expenses-clean-start-v2') !== 'done') {
+  localStorage.removeItem('expenses-prototype-v1');
+  localStorage.setItem('expenses-clean-start-v2', 'done');
+}
+let state = {
+  categories: [],
+  expenses: [],
+  regular: [],
+  savings: [],
+  incomes: [],
+  allocations: { reserve: 0, investment: 0, savings: 0 },
+  creditCardLimit: 250,
+  creditCardSettled: {}
 };
-
-const stored = JSON.parse(localStorage.getItem('expenses-prototype-v1') || 'null');
-let state = stored ? {
-  ...demo,
-  ...stored,
-  categories: (stored.categories?.length ? stored.categories : demo.categories).map(({ type, ...category }) => category),
-  expenses: (stored.expenses?.length ? stored.expenses : demo.expenses).map(expense => ({ creditCard: false, ...expense })),
-  regular: (stored.regular?.length ? stored.regular : demo.regular).map(item => ({ note: '', ...item })),
-  savings: (stored.savings?.length ? stored.savings : demo.savings),
-  incomes: (stored.incomes?.some(income => Number(income.amount) > 0) ? stored.incomes : demo.incomes),
-  allocations: { ...demo.allocations, reserve: 300, investment: 100, savings: 80, ...(stored.allocations || {}) },
-  creditCardLimit: Number.isFinite(Number(stored.creditCardLimit)) ? Number(stored.creditCardLimit) : 250,
-  creditCardSettled: stored.creditCardSettled || {}
-} : { ...structuredClone(demo), creditCardSettled: {} };
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
@@ -132,8 +102,10 @@ function render() {
   renderTotalBreakdown();
   $('#toggleRegular').checked = localStorage.getItem('expenses-show-regular') !== 'false';
   $('#toggleSavings').checked = localStorage.getItem('expenses-show-savings') !== 'false';
+  $('#toggleReminders').checked = localStorage.getItem('expenses-show-reminders') !== 'false';
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !$('#toggleRegular').checked);
   $('.nav-btn[data-page="savings"]').classList.toggle('hidden', !$('#toggleSavings').checked);
+  $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !$('#toggleReminders').checked);
 }
 function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
@@ -188,13 +160,13 @@ function renderRegular() {
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   $('#reminderCount').textContent = items.length;
-  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>Pripomienka – nezapočítava sa do rozpočtu</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function renderSavings() {
   $('#savingsList').className = 'simple-list';
-  $('#savingsList').innerHTML = state.savings.map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)} · Referenčný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav · upraviť / pridať vklad</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
+  $('#savingsList').innerHTML = state.savings.map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
   $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
 }
 function renderTotalBreakdown() {
@@ -381,9 +353,8 @@ $('#toggleSavings').onchange = event => {
   localStorage.setItem('expenses-show-savings', event.target.checked);
   $('.nav-btn[data-page="savings"]').classList.toggle('hidden', !event.target.checked);
 };
-$('#resetDemo').onclick = () => {
-  if (confirm('Naozaj obnoviť ukážkové dáta? Tvoje zmeny v tomto prototype sa vymažú.')) {
-    state = structuredClone(demo); save();
-  }
+$('#toggleReminders').onchange = event => {
+  localStorage.setItem('expenses-show-reminders', event.target.checked);
+  $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !event.target.checked);
 };
 render();
