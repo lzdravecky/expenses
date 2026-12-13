@@ -1,3 +1,5 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const money = (value) => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(Number(value) || 0);
@@ -485,3 +487,107 @@ checkDueReminders();
 setInterval(checkDueReminders,60000);
 
 render();
+
+
+// ============================================================
+// EXPENSES_SUPABASE_AUTH
+// Authentication only. Application data remains local until
+// the database integration step is implemented.
+// ============================================================
+
+const supabaseUrl = 'https://lwbozxgrfkrcnhqntlba.supabase.co';
+const supabasePublishableKey = 'sb_publishable_v2F3yIKrWct-9Vw7rVx93A_4BslK1jM';
+const supabase = createClient(supabaseUrl, supabasePublishableKey);
+
+let authMode = 'login';
+
+function setAuthMessage(message, isError = false) {
+  const element = $('#authMessage');
+  element.textContent = message;
+  element.classList.toggle('error', isError);
+}
+
+function showAuthenticatedUser(session) {
+  if (!session) {
+    $('#authScreen').classList.remove('hidden');
+    $('#accountControls').classList.remove('visible');
+    $('#accountEmail').textContent = '';
+    return;
+  }
+  $('#authScreen').classList.add('hidden');
+  $('#accountControls').classList.add('visible');
+  $('#accountEmail').textContent = session.user.email || '';
+}
+
+function updateAuthMode() {
+  const registering = authMode === 'register';
+  $('#authTitle').textContent = registering ? 'Vytvorenie účtu' : 'Prihlásenie';
+  $('#authDescription').textContent = registering
+    ? 'Zaregistruj sa e-mailom a heslom do Expenses.'
+    : 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
+  $('#authSubmit').textContent = registering ? 'Vytvoriť účet' : 'Prihlásiť sa';
+  $('#authPassword').autocomplete = registering ? 'new-password' : 'current-password';
+  $('#authToggle').textContent = registering
+    ? 'Už máš účet? Prihlás sa'
+    : 'Nemáš účet? Registruj sa';
+  setAuthMessage('');
+}
+
+$('#authToggle').addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  updateAuthMode();
+});
+
+$('#authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const email = $('#authEmail').value.trim();
+  const password = $('#authPassword').value;
+  const submit = $('#authSubmit');
+  submit.disabled = true;
+  setAuthMessage(authMode === 'register' ? 'Vytváram účet…' : 'Prihlasujem…');
+
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) throw error;
+      if (data.session) {
+        setAuthMessage('Účet bol vytvorený a si prihlásený.');
+      } else {
+        setAuthMessage('Účet bol vytvorený. Skontroluj e-mail a potvrď registráciu.');
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      setAuthMessage('Prihlásenie úspešné.');
+    }
+  } catch (error) {
+    setAuthMessage(error.message || 'Prihlásenie sa nepodarilo.', true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  const button = $('#logoutBtn');
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    setAuthMessage(error.message || 'Odhlásenie sa nepodarilo.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  showAuthenticatedUser(session);
+});
+
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
+    return;
+  }
+  showAuthenticatedUser(data.session);
+});

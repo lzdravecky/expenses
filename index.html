@@ -12,6 +12,22 @@
   <title>Expenses</title>
 </head>
 <body>
+
+  <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark">€</span><span>Expenses</span></div>
+      <p class="eyebrow">SPOLOČNÁ DOMÁCNOSŤ</p>
+      <h1 id="authTitle">Prihlásenie</h1>
+      <p id="authDescription" class="auth-description">Prihlás sa do svojho účtu a pokračuj do Expenses.</p>
+      <form id="authForm">
+        <label for="authEmail">E-mail<input id="authEmail" type="email" autocomplete="email" required></label>
+        <label for="authPassword">Heslo<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
+        <button id="authSubmit" class="primary-btn auth-submit" type="submit">Prihlásiť sa</button>
+      </form>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <button id="authToggle" class="text-btn auth-toggle" type="button">Nemáš účet? Registruj sa</button>
+    </div>
+  </section>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#expenses" aria-label="Expenses – domov"><span class="brand-mark">€</span><span>Expenses</span></a>
@@ -24,6 +40,7 @@
         <button class="nav-btn" data-page="income">€ <span>Príjmy</span></button>
         <button class="nav-btn" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Nastavenia</span></button>
       </nav>
+      <div id="accountControls" class="account-controls"><span id="accountEmail"></span><button id="logoutBtn" type="button">Odhlásiť</button></div>
       <button class="mobile-menu" id="mobileMenu" aria-label="Otvoriť menu">☰</button>
     </header>
 
