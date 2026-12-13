@@ -273,3 +273,26 @@
   .total-breakdown-copy small{font-size:11px}
   .total-breakdown-amount{font-size:15px}
 }
+
+
+/* Align the actual month-label button with both arrow buttons */
+@media(max-width:720px){
+  .topbar .month-control{align-items:center}
+  .topbar .month-control>button:not(#monthLabel){
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    padding:0;
+  }
+  .topbar .month-control #monthLabel{
+    height:36px;
+    min-height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    padding:0 3px;
+  }
+}
