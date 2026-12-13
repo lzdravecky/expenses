@@ -543,6 +543,8 @@ function updateAuthMode() {
       : 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
   $('#authSubmit').textContent = registering ? 'Vytvoriť účet' : forgot ? 'Odoslať odkaz' : 'Prihlásiť sa';
   $('#authPassword').autocomplete = registering ? 'new-password' : 'current-password';
+  $('#authPassword').required = !forgot;
+  $('#authPassword').disabled = forgot;
   $('#authToggle').classList.toggle('hidden', forgot);
   $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
   $('#authToggle').textContent = registering
@@ -567,7 +569,7 @@ $('#authForm').addEventListener('submit', async event => {
   const password = $('#authPassword').value;
   const submit = $('#authSubmit');
   submit.disabled = true;
-  setAuthMessage(authMode === 'register' ? 'Vytváram účet…' : 'Prihlasujem…');
+  setAuthMessage(authMode === 'register' ? 'Vytváram účet…' : authMode === 'forgot' ? 'Odosielam odkaz…' : 'Prihlasujem…');
 
   try {
     if (authMode === 'register') {
