@@ -38,14 +38,25 @@ function showAuthenticatedUser(session) {
   if (passwordRecoveryInProgress) return;
   if (!session) {
     activeSessionId = null;
+    initializingSessionId = null;
     householdId = null;
     currentUser = null;
     databaseReady = false;
+    passwordRecoveryInProgress = false;
+    authMode = 'login';
     $('#authScreen').classList.remove('hidden');
+    $('#authTitle').textContent = 'Prihlásenie';
+    $('#authDescription').textContent = 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
     $('#authForm').classList.remove('hidden');
     $('#recoveryForm').classList.add('hidden');
+    $('#authToggle').classList.remove('hidden');
+    $('#forgotPasswordBtn').classList.remove('hidden');
+    $('#authPassword').disabled = false;
+    $('#authPassword').required = true;
     $('#accountControls').classList.remove('visible');
     $('#accountEmail').textContent = '';
+    setAuthMessage('');
+    updateAuthMode();
     return;
   }
   if (activeSessionId === session.user.id && (databaseReady || initializingSessionId === session.user.id)) return;
@@ -206,6 +217,7 @@ $('#logoutBtn').addEventListener('click', async () => {
   try {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    showAuthenticatedUser(null);
   } catch (error) {
     setAuthMessage(error.message || 'Odhlásenie sa nepodarilo.', true);
   } finally {
