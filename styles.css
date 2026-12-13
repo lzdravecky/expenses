@@ -202,5 +202,5 @@
 #recoveryForm input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit}
 @media(max-width:520px){.settings-password-form{grid-template-columns:1fr}.settings-password-form button{width:100%}}
 
-/* Prevent iOS Safari from zooming when authentication fields receive focus. */
-@media(max-width:720px){#authForm input,#recoveryForm input{font-size:16px}}
+/* Prevent iOS Safari from zooming when any form field receives focus. */
+@media(max-width:720px){input,select,textarea{font-size:16px!important}}
