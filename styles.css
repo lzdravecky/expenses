@@ -178,7 +178,9 @@
 .auth-submit{width:100%;justify-content:center;margin-top:3px}
 .auth-message{min-height:18px;margin:12px 0 0;color:var(--green);font-size:12px;line-height:1.45}
 .auth-message.error{color:#b33b31}
+.auth-links{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .auth-toggle{padding:5px 0;font-size:12px}
+.auth-links #forgotPasswordBtn{margin-left:auto;text-align:right}
 .account-controls{display:none;align-items:center;gap:10px;margin-left:12px;font-size:11px;color:var(--muted)}
 .account-controls.visible{display:flex}
 .account-controls span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
