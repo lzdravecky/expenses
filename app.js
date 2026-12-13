@@ -348,8 +348,12 @@ let editingSavingId = null;
 let editingIncomeId = null;
 
 function save() {
-  localStorage.setItem('expenses-prototype-v1', JSON.stringify(state));
   render();
+  if (!databaseReady) return;
+  databaseSyncQueue = databaseSyncQueue.then(persistStateToDatabase).catch(error => {
+    console.error('Expenses database save failed:', error);
+    alert('Zmenu sa nepodarilo uložiť do databázy. Skontroluj pripojenie a obnov stránku.\n\n' + (error.message || 'Neznáma chyba'));
+  });
 }
 function categoryById(id) { return state.categories.find(category => category.id === id); }
 function expensesThisMonth() { return state.expenses.filter(expense => expense.date?.slice(0, 7) === monthKey(currentMonth)); }
@@ -789,4 +793,4 @@ function checkDueReminders() {
 checkDueReminders();
 setInterval(checkDueReminders,60000);
 
-render();
+// Initial render waits for authenticated household data.
