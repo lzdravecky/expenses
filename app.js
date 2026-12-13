@@ -309,7 +309,28 @@ async function persistStateToDatabase() {
 async function initializeAuthenticatedApp(session) {
   if (activeSessionId !== session.user.id) return;
   try {
-    currentUser = session.user;
+    // A cached browser session can outlive a user deleted from Supabase Auth.
+    // Validate it against the Auth server before creating any household rows.
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user || authData.user.id !== session.user.id) {
+      await supabase.auth.signOut();
+      activeSessionId = null;
+      initializingSessionId = null;
+      currentUser = null;
+      householdId = null;
+      databaseReady = false;
+      $('#authTitle').textContent = 'Účet už neexistuje';
+      $('#authDescription').textContent = 'Tento účet bol odstránený zo Supabase. Zaregistruj sa znova a vytvoríme tvoju domácnosť.';
+      $('#authForm').classList.remove('hidden');
+      $('#authToggle').classList.remove('hidden');
+      $('#forgotPasswordBtn').classList.add('hidden');
+      authMode = 'register';
+      updateAuthMode();
+      $('#authTitle').textContent = 'Účet už neexistuje';
+      $('#authDescription').textContent = 'Tento účet bol odstránený zo Supabase. Zaregistruj sa znova a vytvoríme tvoju domácnosť.';
+      return;
+    }
+    currentUser = authData.user;
     const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id').eq('user_id', currentUser.id).limit(1);
     if (membershipError) throw membershipError;
     if (memberships && memberships.length) householdId = memberships[0].household_id;
