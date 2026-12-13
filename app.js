@@ -129,11 +129,12 @@ function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
     const spent = amountForCategory(category);
     const budget = Number(category.budget) || 0;
-    const percent = budget ? Math.min(100, spent / budget * 100) : 0;
+    const percent = budget ? spent / budget * 100 : 0;
+    const progressPercent = Math.min(100, Math.max(0, percent));
     return `<article class="category-card category-card-clickable" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
       <div class="category-top"><div class="category-icon">▣</div><div class="category-name">${esc(category.name)}</div></div>
       <div class="category-values"><div><span>Budget</span><strong>${money(budget)}</strong></div><div><span>Minuté</span><strong>${money(spent)}</strong></div><div><span>Zostáva</span><strong>${money(budget - spent)}</strong></div></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div>
       <div class="category-foot"><span>${Math.round(percent)} % minuté</span><span>${budget ? money(budget - spent) : 'Bez budgetu'}</span></div>
     </article>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
