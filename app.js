@@ -213,13 +213,20 @@ $('#logoutBtn').addEventListener('click', async () => {
   }
 });
 
+let authEventVersion = 0;
+
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    showRecoveryForm();
-    return;
-  }
-  if (passwordRecoveryInProgress) return;
-  showAuthenticatedUser(session);
+  const eventVersion = ++authEventVersion;
+  // Supabase auth callbacks must not start another Supabase Auth request
+  // synchronously; defer UI/session handling until the callback has returned.
+  queueMicrotask(() => {
+    if (eventVersion !== authEventVersion || passwordRecoveryInProgress) return;
+    if (event === 'PASSWORD_RECOVERY') {
+      showRecoveryForm();
+      return;
+    }
+    showAuthenticatedUser(session);
+  });
 });
 
 supabase.auth.getSession().then(({ data, error }) => {
@@ -227,7 +234,7 @@ supabase.auth.getSession().then(({ data, error }) => {
     setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
     return;
   }
-  if (!passwordRecoveryInProgress) showAuthenticatedUser(data.session);
+  if (!passwordRecoveryInProgress && authEventVersion === 0) showAuthenticatedUser(data.session);
 });
 
 // Jednorazové odstránenie pôvodných demo dát.
