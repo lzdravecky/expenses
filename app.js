@@ -500,6 +500,7 @@ const supabasePublishableKey = 'sb_publishable_v2F3yIKrWct-9Vw7rVx93A_4BslK1jM';
 const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
 let authMode = 'login';
+let passwordRecoveryInProgress = false;
 
 function setAuthMessage(message, isError = false) {
   const element = $('#authMessage');
@@ -508,6 +509,7 @@ function setAuthMessage(message, isError = false) {
 }
 
 function showAuthenticatedUser(session) {
+  if (passwordRecoveryInProgress) return;
   if (!session) {
     $('#authScreen').classList.remove('hidden');
     $('#accountControls').classList.remove('visible');
@@ -520,6 +522,7 @@ function showAuthenticatedUser(session) {
 }
 
 function showRecoveryForm() {
+  passwordRecoveryInProgress = true;
   $('#authScreen').classList.remove('hidden');
   $('#authForm').classList.add('hidden');
   $('#authToggle').classList.add('hidden');
@@ -573,7 +576,12 @@ $('#authForm').addEventListener('submit', async event => {
 
   try {
     if (authMode === 'register') {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: redirectTo }
+      });
       if (error) throw error;
       if (data.session) {
         setAuthMessage('Účet bol vytvorený a si prihlásený.');
@@ -606,6 +614,7 @@ $('#recoveryForm').addEventListener('submit', async event => {
   try {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
+    passwordRecoveryInProgress = false;
     $('#recoveryForm').classList.add('hidden');
     $('#authForm').classList.remove('hidden');
     $('#authToggle').classList.remove('hidden');
@@ -658,6 +667,7 @@ supabase.auth.onAuthStateChange((event, session) => {
     showRecoveryForm();
     return;
   }
+  if (passwordRecoveryInProgress) return;
   showAuthenticatedUser(session);
 });
 
@@ -666,5 +676,5 @@ supabase.auth.getSession().then(({ data, error }) => {
     setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
     return;
   }
-  showAuthenticatedUser(data.session);
+  if (!passwordRecoveryInProgress) showAuthenticatedUser(data.session);
 });
