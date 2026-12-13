@@ -278,7 +278,7 @@ function openCategory(id) {
 
 $('#addExpenseBtn').onclick = () => {
   renderCategories();
-  $('#expenseDate').value = localDateISO();
+  setDateInput($('#expenseDate'), localDateISO());
   $('#expenseCreditCard').checked = false;
   if (!state.categories.length) { alert('Najprv vytvor kategóriu v časti Kategórie a budgety.'); return; }
   showDialog('#expenseDialog');
