@@ -113,17 +113,18 @@
   }
 }
 
-/* Clickable total budget categories */
-.total-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.total-breakdown-item{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+/* Monthly balance cards */
+.total-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.total-breakdown-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 12px;align-items:center;gap:12px;min-width:0;min-height:84px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .total-breakdown-item:hover{border-color:#b7d9c7;background:#fbfefc}
-.total-breakdown-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-size:17px}
-.total-breakdown-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.total-breakdown-copy strong{font-size:13px}
-.total-breakdown-copy small{font-size:11px;color:var(--muted)}
-.total-breakdown-amount{font-size:14px;white-space:nowrap}
-.total-breakdown-arrow{color:var(--green);font-size:21px}
-@media(max-width:720px){.total-breakdown{grid-template-columns:1fr}}
+.total-breakdown-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--soft);color:var(--green);display:grid;place-items:center}
+.total-breakdown-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.total-breakdown-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0}
+.total-breakdown-copy strong{display:block;font-size:14px;line-height:1.25;white-space:normal}
+.total-breakdown-copy small{display:block;font-size:12px;line-height:1.35;color:var(--muted);white-space:normal}
+.total-breakdown-amount{display:block;font-size:16px;line-height:1.2;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.total-breakdown-arrow{color:var(--green);font-size:20px;line-height:1;text-align:right}
+@media(max-width:900px){.total-breakdown{grid-template-columns:1fr;gap:8px}.total-breakdown-item{min-height:80px;padding:14px 16px}.total-breakdown-copy strong{font-size:14px}.total-breakdown-copy small{font-size:12px}.total-breakdown-amount{font-size:15px}}
 
 .category-card-clickable{cursor:pointer;transition:border-color .15s,transform .15s}
 .category-card-clickable:hover{border-color:#b7d9c7;transform:translateY(-1px)}
@@ -153,15 +154,10 @@
 
 .notification-status{white-space:nowrap;display:block;max-width:100%;font-size:12px;line-height:1.35;}
 
-.month-control #monthLabel{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1.2;padding:8px 5px;min-width:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}.month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
 
-/* Mobile header: keep the month selector on one line and preserve the original compact header */
-@media(max-width:720px){.topbar{gap:8px}.brand{flex:0 0 auto;gap:8px;font-size:19px}.month-control{flex:0 1 auto;min-width:0;padding-left:8px;gap:2px;margin-left:auto;margin-right:auto;white-space:nowrap}.month-control>button:not(#monthLabel){flex:0 0 18px;width:18px;padding:0;font-size:20px;line-height:1}.month-control #monthLabel{display:block;flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:11px;font-weight:700;line-height:1;padding:7px 1px}.mobile-menu{flex:0 0 28px;width:28px;padding:0;font-size:20px}}
 
-@media(max-width:720px){.topbar .month-control{position:relative;z-index:8;overflow:visible}.topbar .month-control #monthLabel{position:relative;z-index:9;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 5px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(8,118,79,.16)}.topbar .month-control #monthLabel::before{content:"";position:absolute;inset:0 -5px;z-index:-1}}
 
-/* Month selector: one-line label, native compact header proportions */
-@media(max-width:720px){.topbar .month-control{flex:0 1 auto;min-width:0;gap:3px;padding-left:8px;margin-left:auto;margin-right:auto;white-space:nowrap}.topbar .month-control #monthLabel{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:max-content;max-width:none;white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1;padding:8px 3px;font-size:11px;cursor:pointer;touch-action:manipulation;pointer-events:auto}.topbar .month-control>button:not(#monthLabel){flex:0 0 18px;width:18px;padding:0;line-height:1}.topbar .brand{flex:0 0 auto}.topbar .mobile-menu{flex:0 0 28px}}
+
 
 /* Consistent line icons in the main navigation */
 .nav-btn{display:inline-flex;align-items:center;gap:8px}.nav-btn svg{display:block;width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -275,8 +271,6 @@
 }
 
 
-/* Align the actual month-label button with both arrow buttons */
-@media(max-width:720px){
   .topbar .month-control{align-items:center}
   .topbar .month-control>button:not(#monthLabel){
     height:36px;
@@ -295,4 +289,16 @@
     line-height:1;
     padding:0 3px;
   }
+}
+
+/* Mobile month selector: equal button heights and centered labels */
+@media(max-width:720px){
+  .topbar{gap:8px}
+  .topbar .brand{flex:0 0 auto;gap:8px;font-size:19px}
+  .topbar .month-control{display:flex;align-items:center;flex:0 1 auto;min-width:0;gap:3px;padding-left:8px;margin-left:auto;margin-right:auto;white-space:nowrap;position:relative;z-index:8;overflow:visible}
+  .topbar .month-control>button{box-sizing:border-box;height:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0;vertical-align:middle}
+  .topbar .month-control>button:not(#monthLabel){flex:0 0 18px;width:18px;font-size:20px}
+  .topbar .month-control #monthLabel{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:auto;min-width:max-content;height:36px;min-height:36px;padding:0 3px;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;word-break:normal;overflow-wrap:normal;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:9;-webkit-tap-highlight-color:rgba(8,118,79,.16)}
+  .topbar .month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+  .topbar .mobile-menu{flex:0 0 28px;width:28px}
 }
