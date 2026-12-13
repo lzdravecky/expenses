@@ -21,6 +21,11 @@ const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
 let authMode = 'login';
 let passwordRecoveryInProgress = false;
+let activeSessionId = null;
+let householdId = null;
+let currentUser = null;
+let databaseSyncQueue = Promise.resolve();
+let databaseReady = false;
 
 function setAuthMessage(message, isError = false) {
   const element = $('#authMessage');
@@ -31,14 +36,27 @@ function setAuthMessage(message, isError = false) {
 function showAuthenticatedUser(session) {
   if (passwordRecoveryInProgress) return;
   if (!session) {
+    activeSessionId = null;
+    householdId = null;
+    currentUser = null;
+    databaseReady = false;
     $('#authScreen').classList.remove('hidden');
+    $('#authForm').classList.remove('hidden');
+    $('#recoveryForm').classList.add('hidden');
     $('#accountControls').classList.remove('visible');
     $('#accountEmail').textContent = '';
     return;
   }
-  $('#authScreen').classList.add('hidden');
-  $('#accountControls').classList.add('visible');
-  $('#accountEmail').textContent = session.user.email || '';
+  if (activeSessionId === session.user.id && databaseReady) return;
+  activeSessionId = session.user.id;
+  $('#authScreen').classList.remove('hidden');
+  $('#authTitle').textContent = 'Načítavam dáta…';
+  $('#authDescription').textContent = 'Pripravujem tvoju domácnosť a načítavam údaje.';
+  $('#authForm').classList.add('hidden');
+  $('#authToggle').classList.add('hidden');
+  $('#forgotPasswordBtn').classList.add('hidden');
+  $('#accountControls').classList.remove('visible');
+  void initializeAuthenticatedApp(session);
 }
 
 function showRecoveryForm() {
@@ -225,18 +243,7 @@ const emptyState = {
   creditCardLimit: 250,
   creditCardSettled: {}
 };
-const stored = JSON.parse(localStorage.getItem('expenses-prototype-v1') || 'null');
-let state = stored ? {
-  ...emptyState,
-  ...stored,
-  categories: stored.categories || [],
-  expenses: (stored.expenses || []).map(expense => ({ creditCard: false, ...expense })),
-  regular: (stored.regular || []).map(item => ({ note: '', ...item })),
-  savings: stored.savings || [],
-  incomes: stored.incomes || [],
-  allocations: { ...emptyState.allocations, ...(stored.allocations || {}), items: stored.allocations?.items || [] },
-  creditCardSettled: stored.creditCardSettled || {}
-} : structuredClone(emptyState);
+let state = structuredClone(emptyState);
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
