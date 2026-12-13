@@ -157,3 +157,6 @@
 
 /* Month selector: one-line label, native compact header proportions */
 @media(max-width:720px){.topbar .month-control{flex:0 1 auto;min-width:0;gap:3px;padding-left:8px;margin-left:auto;margin-right:auto;white-space:nowrap}.topbar .month-control #monthLabel{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:max-content;max-width:none;white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1;padding:8px 3px;font-size:11px;cursor:pointer;touch-action:manipulation;pointer-events:auto}.topbar .month-control>button:not(#monthLabel){flex:0 0 18px;width:18px;padding:0;line-height:1}.topbar .brand{flex:0 0 auto}.topbar .mobile-menu{flex:0 0 28px}}
+
+/* Consistent line icons in the main navigation */
+.nav-btn{display:inline-flex;align-items:center;gap:8px}.nav-btn svg{display:block;width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
