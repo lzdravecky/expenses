@@ -22,6 +22,7 @@ const supabase = createClient(supabaseUrl, supabasePublishableKey);
 let authMode = 'login';
 let passwordRecoveryInProgress = false;
 let activeSessionId = null;
+let initializingSessionId = null;
 let householdId = null;
 let currentUser = null;
 let databaseSyncQueue = Promise.resolve();
@@ -47,8 +48,9 @@ function showAuthenticatedUser(session) {
     $('#accountEmail').textContent = '';
     return;
   }
-  if (activeSessionId === session.user.id && databaseReady) return;
+  if (activeSessionId === session.user.id && (databaseReady || initializingSessionId === session.user.id)) return;
   activeSessionId = session.user.id;
+  initializingSessionId = session.user.id;
   $('#authScreen').classList.remove('hidden');
   $('#authTitle').textContent = 'Načítavam dáta…';
   $('#authDescription').textContent = 'Pripravujem tvoju domácnosť a načítavam údaje.';
@@ -254,6 +256,11 @@ async function upsertRows(table, rows) {
     const { error } = await supabase.from(table).upsert(prepared, { onConflict: 'id' });
     if (error) throw error;
   }
+}
+
+async function deleteMissingRows(table, rows) {
+  const { data: existing, error: readError } = await supabase.from(table).select('id').eq('household_id', householdId);
+  if (readError) throw readError;
   const keep = new Set(rows.map(row => row.id));
   const remove = (existing || []).map(row => row.id).filter(id => !keep.has(id));
   if (remove.length) {
@@ -278,6 +285,13 @@ async function persistStateToDatabase() {
   await upsertRows('saving_contributions', contributions);
   await upsertRows('incomes', incomes);
   await upsertRows('allocations', allocations);
+  await deleteMissingRows('saving_contributions', contributions);
+  await deleteMissingRows('expenses', expenses);
+  await deleteMissingRows('categories', categories);
+  await deleteMissingRows('regular_items', regular);
+  await deleteMissingRows('savings', savings);
+  await deleteMissingRows('incomes', incomes);
+  await deleteMissingRows('allocations', allocations);
   const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
   if (settingsReadError) throw settingsReadError;
   const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(state.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
@@ -326,11 +340,13 @@ async function initializeAuthenticatedApp(session) {
       creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
     };
     databaseReady = true;
+    initializingSessionId = null;
     render();
     $('#authScreen').classList.add('hidden');
     $('#accountControls').classList.add('visible');
     $('#accountEmail').textContent = currentUser.email || '';
   } catch (error) {
+    initializingSessionId = null;
     console.error('Expenses database initialization failed:', error);
     $('#authTitle').textContent = 'Nepodarilo sa načítať dáta';
     $('#authDescription').textContent = error.message || 'Skontroluj pripojenie k databáze a obnov stránku.';
