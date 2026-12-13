@@ -143,7 +143,7 @@ function renderCategories() {
     card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
   });
   const previousCategory = $('#expenseCategory').value;
-  $('#expenseCategory').innerHTML = state.categories.map(category => `<option value="${category.id}">${esc(category.name)}</option>`).join('');
+  $('#expenseCategory').innerHTML = '<option value="" disabled selected>Zvoľ kategóriu</option>' + state.categories.map(category => `<option value="${category.id}">${esc(category.name)}</option>`).join('');
   if (state.categories.some(category => category.id === previousCategory)) $('#expenseCategory').value = previousCategory;
   $('#expenseCategory').disabled = state.categories.length === 0;
 }
@@ -278,7 +278,7 @@ function openCategory(id) {
 
 $('#addExpenseBtn').onclick = () => {
   renderCategories();
-  setDateInput($('#expenseDate'), localDateISO());
+  $('#expenseCategory').value = ''; setDateInput($('#expenseDate'), localDateISO());
   $('#expenseCreditCard').checked = false;
   if (!state.categories.length) { alert('Najprv vytvor kategóriu v časti Kategórie a budgety.'); return; }
   showDialog('#expenseDialog');
