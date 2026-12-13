@@ -92,7 +92,7 @@ function updateAuthMode() {
   $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
   $('#authToggle').textContent = registering
     ? 'Už máš účet? Prihlás sa'
-    : 'Nemáš účet? Registruj sa';
+    : 'Nemáš účet? Zaregistruj sa';
   setAuthMessage('');
 }
 
