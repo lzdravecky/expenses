@@ -571,14 +571,18 @@ function renderSavings() {
   $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
 }
 function renderTotalBreakdown() {
+  const icons = {
+    expenses: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7M5.5 9.5v10h13v-10M9 19.5v-6h6v6"/></svg>',
+    regular: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+    income: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M15 14h2"/></svg>'
+  };
   const groups = [
-    { label: 'Život', amount: lifeBudgetTotal(), detail: 'Budget kategórií', page: 'expenses', icon: '▣' },
-    { label: 'Pravidelné platby', amount: regularMonthlyTotal(), detail: 'Rozpočet pravidelných platieb', page: 'regular', icon: '◷' },
-    
-    { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income', icon: '€' }
+    { label: 'Život', amount: lifeBudgetTotal(), detail: 'Budget kategórií', page: 'expenses' },
+    { label: 'Pravidelné platby', amount: regularMonthlyTotal(), detail: 'Rozpočet pravidelných platieb', page: 'regular' },
+    { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income' }
   ];
-  $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${group.icon}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow">›</span></button>`).join('');
-  $$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
+  $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
+  $('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
 }
 function openPage(page) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
