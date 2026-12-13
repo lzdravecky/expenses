@@ -142,5 +142,19 @@
   <dialog id="calendarDialog" class="modal calendar-modal"><div class="calendar-content"><div class="calendar-head"><button type="button" id="calendarPrev">‹</button><button type="button" id="calendarMonthLabel" class="calendar-month-label"></button><button type="button" id="calendarNext">›</button><button type="button" class="close-btn" data-close>×</button></div><div id="calendarYearPicker" class="calendar-year-picker hidden"><div class="calendar-year-nav"><button type="button" id="calendarYearPrev">‹</button><strong id="calendarYearLabel"></strong><button type="button" id="calendarYearNext">›</button></div><div id="calendarMonthGrid" class="calendar-month-grid"></div></div><div id="calendarDaysView"><div class="calendar-weekdays"><span>Po</span><span>Ut</span><span>St</span><span>Št</span><span>Pi</span><span>So</span><span>Ne</span></div><div id="calendarDays" class="calendar-days"></div></div></div></dialog><dialog id="savingReportDialog" class="modal"><div class="modal-report"><div class="modal-head"><div><p class="eyebrow">HISTÓRIA SPORENIA</p><h2 id="savingReportTitle">Výpis</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="savingReportContent"></div><div class="modal-foot"><button type="button" class="primary-btn" data-close>Zavrieť</button></div></div></dialog>
   <dialog id="allocationDialog" class="modal"><form id="allocationForm" method="dialog"><div class="modal-head"><div><p class="eyebrow">ROZDELENIE PRÍJMU</p><h2 id="allocationDialogTitle">Pridať rozdelenie</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Názov položky<input id="allocationName" required placeholder="Napr. SP500, Rezerva, Výlety…"></label><label>Mesačná suma (€)<input id="allocationAmount" type="number" min="0" step="0.01" placeholder="0"></label><div class="modal-foot"><button type="button" class="danger-btn hidden" id="deleteAllocationBtn">Odstrániť</button><button type="button" class="outline-btn" data-close>Zrušiť</button><button type="submit" class="primary-btn">Uložiť</button></div></form></dialog>
   <script type="module" src="/app.js"></script>
+
+  <dialog id="categoryRequiredDialog" class="modal">
+    <div class="modal-report">
+      <div class="modal-head">
+        <div><p class="eyebrow">VÝDAVKY</p><h2>Najprv vytvor kategóriu</h2></div>
+        <button type="button" class="close-btn" data-close>×</button>
+      </div>
+      <p class="hint">Najprv vytvor kategóriu v časti Kategórie a budgety.</p>
+      <div class="modal-foot">
+        <button type="button" class="outline-btn" data-close>Zavrieť</button>
+        <button type="button" id="createCategoryFromNotice" class="primary-btn">Pridať kategóriu</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
