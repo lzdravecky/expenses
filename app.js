@@ -451,7 +451,7 @@ $('#calendarYearNext').onclick=()=>{calendarViewDate.setFullYear(calendarViewDat
 ['expenseDate','regularDate','reminderDate'].forEach(id=>{const input=$('#'+id);input.readOnly=true;input.onclick=()=>openCalendar(input);});
 $('#savingContributionMonth').onclick=()=>openCalendar($('#savingContributionMonth'),true);
 function openMonthPicker(){
- const proxy={dataset:{isoDate:monthKey(currentMonth)+'-01'},value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(v+'T12:00:00');render();},dispatchEvent(){}};
+ const proxy={dataset:{isoDate:monthKey(currentMonth)+'-01'},value:monthKey(currentMonth)+'-01',set value(v){currentMonth=new Date(this.dataset.isoDate+'T12:00:00');render();},dispatchEvent(){}};
  openCalendar(proxy);
 }
 $('#savingReportBtn').onclick=()=>{
