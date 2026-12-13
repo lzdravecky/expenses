@@ -184,3 +184,13 @@
 .account-controls span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-controls button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px;color:var(--ink);font:inherit;cursor:pointer}
 @media(max-width:720px){.auth-card{padding:24px}.account-controls{margin-left:auto}.account-controls span{display:none}}
+
+/* Password management forms */
+.settings-password-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:16px}
+.settings-password-form label{display:grid;gap:7px;font-size:12px;font-weight:700}
+.settings-password-form input{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit}
+.settings-password-form .auth-message{grid-column:1/-1;margin:0}
+#recoveryForm{display:grid;gap:15px}
+#recoveryForm label{display:grid;gap:7px;font-size:12px;font-weight:700}
+#recoveryForm input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit}
+@media(max-width:520px){.settings-password-form{grid-template-columns:1fr}.settings-password-form button{width:100%}}
