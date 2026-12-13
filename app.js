@@ -441,7 +441,7 @@ function renderCalendar(){
   cells.push('<button type="button" data-calendar-date="'+iso+'" class="'+(muted?'muted-day ':'')+(selected===iso?'selected':'')+'">'+d.getDate()+'</button>');
  }
  $('#calendarDays').innerHTML=cells.join('');
- $$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{if(calendarTarget.dataset){calendarTarget.dataset.isoDate=b.dataset.calendarDate;calendarTarget.value=formatDate(b.dataset.calendarDate);}else{calendarTarget.value=b.dataset.calendarDate;}calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));$('#calendarDialog').close();});
+ $('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{const selectedDate=b.dataset.calendarDate;$('#calendarDialog').close();if(calendarTarget.dataset){calendarTarget.dataset.isoDate=selectedDate;calendarTarget.value=formatDate(selectedDate);}else{calendarTarget.value=selectedDate;}calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));});
 }
 $('#calendarMonthLabel').onclick=()=>{calendarYearMode=!calendarYearMode;renderCalendar();};
 $('#calendarPrev').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMonth()-1);renderCalendar();};
