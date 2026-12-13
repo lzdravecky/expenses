@@ -633,11 +633,12 @@ $('#addExpenseBtn').onclick = () => {
   renderCategories();
   $('#expenseCategory').value = ''; setDateInput($('#expenseDate'), localDateISO());
   $('#expenseCreditCard').checked = false;
-  if (!state.categories.length) { alert('Najprv vytvor kategóriu v časti Kategórie a budgety.'); return; }
+  if (!state.categories.length) { showDialog('#categoryRequiredDialog'); return; }
   showDialog('#expenseDialog');
 };
 $('#emptyAddBtn').onclick = $('#addExpenseBtn').onclick;
 $('#addCategoryBtn').onclick = () => openCategory();
+$('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory(); };
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
