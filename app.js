@@ -245,6 +245,101 @@ const emptyState = {
 };
 let state = structuredClone(emptyState);
 
+async function upsertRows(table, rows) {
+  const { data: existing, error: readError } = await supabase.from(table).select('id,created_by').eq('household_id', householdId);
+  if (readError) throw readError;
+  const creators = new Map((existing || []).map(row => [row.id, row.created_by]));
+  if (rows.length) {
+    const prepared = rows.map(row => ({ ...row, household_id: householdId, created_by: creators.get(row.id) || currentUser.id }));
+    const { error } = await supabase.from(table).upsert(prepared, { onConflict: 'id' });
+    if (error) throw error;
+  }
+  const keep = new Set(rows.map(row => row.id));
+  const remove = (existing || []).map(row => row.id).filter(id => !keep.has(id));
+  if (remove.length) {
+    const { error } = await supabase.from(table).delete().eq('household_id', householdId).in('id', remove);
+    if (error) throw error;
+  }
+}
+
+async function persistStateToDatabase() {
+  if (!databaseReady || !householdId || !currentUser) return;
+  const categories = state.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0 }));
+  const expenses = state.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: state.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) }));
+  const regular = state.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null }));
+  const savings = state.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 }));
+  const contributions = state.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0 })));
+  const incomes = state.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }));
+  const allocations = (state.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }));
+  await upsertRows('categories', categories);
+  await upsertRows('expenses', expenses);
+  await upsertRows('regular_items', regular);
+  await upsertRows('savings', savings);
+  await upsertRows('saving_contributions', contributions);
+  await upsertRows('incomes', incomes);
+  await upsertRows('allocations', allocations);
+  const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
+  if (settingsReadError) throw settingsReadError;
+  const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(state.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
+  if (settingsError) throw settingsError;
+  const { data: oldMonths, error: monthReadError } = await supabase.from('credit_card_monthly').select('id,month,created_by').eq('household_id', householdId);
+  if (monthReadError) throw monthReadError;
+  const existingMonths = new Map((oldMonths || []).map(row => [row.month.slice(0, 7), row]));
+  const monthlyRows = Object.entries(state.creditCardSettled || {}).map(([month, settled]) => ({ id: existingMonths.get(month)?.id || uid(), household_id: householdId, month: month + '-01', settled: Boolean(settled), created_by: existingMonths.get(month)?.created_by || currentUser.id }));
+  if (monthlyRows.length) { const { error } = await supabase.from('credit_card_monthly').upsert(monthlyRows, { onConflict: 'id' }); if (error) throw error; }
+  const keepMonths = new Set(Object.keys(state.creditCardSettled || {}));
+  const removeMonths = (oldMonths || []).filter(row => !keepMonths.has(row.month.slice(0, 7))).map(row => row.id);
+  if (removeMonths.length) { const { error } = await supabase.from('credit_card_monthly').delete().eq('household_id', householdId).in('id', removeMonths); if (error) throw error; }
+}
+
+async function initializeAuthenticatedApp(session) {
+  if (activeSessionId !== session.user.id) return;
+  try {
+    currentUser = session.user;
+    const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id').eq('user_id', currentUser.id).limit(1);
+    if (membershipError) throw membershipError;
+    if (memberships && memberships.length) householdId = memberships[0].household_id;
+    else {
+      const { data, error } = await supabase.rpc('create_household', { p_name: 'Domácnosť' });
+      if (error) throw error;
+      householdId = data;
+      const { error: settingsError } = await supabase.from('household_settings').insert({ household_id: householdId, credit_card_limit: 250, created_by: currentUser.id });
+      if (settingsError) throw settingsError;
+    }
+    const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+    const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
+    for (const result of results) if (result.error) throw result.error;
+    const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
+    const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle();
+    if (settingsError) throw settingsError;
+    const { data: months, error: monthsError } = await supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId);
+    if (monthsError) throw monthsError;
+    state = {
+      ...structuredClone(emptyState),
+      categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
+      expenses: data.expenses.map(row => ({ id: row.id, date: row.date, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+      regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date })),
+      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount) })) })),
+      incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
+      allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
+      creditCardLimit: Number(settings?.credit_card_limit ?? 250),
+      creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
+    };
+    databaseReady = true;
+    render();
+    $('#authScreen').classList.add('hidden');
+    $('#accountControls').classList.add('visible');
+    $('#accountEmail').textContent = currentUser.email || '';
+  } catch (error) {
+    console.error('Expenses database initialization failed:', error);
+    $('#authTitle').textContent = 'Nepodarilo sa načítať dáta';
+    $('#authDescription').textContent = error.message || 'Skontroluj pripojenie k databáze a obnov stránku.';
+    $('#authForm').classList.remove('hidden');
+    $('#authToggle').classList.remove('hidden');
+    $('#forgotPasswordBtn').classList.remove('hidden');
+  }
+}
+
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
 let editingCategoryId = null;
