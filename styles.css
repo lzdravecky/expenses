@@ -181,14 +181,14 @@
 .auth-links{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .auth-toggle{padding:5px 0;font-size:12px}
 .auth-links #forgotPasswordBtn{margin-left:auto;text-align:right}
-.account-controls{display:none;align-items:center;gap:10px;margin-left:12px;font-size:11px;color:var(--muted)}
+.account-controls{display:none;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
 .account-controls.visible{display:flex}
 .account-controls span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-controls button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px;color:var(--ink);font:inherit;cursor:pointer}
-@media(max-width:720px){.auth-card{padding:24px}.account-controls{margin-left:auto}.account-controls span{display:none}}
+@media(max-width:720px){.auth-card{padding:24px}.account-controls span{display:block;max-width:100%}}
 
 /* Password management forms */
-.settings-password-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:16px}
+.settings-password-form{display:grid;grid-template-columns:1fr;align-items:end;gap:12px;margin-top:16px}
 .settings-password-form label{display:grid;gap:7px;font-size:12px;font-weight:700}
 .settings-password-form input{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit}
 .settings-password-form .auth-message{grid-column:1/-1;margin:0}
