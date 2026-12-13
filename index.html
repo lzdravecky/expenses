@@ -24,8 +24,13 @@
         <label for="authPassword">Heslo<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
         <button id="authSubmit" class="primary-btn auth-submit" type="submit">Prihlásiť sa</button>
       </form>
+      <form id="recoveryForm" class="hidden">
+        <label for="recoveryPassword">Nové heslo<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+        <button id="recoverySubmit" class="primary-btn auth-submit" type="submit">Uložiť nové heslo</button>
+      </form>
       <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
       <button id="authToggle" class="text-btn auth-toggle" type="button">Nemáš účet? Registruj sa</button>
+      <button id="forgotPasswordBtn" class="text-btn auth-toggle" type="button">Zabudnuté heslo?</button>
     </div>
   </section>
   <div class="app-shell">
@@ -102,6 +107,14 @@
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby</strong><small>Hypotéky, energie, predplatné a poistky</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><label class="toggle-row"><span><strong>Termíny</strong><small>Jednorazové finančné udalosti a pripomienky</small></span><input type="checkbox" id="toggleReminders" checked></label><div class="settings-actions"><span class="muted">Dáta sa zatiaľ ukladajú iba v tomto prehliadači.</span></div></section>
+        <section class="settings-card card">
+          <h2>Zmena hesla</h2>
+          <form id="changePasswordForm" class="settings-password-form">
+            <label for="settingsNewPassword">Nové heslo<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimálne 6 znakov"></label>
+            <button id="changePasswordSubmit" class="primary-btn" type="submit">Zmeniť heslo</button>
+            <p id="changePasswordMessage" class="auth-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
       </section>
     </main>
     <footer>Expenses <span>·</span> klikateľný prototyp</footer>
