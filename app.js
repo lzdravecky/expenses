@@ -151,14 +151,25 @@ $('#recoveryForm').addEventListener('submit', async event => {
 
 $('#changePasswordForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const password = $('#settingsNewPassword').value;
+  const currentPassword = $('#settingsCurrentPassword').value;
+  const newPassword = $('#settingsNewPassword').value;
   const submit = $('#changePasswordSubmit');
   submit.disabled = true;
-  $('#changePasswordMessage').textContent = 'Mením heslo…';
+  $('#changePasswordMessage').textContent = 'Overujem pôvodné heslo…';
   $('#changePasswordMessage').classList.remove('error');
   try {
-    const { error } = await supabase.auth.updateUser({ password });
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!user?.email) throw new Error('Nepodarilo sa zistiť e-mail prihláseného účtu.');
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword
+    });
+    if (verifyError) throw new Error('Pôvodné heslo nie je správne.');
+    $('#changePasswordMessage').textContent = 'Mením heslo…';
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw error;
+    $('#settingsCurrentPassword').value = '';
     $('#settingsNewPassword').value = '';
     $('#changePasswordMessage').textContent = 'Heslo bolo úspešne zmenené.';
   } catch (error) {
