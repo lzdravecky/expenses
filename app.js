@@ -9,6 +9,196 @@ const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', ye
 const uid = () => crypto.randomUUID();
 const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+// ============================================================
+// EXPENSES_SUPABASE_AUTH
+// Authentication only. Application data remains local until
+// the database integration step is implemented.
+// ============================================================
+
+const supabaseUrl = 'https://lwbozxgrfkrcnhqntlba.supabase.co';
+const supabasePublishableKey = 'sb_publishable_v2F3yIKrWct-9Vw7rVx93A_4BslK1jM';
+const supabase = createClient(supabaseUrl, supabasePublishableKey);
+
+let authMode = 'login';
+let passwordRecoveryInProgress = false;
+
+function setAuthMessage(message, isError = false) {
+  const element = $('#authMessage');
+  element.textContent = message;
+  element.classList.toggle('error', isError);
+}
+
+function showAuthenticatedUser(session) {
+  if (passwordRecoveryInProgress) return;
+  if (!session) {
+    $('#authScreen').classList.remove('hidden');
+    $('#accountControls').classList.remove('visible');
+    $('#accountEmail').textContent = '';
+    return;
+  }
+  $('#authScreen').classList.add('hidden');
+  $('#accountControls').classList.add('visible');
+  $('#accountEmail').textContent = session.user.email || '';
+}
+
+function showRecoveryForm() {
+  passwordRecoveryInProgress = true;
+  $('#authScreen').classList.remove('hidden');
+  $('#authForm').classList.add('hidden');
+  $('#authToggle').classList.add('hidden');
+  $('#forgotPasswordBtn').classList.add('hidden');
+  $('#recoveryForm').classList.remove('hidden');
+  $('#authTitle').textContent = 'Nové heslo';
+  $('#authDescription').textContent = 'Zadaj nové heslo pre svoj účet.';
+  $('#recoveryPassword').value = '';
+  setAuthMessage('');
+}
+
+function updateAuthMode() {
+  const registering = authMode === 'register';
+  const forgot = authMode === 'forgot';
+  $('#authForm label[for="authPassword"]').classList.toggle('hidden', forgot);
+  $('#authTitle').textContent = registering ? 'Vytvorenie účtu' : forgot ? 'Obnova hesla' : 'Prihlásenie';
+  $('#authDescription').textContent = registering
+    ? 'Zaregistruj sa e-mailom a heslom do Expenses.'
+    : forgot
+      ? 'Zadaj e-mailovú adresu a pošleme ti odkaz na obnovu hesla.'
+      : 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
+  $('#authSubmit').textContent = registering ? 'Vytvoriť účet' : forgot ? 'Odoslať odkaz' : 'Prihlásiť sa';
+  $('#authPassword').autocomplete = registering ? 'new-password' : 'current-password';
+  $('#authPassword').required = !forgot;
+  $('#authPassword').disabled = forgot;
+  $('#authToggle').classList.toggle('hidden', forgot);
+  $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
+  $('#authToggle').textContent = registering
+    ? 'Už máš účet? Prihlás sa'
+    : 'Nemáš účet? Registruj sa';
+  setAuthMessage('');
+}
+
+$('#authToggle').addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  updateAuthMode();
+});
+
+$('#forgotPasswordBtn').addEventListener('click', () => {
+  authMode = 'forgot';
+  updateAuthMode();
+});
+
+$('#authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const email = $('#authEmail').value.trim();
+  const password = $('#authPassword').value;
+  const submit = $('#authSubmit');
+  submit.disabled = true;
+  setAuthMessage(authMode === 'register' ? 'Vytváram účet…' : authMode === 'forgot' ? 'Odosielam odkaz…' : 'Prihlasujem…');
+
+  try {
+    if (authMode === 'register') {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: redirectTo }
+      });
+      if (error) throw error;
+      if (data.session) {
+        setAuthMessage('Účet bol vytvorený a si prihlásený.');
+      } else {
+        setAuthMessage('Účet bol vytvorený. Skontroluj e-mail a potvrď registráciu.');
+      }
+    } else if (authMode === 'forgot') {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      setAuthMessage('Ak účet s týmto e-mailom existuje, bol odoslaný odkaz na obnovu hesla.');
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      setAuthMessage('Prihlásenie úspešné.');
+    }
+  } catch (error) {
+    setAuthMessage(error.message || 'Prihlásenie sa nepodarilo.', true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$('#recoveryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = $('#recoveryPassword').value;
+  const submit = $('#recoverySubmit');
+  submit.disabled = true;
+  setAuthMessage('Aktualizujem heslo…');
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    passwordRecoveryInProgress = false;
+    $('#recoveryForm').classList.add('hidden');
+    $('#authForm').classList.remove('hidden');
+    $('#authToggle').classList.remove('hidden');
+    authMode = 'login';
+    updateAuthMode();
+    showAuthenticatedUser((await supabase.auth.getSession()).data.session);
+    setAuthMessage('Heslo bolo úspešne zmenené.');
+  } catch (error) {
+    setAuthMessage(error.message || 'Heslo sa nepodarilo zmeniť.', true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$('#changePasswordForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = $('#settingsNewPassword').value;
+  const submit = $('#changePasswordSubmit');
+  submit.disabled = true;
+  $('#changePasswordMessage').textContent = 'Mením heslo…';
+  $('#changePasswordMessage').classList.remove('error');
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    $('#settingsNewPassword').value = '';
+    $('#changePasswordMessage').textContent = 'Heslo bolo úspešne zmenené.';
+  } catch (error) {
+    $('#changePasswordMessage').textContent = error.message || 'Heslo sa nepodarilo zmeniť.';
+    $('#changePasswordMessage').classList.add('error');
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  const button = $('#logoutBtn');
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    setAuthMessage(error.message || 'Odhlásenie sa nepodarilo.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    showRecoveryForm();
+    return;
+  }
+  if (passwordRecoveryInProgress) return;
+  showAuthenticatedUser(session);
+});
+
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
+    return;
+  }
+  if (!passwordRecoveryInProgress) showAuthenticatedUser(data.session);
+});
+
 // Jednorazové odstránenie pôvodných demo dát.
 if (localStorage.getItem('expenses-clean-start-v2') !== 'done') {
   localStorage.removeItem('expenses-prototype-v1');
@@ -487,194 +677,3 @@ checkDueReminders();
 setInterval(checkDueReminders,60000);
 
 render();
-
-
-// ============================================================
-// EXPENSES_SUPABASE_AUTH
-// Authentication only. Application data remains local until
-// the database integration step is implemented.
-// ============================================================
-
-const supabaseUrl = 'https://lwbozxgrfkrcnhqntlba.supabase.co';
-const supabasePublishableKey = 'sb_publishable_v2F3yIKrWct-9Vw7rVx93A_4BslK1jM';
-const supabase = createClient(supabaseUrl, supabasePublishableKey);
-
-let authMode = 'login';
-let passwordRecoveryInProgress = false;
-
-function setAuthMessage(message, isError = false) {
-  const element = $('#authMessage');
-  element.textContent = message;
-  element.classList.toggle('error', isError);
-}
-
-function showAuthenticatedUser(session) {
-  if (passwordRecoveryInProgress) return;
-  if (!session) {
-    $('#authScreen').classList.remove('hidden');
-    $('#accountControls').classList.remove('visible');
-    $('#accountEmail').textContent = '';
-    return;
-  }
-  $('#authScreen').classList.add('hidden');
-  $('#accountControls').classList.add('visible');
-  $('#accountEmail').textContent = session.user.email || '';
-}
-
-function showRecoveryForm() {
-  passwordRecoveryInProgress = true;
-  $('#authScreen').classList.remove('hidden');
-  $('#authForm').classList.add('hidden');
-  $('#authToggle').classList.add('hidden');
-  $('#forgotPasswordBtn').classList.add('hidden');
-  $('#recoveryForm').classList.remove('hidden');
-  $('#authTitle').textContent = 'Nové heslo';
-  $('#authDescription').textContent = 'Zadaj nové heslo pre svoj účet.';
-  $('#recoveryPassword').value = '';
-  setAuthMessage('');
-}
-
-function updateAuthMode() {
-  const registering = authMode === 'register';
-  const forgot = authMode === 'forgot';
-  $('#authForm label[for="authPassword"]').classList.toggle('hidden', forgot);
-  $('#authTitle').textContent = registering ? 'Vytvorenie účtu' : forgot ? 'Obnova hesla' : 'Prihlásenie';
-  $('#authDescription').textContent = registering
-    ? 'Zaregistruj sa e-mailom a heslom do Expenses.'
-    : forgot
-      ? 'Zadaj e-mailovú adresu a pošleme ti odkaz na obnovu hesla.'
-      : 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
-  $('#authSubmit').textContent = registering ? 'Vytvoriť účet' : forgot ? 'Odoslať odkaz' : 'Prihlásiť sa';
-  $('#authPassword').autocomplete = registering ? 'new-password' : 'current-password';
-  $('#authPassword').required = !forgot;
-  $('#authPassword').disabled = forgot;
-  $('#authToggle').classList.toggle('hidden', forgot);
-  $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
-  $('#authToggle').textContent = registering
-    ? 'Už máš účet? Prihlás sa'
-    : 'Nemáš účet? Registruj sa';
-  setAuthMessage('');
-}
-
-$('#authToggle').addEventListener('click', () => {
-  authMode = authMode === 'login' ? 'register' : 'login';
-  updateAuthMode();
-});
-
-$('#forgotPasswordBtn').addEventListener('click', () => {
-  authMode = 'forgot';
-  updateAuthMode();
-});
-
-$('#authForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const email = $('#authEmail').value.trim();
-  const password = $('#authPassword').value;
-  const submit = $('#authSubmit');
-  submit.disabled = true;
-  setAuthMessage(authMode === 'register' ? 'Vytváram účet…' : authMode === 'forgot' ? 'Odosielam odkaz…' : 'Prihlasujem…');
-
-  try {
-    if (authMode === 'register') {
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: redirectTo }
-      });
-      if (error) throw error;
-      if (data.session) {
-        setAuthMessage('Účet bol vytvorený a si prihlásený.');
-      } else {
-        setAuthMessage('Účet bol vytvorený. Skontroluj e-mail a potvrď registráciu.');
-      }
-    } else if (authMode === 'forgot') {
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-      if (error) throw error;
-      setAuthMessage('Ak účet s týmto e-mailom existuje, bol odoslaný odkaz na obnovu hesla.');
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      setAuthMessage('Prihlásenie úspešné.');
-    }
-  } catch (error) {
-    setAuthMessage(error.message || 'Prihlásenie sa nepodarilo.', true);
-  } finally {
-    submit.disabled = false;
-  }
-});
-
-$('#recoveryForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const password = $('#recoveryPassword').value;
-  const submit = $('#recoverySubmit');
-  submit.disabled = true;
-  setAuthMessage('Aktualizujem heslo…');
-  try {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
-    passwordRecoveryInProgress = false;
-    $('#recoveryForm').classList.add('hidden');
-    $('#authForm').classList.remove('hidden');
-    $('#authToggle').classList.remove('hidden');
-    authMode = 'login';
-    updateAuthMode();
-    showAuthenticatedUser((await supabase.auth.getSession()).data.session);
-    setAuthMessage('Heslo bolo úspešne zmenené.');
-  } catch (error) {
-    setAuthMessage(error.message || 'Heslo sa nepodarilo zmeniť.', true);
-  } finally {
-    submit.disabled = false;
-  }
-});
-
-$('#changePasswordForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const password = $('#settingsNewPassword').value;
-  const submit = $('#changePasswordSubmit');
-  submit.disabled = true;
-  $('#changePasswordMessage').textContent = 'Mením heslo…';
-  $('#changePasswordMessage').classList.remove('error');
-  try {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
-    $('#settingsNewPassword').value = '';
-    $('#changePasswordMessage').textContent = 'Heslo bolo úspešne zmenené.';
-  } catch (error) {
-    $('#changePasswordMessage').textContent = error.message || 'Heslo sa nepodarilo zmeniť.';
-    $('#changePasswordMessage').classList.add('error');
-  } finally {
-    submit.disabled = false;
-  }
-});
-
-$('#logoutBtn').addEventListener('click', async () => {
-  const button = $('#logoutBtn');
-  button.disabled = true;
-  try {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-  } catch (error) {
-    setAuthMessage(error.message || 'Odhlásenie sa nepodarilo.', true);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    showRecoveryForm();
-    return;
-  }
-  if (passwordRecoveryInProgress) return;
-  showAuthenticatedUser(session);
-});
-
-supabase.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
-    return;
-  }
-  if (!passwordRecoveryInProgress) showAuthenticatedUser(data.session);
-});
