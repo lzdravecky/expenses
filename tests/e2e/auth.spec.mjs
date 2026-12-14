@@ -9,7 +9,7 @@ function installSupabaseMock(page, { session = null, loginError = null } = {}) {
       const loginError = ${JSON.stringify(loginError)};
       const tables = {
         household_members: [{ household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' }],
-        categories: [],
+        categories: [{ id: 'category-1', name: 'Bežné výdavky', budget: 500 }],
         expenses: [],
         regular_items: [],
         savings: [
@@ -107,5 +107,39 @@ test('authenticated app initializes and savings checkboxes update the total', as
 
   await savings.locator('[data-edit-saving="saving-1"]').click();
   await expect(page.locator('#savingDialog')).toBeVisible();
+  await page.locator('#savingDialog [data-close]').first().click();
+  await expect(page.locator('#savingDialog')).not.toBeVisible();
+
+  // Check both overview scopes.
+  await page.locator('.nav-btn[data-page="expenses"]').click();
+  await expect(page.locator('#expensesPage')).toHaveClass(/active/);
+  await page.locator('[data-scope="total"]').click();
+  await expect(page.locator('[data-scope="total"]')).toHaveClass(/selected/);
+  await page.locator('[data-scope="life"]').click();
+  await expect(page.locator('[data-scope="life"]')).toHaveClass(/selected/);
+
+  // Visit every main section in the desktop navigation.
+  const pages = ['regular', 'reminders', 'savings', 'income', 'settings', 'expenses'];
+  for (const name of pages) {
+    await page.locator(`.nav-btn[data-page="${name}"]`).click();
+    await expect(page.locator(`#${name}Page`)).toHaveClass(/active/);
+  }
+
+  // Check that the mobile menu opens and closes when a section is selected.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#mobileMenu').click();
+  await expect(page.locator('.main-nav')).toHaveClass(/open/);
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await expect(page.locator('#savingsPage')).toHaveClass(/active/);
+  await expect(page.locator('.main-nav')).not.toHaveClass(/open/);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator('.nav-btn[data-page="expenses"]').click();
+
+  // Open a new expense and close it without saving.
+  await page.locator('#addExpenseBtn').click();
+  await expect(page.locator('#expenseDialog')).toBeVisible();
+  await page.locator('#expenseDialog [data-close]').first().click();
+  await expect(page.locator('#expenseDialog')).not.toBeVisible();
+
   expect(pageErrors).toEqual([]);
 });
