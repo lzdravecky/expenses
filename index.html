@@ -118,6 +118,16 @@
           </form>
         </section>
         <section class="settings-card card">
+          <h2>Domácnosť</h2>
+          <p class="hint">Pozvi ďalšieho člena do spoločnej domácnosti pomocou jednorazového odkazu.</p>
+          <button id="createInviteBtn" class="outline-btn" type="button">Vytvoriť pozývací odkaz</button>
+          <div id="inviteResult" class="hidden">
+            <label for="inviteUrl">Pozývací odkaz<input id="inviteUrl" type="url" readonly></label>
+            <button id="copyInviteBtn" class="primary-btn" type="button">Skopírovať odkaz</button>
+          </div>
+          <p id="inviteMessage" class="auth-message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="settings-card card">
           <h2>Účet</h2>
           <div id="accountControls" class="account-controls"><span id="accountEmail"></span><button id="logoutBtn" type="button">Odhlásiť</button></div>
         </section>
