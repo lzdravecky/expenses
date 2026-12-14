@@ -279,3 +279,18 @@
 @media(max-width:600px){.owner-transfer-notice{align-items:flex-start;flex-direction:column}.owner-transfer-notice .outline-btn{width:100%}}
 
 .reminder-notification-control #reminderNotifyTime{max-width:150px;margin-top:6px}
+
+/* Reminder notification controls: date status under checkbox, time aligned right. */
+.reminder-notification-control{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:12px;margin:4px 0 8px;min-width:0}
+.reminder-notify-left{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.reminder-notification-control .check-label{margin:0;white-space:nowrap}
+.reminder-notification-control .notification-status{display:block;margin:0;padding:0;color:var(--green);font-size:11px;font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.reminder-notification-control .notification-status.hidden{display:none!important}
+.reminder-notification-control .reminder-time-label{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;font-size:11px}
+.reminder-notification-control #reminderNotifyTime{box-sizing:border-box;width:100%;max-width:112px;min-width:0;margin:0;padding:10px 8px;text-align:center;font-size:14px}
+@media(max-width:420px){.modal form{padding:18px}.reminder-notification-control{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.reminder-notification-control #reminderNotifyTime{max-width:104px;padding:9px 5px;font-size:13px}.reminder-notification-control .check-label{font-size:11px!important}}
+/* Keep expense history rows free of stray partial separators. */
+.transactions .transaction-swipe,
+.transactions .transaction-row,
+.transactions .transaction-row>*{border-bottom:0!important;box-shadow:none}
+.transactions .transaction-swipe:not(:last-child) .transaction-row{border-bottom:0!important}
