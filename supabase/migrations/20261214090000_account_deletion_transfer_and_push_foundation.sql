@@ -127,3 +127,42 @@ before delete on auth.users
 for each row execute function public.handle_auth_user_delete_households();
 
 insert into public.push_vapid_config (id) values (true) on conflict (id) do nothing;
+
+-- Run scheduled reminder delivery every 15 minutes. The function sends only
+-- reminders whose selected notification date is today in Europe/Bratislava.
+do $$
+begin
+  if not exists (select 1 from cron.job where jobname = 'expenses-push-reminders') then
+    perform cron.schedule(
+      'expenses-push-reminders',
+      '*/15 * * * *',
+      $job$
+        select net.http_post(
+          url := 'https://lwbozxgrfkrcnhqntlba.supabase.co/functions/v1/expenses-push',
+          headers := jsonb_build_object(
+            'Content-Type', 'application/json',
+            'x-expenses-cron-secret', (select cron_secret from public.push_vapid_config where id = true)
+          ),
+          body := '{"action":"send-due"}'::jsonb
+        );
+      $job$
+    );
+  end if;
+end $$;
+
+do $$
+declare
+  v_table text;
+begin
+  foreach v_table in array array[
+    'categories','expenses','regular_items','savings','saving_contributions',
+    'incomes','allocations','household_settings','credit_card_monthly'
+  ] loop
+    if not exists (
+      select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = v_table
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', v_table);
+    end if;
+  end loop;
+end $$;
