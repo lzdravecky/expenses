@@ -1132,13 +1132,9 @@ async function subscribeToPush() {
     applicationServerKey: base64UrlToUint8Array(data.publicKey)
   });
   const json = subscription.toJSON();
-  const { error: saveError } = await supabase.from('push_subscriptions').upsert({
-    user_id: currentUser.id,
-    household_id: householdId,
-    endpoint: json.endpoint,
-    p256dh: json.keys.p256dh,
-    auth: json.keys.auth
-  }, { onConflict: 'endpoint' });
+  const { error: saveError } = await supabase.functions.invoke('expenses-push', {
+    body: { action: 'subscribe', subscription: json }
+  });
   if (saveError) throw saveError;
 }
 
