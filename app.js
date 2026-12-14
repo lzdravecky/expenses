@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { diffById } from './sync-core.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -83,6 +84,9 @@ let currentHouseholdRole = null;
 let currentUser = null;
 let databaseSyncQueue = Promise.resolve();
 let databaseReady = false;
+let lastSyncedState = null;
+let householdRealtimeChannel = null;
+let realtimeReloadTimer = null;
 
 function setAuthMessage(message, isError = false) {
   const element = $('#authMessage');
@@ -268,6 +272,24 @@ $('#changePasswordForm').addEventListener('submit', async event => {
   }
 });
 
+$('#deleteAccountBtn').addEventListener('click', async () => {
+  if (!confirm('Naozaj chceš natrvalo odstrániť svoj účet? Ak si jediný člen domácnosti, odstránia sa aj všetky jej údaje. Ak sú v domácnosti ďalší členovia, vlastníctvo prejde na najdlhšie pripojeného člena a spoločné údaje zostanú zachované. Túto akciu nie je možné vrátiť späť.')) return;
+  const button = $('#deleteAccountBtn');
+  button.disabled = true;
+  $('#deleteAccountMessage').textContent = 'Odstraňujem účet a bezpečne spracúvam domácnosť…';
+  $('#deleteAccountMessage').classList.remove('error');
+  try {
+    const { error } = await supabase.functions.invoke('delete-account', { body: {} });
+    if (error) throw error;
+    await supabase.auth.signOut();
+    window.location.reload();
+  } catch (error) {
+    $('#deleteAccountMessage').textContent = error.message || 'Účet sa nepodarilo odstrániť.';
+    $('#deleteAccountMessage').classList.add('error');
+    button.disabled = false;
+  }
+});
+
 $('#logoutBtn').addEventListener('click', async () => {
   const button = $('#logoutBtn');
   button.disabled = true;
@@ -323,63 +345,107 @@ const emptyState = {
 };
 let state = structuredClone(emptyState);
 
-async function upsertRows(table, rows) {
+async function upsertRows(table, rows, previousRows = []) {
+  const { upserts } = diffById(previousRows, rows);
+  if (!upserts.length) return;
   const { data: existing, error: readError } = await supabase.from(table).select('id,created_by').eq('household_id', householdId);
   if (readError) throw readError;
   const creators = new Map((existing || []).map(row => [row.id, row.created_by]));
-  if (rows.length) {
-    const prepared = rows.map(row => ({ ...row, household_id: householdId, created_by: creators.get(row.id) || currentUser.id }));
-    const { error } = await supabase.from(table).upsert(prepared, { onConflict: 'id' });
-    if (error) throw error;
-  }
+  const prepared = upserts.map(row => ({ ...row, household_id: householdId, created_by: creators.get(row.id) || currentUser.id }));
+  const { error } = await supabase.from(table).upsert(prepared, { onConflict: 'id' });
+  if (error) throw error;
 }
 
-async function deleteMissingRows(table, rows) {
-  const { data: existing, error: readError } = await supabase.from(table).select('id').eq('household_id', householdId);
-  if (readError) throw readError;
-  const keep = new Set(rows.map(row => row.id));
-  const remove = (existing || []).map(row => row.id).filter(id => !keep.has(id));
-  if (remove.length) {
-    const { error } = await supabase.from(table).delete().eq('household_id', householdId).in('id', remove);
-    if (error) throw error;
-  }
+async function deleteMissingRows(table, rows, previousRows = []) {
+  const { deletes } = diffById(previousRows, rows);
+  if (!deletes.length) return;
+  const { error } = await supabase.from(table).delete().eq('household_id', householdId).in('id', deletes);
+  if (error) throw error;
+}
+
+function databaseRowsFromState(source) {
+  return {
+    categories: source.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0 })),
+    expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
+    regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null })),
+    savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
+    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0 }))),
+    incomes: source.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 })),
+    allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
+  };
 }
 
 async function persistStateToDatabase() {
   if (!databaseReady || !householdId || !currentUser) return;
-  const categories = state.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0 }));
-  const expenses = state.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: state.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) }));
-  const regular = state.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null }));
-  const savings = state.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 }));
-  const contributions = state.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0 })));
-  const incomes = state.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }));
-  const allocations = (state.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }));
-  await upsertRows('categories', categories);
-  await upsertRows('expenses', expenses);
-  await upsertRows('regular_items', regular);
-  await upsertRows('savings', savings);
-  await upsertRows('saving_contributions', contributions);
-  await upsertRows('incomes', incomes);
-  await upsertRows('allocations', allocations);
-  await deleteMissingRows('saving_contributions', contributions);
-  await deleteMissingRows('expenses', expenses);
-  await deleteMissingRows('categories', categories);
-  await deleteMissingRows('regular_items', regular);
-  await deleteMissingRows('savings', savings);
-  await deleteMissingRows('incomes', incomes);
-  await deleteMissingRows('allocations', allocations);
-  const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
-  if (settingsReadError) throw settingsReadError;
-  const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(state.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
+  const currentRows = databaseRowsFromState(state);
+  const previousRows = databaseRowsFromState(lastSyncedState || emptyState);
+  const tables = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+  for (const table of tables) await upsertRows(table, currentRows[table], previousRows[table]);
+  for (const table of tables) await deleteMissingRows(table, currentRows[table], previousRows[table]);
+
+  if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(state.creditCardLimit)) {
+    const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
+    if (settingsReadError) throw settingsReadError;
+    const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(state.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
+    if (settingsError) throw settingsError;
+  }
+
+  const previousMonths = lastSyncedState?.creditCardSettled || {};
+  const currentMonths = state.creditCardSettled || {};
+  const changedMonths = Object.keys(currentMonths).filter(month => previousMonths[month] !== currentMonths[month]);
+  const removedMonths = Object.keys(previousMonths).filter(month => !(month in currentMonths));
+  if (changedMonths.length || removedMonths.length) {
+    const { data: oldMonths, error: monthReadError } = await supabase.from('credit_card_monthly').select('id,month,created_by').eq('household_id', householdId);
+    if (monthReadError) throw monthReadError;
+    const existingMonths = new Map((oldMonths || []).map(row => [row.month.slice(0, 7), row]));
+    const monthlyRows = changedMonths.map(month => ({ id: existingMonths.get(month)?.id || uid(), household_id: householdId, month: month + '-01', settled: Boolean(currentMonths[month]), created_by: existingMonths.get(month)?.created_by || currentUser.id }));
+    if (monthlyRows.length) { const { error } = await supabase.from('credit_card_monthly').upsert(monthlyRows, { onConflict: 'id' }); if (error) throw error; }
+    const removeIds = removedMonths.map(month => existingMonths.get(month)?.id).filter(Boolean);
+    if (removeIds.length) { const { error } = await supabase.from('credit_card_monthly').delete().eq('household_id', householdId).in('id', removeIds); if (error) throw error; }
+  }
+  lastSyncedState = structuredClone(state);
+}
+async function reloadHouseholdFromDatabase() {
+  if (!databaseReady || !householdId || !currentUser) return;
+  const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+  const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
+  for (const result of results) if (result.error) throw result.error;
+  const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
+  const [{ data: settings, error: settingsError }, { data: months, error: monthsError }] = await Promise.all([
+    supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle(),
+    supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId)
+  ]);
   if (settingsError) throw settingsError;
-  const { data: oldMonths, error: monthReadError } = await supabase.from('credit_card_monthly').select('id,month,created_by').eq('household_id', householdId);
-  if (monthReadError) throw monthReadError;
-  const existingMonths = new Map((oldMonths || []).map(row => [row.month.slice(0, 7), row]));
-  const monthlyRows = Object.entries(state.creditCardSettled || {}).map(([month, settled]) => ({ id: existingMonths.get(month)?.id || uid(), household_id: householdId, month: month + '-01', settled: Boolean(settled), created_by: existingMonths.get(month)?.created_by || currentUser.id }));
-  if (monthlyRows.length) { const { error } = await supabase.from('credit_card_monthly').upsert(monthlyRows, { onConflict: 'id' }); if (error) throw error; }
-  const keepMonths = new Set(Object.keys(state.creditCardSettled || {}));
-  const removeMonths = (oldMonths || []).filter(row => !keepMonths.has(row.month.slice(0, 7))).map(row => row.id);
-  if (removeMonths.length) { const { error } = await supabase.from('credit_card_monthly').delete().eq('household_id', householdId).in('id', removeMonths); if (error) throw error; }
+  if (monthsError) throw monthsError;
+  state = {
+    ...structuredClone(emptyState),
+    categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
+    expenses: data.expenses.map(row => ({ id: row.id, date: row.date, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+    regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date })),
+    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount) })) })),
+    incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
+    allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
+    creditCardLimit: Number(settings?.credit_card_limit ?? 250),
+    creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
+  };
+  lastSyncedState = structuredClone(state);
+  render();
+}
+
+function subscribeToHouseholdChanges() {
+  if (!householdId) return;
+  if (householdRealtimeChannel) supabase.removeChannel(householdRealtimeChannel);
+  householdRealtimeChannel = supabase.channel('household-sync-' + householdId);
+  const tables = ['categories','expenses','regular_items','savings','saving_contributions','incomes','allocations','household_settings','credit_card_monthly'];
+  for (const table of tables) {
+    householdRealtimeChannel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'household_id=eq.' + householdId }, () => {
+      clearTimeout(realtimeReloadTimer);
+      realtimeReloadTimer = setTimeout(() => {
+        databaseSyncQueue.then(reloadHouseholdFromDatabase).catch(error => console.error('Expenses realtime refresh failed:', error));
+      }, 350);
+    });
+  }
+  householdRealtimeChannel.subscribe();
 }
 
 async function renderHouseholdMembers() {
@@ -483,7 +549,9 @@ async function initializeAuthenticatedApp(session) {
       creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
     };
     databaseReady = true;
+    lastSyncedState = structuredClone(state);
     initializingSessionId = null;
+    subscribeToHouseholdChanges();
     render();
     $('#authScreen').classList.add('hidden');
     $('#accountControls').classList.add('visible');
@@ -996,12 +1064,58 @@ $('#savingReportBtn').onclick=()=>{
 $('#addIncomeSavingBtn').onclick=()=>openAllocation();
 
 
-function requestReminderPermission() {
-  if (!('Notification' in window)) { alert('Tento prehliadač nepodporuje systémové upozornenia.'); $('#reminderNotify').checked=false; return; }
-  if (Notification.permission === 'default') Notification.requestPermission().then(permission=>{if(permission!=='granted')$('#reminderNotify').checked=false;});
-  else if (Notification.permission !== 'granted') { alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.'); $('#reminderNotify').checked=false; }
+function base64UrlToUint8Array(value) {
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
 }
-$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');requestReminderPermission();const initialDate=$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO();const input={dataset:{isoDate:initialDate},value:initialDate,set value(v){const [day,month,year]=v.split('.');const iso=`${year}-${month}-${day}`;this.dataset.isoDate=iso;$('#reminderNotifyDate').dataset.date=iso;$('#reminderNotifyDate').textContent='Notifikácia nastavená · '+formatDate(iso);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
+
+async function registerPushWorker() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('Tento prehliadač nepodporuje push upozornenia.');
+  return navigator.serviceWorker.register('./sw.js');
+}
+
+async function subscribeToPush() {
+  if (!currentUser || !householdId) throw new Error('Domácnosť ešte nie je načítaná.');
+  const registration = await registerPushWorker();
+  const { data, error } = await supabase.functions.invoke('expenses-push', { body: { action: 'public-key' } });
+  if (error) throw error;
+  if (!data?.publicKey) throw new Error('Nepodarilo sa načítať kľúč pre push upozornenia.');
+  const existing = await registration.pushManager.getSubscription();
+  const subscription = existing || await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: base64UrlToUint8Array(data.publicKey)
+  });
+  const json = subscription.toJSON();
+  const { error: saveError } = await supabase.from('push_subscriptions').upsert({
+    user_id: currentUser.id,
+    household_id: householdId,
+    endpoint: json.endpoint,
+    p256dh: json.keys.p256dh,
+    auth: json.keys.auth
+  }, { onConflict: 'endpoint' });
+  if (saveError) throw saveError;
+}
+
+async function requestReminderPermission() {
+  if (!('Notification' in window)) { alert('Tento prehliadač nepodporuje systémové upozornenia.'); $('#reminderNotify').checked=false; return; }
+  if (Notification.permission === 'default') {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') { $('#reminderNotify').checked=false; return; }
+  } else if (Notification.permission !== 'granted') {
+    alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.');
+    $('#reminderNotify').checked=false;
+    return;
+  }
+  try {
+    await subscribeToPush();
+  } catch (error) {
+    console.error('Push subscription failed:', error);
+    alert('Push upozornenia sa nepodarilo aktivovať. ' + (error.message || 'Skontroluj nastavenia prehliadača.'));
+    $('#reminderNotify').checked=false;
+  }
+}
+$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');void requestReminderPermission();const initialDate=$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO();const input={dataset:{isoDate:initialDate},value:initialDate,set value(v){const [day,month,year]=v.split('.');const iso=`${year}-${month}-${day}`;this.dataset.isoDate=iso;$('#reminderNotifyDate').dataset.date=iso;$('#reminderNotifyDate').textContent='Notifikácia nastavená · '+formatDate(iso);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
 $('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}$('#reminderNotifyDate').classList.remove('hidden');const initialDate=$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO();const input={dataset:{isoDate:initialDate},value:initialDate,set value(v){const [day,month,year]=v.split('.');const iso=`${year}-${month}-${day}`;this.dataset.isoDate=iso;$('#reminderNotifyDate').dataset.date=iso;$('#reminderNotifyDate').textContent='Notifikácia nastavená · '+formatDate(iso);},dispatchEvent(){}};openCalendar(input);};
 function checkDueReminders() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
