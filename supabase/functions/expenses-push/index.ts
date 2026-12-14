@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
             if (reserveError) continue;
             try {
               webpush.setVapidDetails("https://lzdravecky.github.io/expenses/", config.public_key, config.private_key);
-              await webpush.sendNotification({
+              const pushResponse = await webpush.sendNotification({
                 endpoint: subscription.endpoint,
                 keys: { p256dh: subscription.p256dh, auth: subscription.auth }
               }, JSON.stringify({
@@ -113,8 +113,15 @@ Deno.serve(async (req: Request) => {
                 body: reminder.name || "Máš novú pripomienku.",
                 url: "https://lzdravecky.github.io/expenses/",
                 tag: "expenses-" + reminder.id
-              }), { TTL: 300, urgency: "high" });
+              }), { TTL: 86400, urgency: "high" });
               sent++;
+              console.info("Reminder push accepted by push service", {
+                reminderId: reminder.id,
+                subscriptionId: subscription.id,
+                userId: member.user_id,
+                statusCode: pushResponse.statusCode,
+                sentAt: new Date().toISOString()
+              });
             } catch (pushError) {
               await admin.from("push_notification_log").delete().eq("reminder_id", reminder.id).eq("user_id", member.user_id).eq("reminder_date", today);
               const status = (pushError as { statusCode?: number }).statusCode;
@@ -124,6 +131,7 @@ Deno.serve(async (req: Request) => {
           }
         }
       }
+      console.info("Reminder push batch completed", { date: today, remindersChecked: (reminders || []).length, sent });
       return json({ success: true, sent, date: today });
     }
     return json({ error: "Unknown action." }, 400);
