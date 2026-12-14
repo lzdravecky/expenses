@@ -578,7 +578,7 @@ async function initializeAuthenticatedApp(session) {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
-      regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date })),
+      regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount) })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
