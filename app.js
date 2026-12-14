@@ -870,7 +870,7 @@ function openAllocation(id) {
   const item = id ? (state.allocations.items || []).find(row => row.id === id) : null;
   $('#allocationDialogTitle').textContent = item ? 'Upraviť rozdelenie' : 'Pridať rozdelenie';
   $('#allocationName').value = item?.name || '';
-  $('#allocationAmount').value = item ? item.amount : '';
+  setMoneyInput($('#allocationAmount'), item?.amount);
   $('#deleteAllocationBtn').classList.toggle('hidden', !item);
   showDialog('#allocationDialog');
 }
@@ -881,7 +881,7 @@ function openIncome(id) {
   $('#incomeDialog').querySelector('h2').textContent = income ? 'Upraviť príjem' : 'Pridať príjem';
   $('#incomeForm button[type="submit"]').textContent = income ? 'Uložiť' : 'Pridať príjem';
   $('#incomeName').value = income?.name || '';
-  $('#incomeAmount').value = income?.amount ?? '';
+  setMoneyInput($('#incomeAmount'), income?.amount);
   showDialog('#incomeDialog');
 }
 function renderIncomes() {
@@ -905,12 +905,16 @@ function esc(value) {
 }
 function showDialog(selector) { $(selector).showModal(); }
 function closeDialogs() { $$('dialog').forEach(dialog => dialog.close()); }
+function setMoneyInput(input, value) {
+  input.value = value == null || Number(value) === 0 ? '' : value;
+}
+
 function openCategory(id) {
   editingCategoryId = id || null;
   const category = id ? categoryById(id) : null;
   $('#categoryDialogTitle').textContent = category ? 'Upraviť kategóriu' : 'Pridať kategóriu';
   $('#categoryName').value = category?.name || '';
-  $('#categoryBudget').value = category?.budget ?? '';
+  setMoneyInput($('#categoryBudget'), category?.budget);
   $('#deleteCategoryBtn').classList.toggle('hidden', !category);
   showDialog('#categoryDialog');
 }
@@ -922,7 +926,7 @@ function openExpense(id) {
   $('#expenseDialogEyebrow').textContent = expense ? 'HISTÓRIA VÝDAVKOV' : 'NOVÁ TRANSAKCIA';
   $('#expenseDialogTitle').textContent = expense ? 'Upraviť výdavok' : 'Pridať výdavok';
   $('#expenseDescription').value = expense?.description || '';
-  $('#expenseAmount').value = expense?.amount ?? '';
+  setMoneyInput($('#expenseAmount'), expense?.amount);
   setDateInput($('#expenseDate'), expense?.date || localDateISO());
   $('#expenseCategory').value = expense?.categoryId || '';
   $('#expenseCreditCard').checked = Boolean(expense?.creditCard);
@@ -937,7 +941,7 @@ $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; $('#regularAmount').value = item?.amount ?? ''; $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
 function updateReminderNotificationUI() {
@@ -951,7 +955,7 @@ function updateReminderNotificationUI() {
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
-  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; setDateInput($('#reminderDate'), item?.date || ''); $('#reminderNote').value = item?.note || '';
+  $('#reminderName').value = item?.name || ''; setMoneyInput($('#reminderAmount'), item?.amount); setDateInput($('#reminderDate'), item?.date || ''); $('#reminderNote').value = item?.note || '';
   $('#reminderNotify').checked = Boolean(item?.notify && item?.notifyDate);
   $('#reminderNotifyDate').dataset.date = item?.notifyDate || '';
   $('#reminderNotifyDate').dataset.time = item?.notifyTime || '09:00';
@@ -961,7 +965,7 @@ function openReminder(id) {
 function openSaving(id) {
   editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
-  $('#savingName').value = item?.name || ''; $('#savingBalance').value = item ? item.balance : ''; $('#savingMonthly').value = item ? item.monthly : '';
+  $('#savingName').value = item?.name || ''; setMoneyInput($('#savingBalance'), item?.balance); setMoneyInput($('#savingMonthly'), item?.monthly);
   $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').dataset.monthKey = monthKey(currentMonth); $('#savingContributionMonth').value = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
   $('#savingContributionAmount').value = '';
   $('#savingReportBtn').classList.toggle('hidden', !item);
@@ -977,7 +981,7 @@ $('#reminderForm').onsubmit = event => {
 $('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
 $('#creditCardLimitBtn').onclick = () => {
-  $('#creditCardLimitInput').value = state.creditCardLimit;
+  setMoneyInput($('#creditCardLimitInput'), state.creditCardLimit);
   showDialog('#creditCardLimitDialog');
 };
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
