@@ -598,6 +598,17 @@ async function initializeAuthenticatedApp(session) {
     $('#accountControls').classList.add('visible');
     $('#accountEmail').textContent = currentUser.email || '';
     await renderHouseholdMembers();
+    const reminderIdFromNotification = new URLSearchParams(window.location.search).get('reminder');
+    if (reminderIdFromNotification) {
+      const targetReminder = state.regular.find(item => item.id === reminderIdFromNotification && item.kind === 'reminder');
+      if (targetReminder) {
+        openPage('reminders');
+        openReminder(targetReminder.id);
+      }
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('reminder');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
   } catch (error) {
     initializingSessionId = null;
     console.error('Expenses database initialization failed:', error);

@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
               }, JSON.stringify({
                 title: "Pripomienka",
                 body: reminder.name || "Máš novú pripomienku.",
-                url: "https://lzdravecky.github.io/expenses/",
+                url: "https://lzdravecky.github.io/expenses/?reminder=" + encodeURIComponent(reminder.id),
                 tag: "expenses-" + reminder.id
               }), { TTL: 86400, urgency: "high" });
               sent++;
