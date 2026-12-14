@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
               }, JSON.stringify({
                 title: reminder.name || "Expenses",
                 body: reminder.note || "Dnes máš naplánovanú finančnú pripomienku.",
-                url: "./",
+                url: "https://lzdravecky.github.io/expenses/",
                 tag: "expenses-" + reminder.id
               }));
               sent++;
