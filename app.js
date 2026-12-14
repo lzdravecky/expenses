@@ -274,11 +274,17 @@ $('#changePasswordForm').addEventListener('submit', async event => {
 
 $('#deleteAccountBtn').addEventListener('click', async () => {
   if (!confirm('Naozaj chceš natrvalo odstrániť svoj účet? Ak si jediný člen domácnosti, odstránia sa aj všetky jej údaje. Ak sú v domácnosti ďalší členovia, vlastníctvo prejde na najdlhšie pripojeného člena a spoločné údaje zostanú zachované. Túto akciu nie je možné vrátiť späť.')) return;
+  const password = prompt('Na potvrdenie zadaj svoje aktuálne heslo:');
+  if (!password) return;
   const button = $('#deleteAccountBtn');
   button.disabled = true;
-  $('#deleteAccountMessage').textContent = 'Odstraňujem účet a bezpečne spracúvam domácnosť…';
+  $('#deleteAccountMessage').textContent = 'Overujem heslo a bezpečne spracúvam domácnosť…';
   $('#deleteAccountMessage').classList.remove('error');
   try {
+    await databaseSyncQueue;
+    const { error: verifyError } = await supabase.auth.signInWithPassword({ email: currentUser.email, password });
+    if (verifyError) throw new Error('Zadané heslo nie je správne.');
+    $('#deleteAccountMessage').textContent = 'Odstraňujem účet a bezpečne spracúvam domácnosť…';
     const { error } = await supabase.functions.invoke('delete-account', { body: {} });
     if (error) throw error;
     await supabase.auth.signOut();
