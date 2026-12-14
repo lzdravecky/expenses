@@ -588,7 +588,11 @@ async function initializeAuthenticatedApp(session) {
     databaseReady = true;
     lastSyncedState = structuredClone(state);
     initializingSessionId = null;
-    subscribeToHouseholdChanges();
+    try {
+      subscribeToHouseholdChanges();
+    } catch (realtimeError) {
+      console.error('Expenses realtime subscription failed:', realtimeError);
+    }
     render();
     $('#authScreen').classList.add('hidden');
     $('#accountControls').classList.add('visible');
