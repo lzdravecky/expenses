@@ -593,14 +593,14 @@ function renderTransactions() {
       </div>
     </div>`;
   }).join('');
-  $('#transactionList [data-edit-expense]').forEach(button => button.onclick = () => openExpense(button.dataset.editExpense));
-  $('#transactionList [data-delete-expense]').forEach(button => button.onclick = () => {
+  $$('#transactionList [data-edit-expense]').forEach(button => button.onclick = () => openExpense(button.dataset.editExpense));
+  $$('#transactionList [data-delete-expense]').forEach(button => button.onclick = () => {
     const expense = state.expenses.find(row => row.id === button.dataset.deleteExpense);
     if (!expense || !confirm(`Naozaj zmazať výdavok „${expense.description}“?`)) return;
     state.expenses = state.expenses.filter(row => row.id !== expense.id);
     save();
   });
-  $('#transactionList .transaction-swipe').forEach(row => {
+  $$('#transactionList .transaction-swipe').forEach(row => {
     let startX = 0, startY = 0;
     row.addEventListener('pointerdown', event => {
       startX = event.clientX;
@@ -611,7 +611,7 @@ function renderTransactions() {
       const deltaY = event.clientY - startY;
       if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) return;
       if (deltaX < 0) {
-        $('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
+        $$('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
         row.classList.add('is-open');
       } else {
         row.classList.remove('is-open');
