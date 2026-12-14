@@ -836,7 +836,12 @@ function renderRegular() {
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
-  const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => {
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
   $('#reminderCount').textContent = items.length;
   $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
