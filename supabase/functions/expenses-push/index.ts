@@ -109,11 +109,11 @@ Deno.serve(async (req: Request) => {
                 endpoint: subscription.endpoint,
                 keys: { p256dh: subscription.p256dh, auth: subscription.auth }
               }, JSON.stringify({
-                title: reminder.name || "Expenses",
-                body: reminder.note || "Dnes máš naplánovanú finančnú pripomienku.",
+                title: "Expenses – pripomienka",
+                body: `Je čas: ${reminder.name || "tvoja pripomienka"}${reminder.note ? " · " + reminder.note : ""}`,
                 url: "https://lzdravecky.github.io/expenses/",
                 tag: "expenses-" + reminder.id
-              }), { TTL: 86400, urgency: "high" });
+              }), { TTL: 300, urgency: "high" });
               sent++;
             } catch (pushError) {
               await admin.from("push_notification_log").delete().eq("reminder_id", reminder.id).eq("user_id", member.user_id).eq("reminder_date", today);
