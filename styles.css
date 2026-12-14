@@ -334,3 +334,85 @@
 #showAllTransactions{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;padding:5px 0;border:0;background:transparent;color:var(--green);font:700 12px inherit;box-shadow:none;white-space:nowrap;cursor:pointer}
 #showAllTransactions:hover{background:transparent;color:var(--green-dark,var(--green));text-decoration:underline}
 #showAllTransactions.hidden{display:none!important}
+
+
+/* Expenses visual refresh — Midnight Violet / 2026 */
+:root{
+  color-scheme:dark;
+  --green:#a78bfa;
+  --green2:#c4b5fd;
+  --ink:#f1effa;
+  --muted:#a6a1b7;
+  --line:#343044;
+  --bg:#111018;
+  --card:#1b1925;
+  --soft:#29243a;
+  --shadow:0 12px 34px rgba(0,0,0,.22);
+  --green-dark:#c4b5fd;
+}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:rgba(24,22,33,.88);border-color:var(--line)}
+.brand,.page-heading h1,.section-heading h2,.chart-title,.allocation-heading h2,.settings-section-heading h2,.modal-head h2{color:var(--ink)}
+.brand-mark{background:linear-gradient(145deg,#8b5cf6,#6d4bd1);color:#fff}
+.month-control button{color:#c4b5fd}
+.nav-btn{color:#c0bbce}
+.nav-btn.active,.segmented button.selected{background:#7955d6;color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.25)}
+.primary-btn{background:#7955d6;border-color:#7955d6;color:#fff;box-shadow:0 5px 16px rgba(121,85,214,.22)}
+.primary-btn:hover{background:#6845c2}
+.outline-btn{background:#242131;border-color:#49415f;color:#d4c6ff}
+.card,.category-card,.simple-item,.saving-card,.settings-card,.transactions,.allocation-panel,.credit-card-summary,.summary-strip{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.metrics>div,.summary-strip div,.chart-wrap{border-color:var(--line)}
+.metric-label,.metrics span,.summary-strip span,.muted,.scope-note,.hint,.lead,.simple-item small,.saving-card span,.toggle-row small,.credit-card-summary p,.settings-section-heading p,.category-values span,.category-foot{color:var(--muted)}
+.positive,.metrics .positive,.income-total-row strong,.travel-balance strong,.category-values div:last-child strong{color:#8fe0c0}
+.progress-track{background:#353142}
+.progress-fill{background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}
+.segmented{background:#252232;border-color:#3a344b}
+.segmented button{color:#c4bfd1}
+.category-icon,.empty-icon{background:#302944;color:#c4b5fd}
+.category-card,.simple-item,.saving-card{background:#211e2c}
+.category-card .progress-track{background:#393448}
+.transaction-category{background:#302944;color:#d2c2ff}
+.transaction-row,.table-head{border-color:#343044}
+.transaction-row{color:var(--ink)}
+.table-head{color:#9e98b0}
+.allocation-grid>div{background:#242131;border-color:#3a344b}
+.allocation-grid .travel-balance{background:#242d35;border-color:#3d5a58}
+.credit-card-amount strong,.income-total-row strong{color:#8fe0c0}
+.income-row{background:#211e2c;border-color:var(--line)}
+.income-row input,.modal input,.modal select,.allocation-settings-grid input,#inviteUrl,.time-picker-modal #reminderTimeInput{background:#171520;border-color:#49415c;color:var(--ink)}
+.modal{background:#1b1925;color:var(--ink)}
+.modal::backdrop{background:rgba(5,4,10,.78);backdrop-filter:blur(5px)}
+.modal form{background:transparent}
+.close-btn{background:#302b3d;color:#d8d1e8}
+.icon-action{background:#43282f;color:#ff9b9b}
+.danger-btn{background:#43282f;border-color:#70404a;color:#ffaaaa}
+.simple-item-button:hover{border-color:#8b6ee0;background:#29243a}
+.simple-item-button .right-side strong{color:var(--ink)}
+.nav-btn svg{stroke:currentColor}
+.mobile-menu{color:#d2c2ff}
+.main-nav{background:#1b1925}
+.owner-transfer-notice{background:#242131;border-left-color:#a78bfa}
+.calendar-head>button#calendarMonthLabel{color:var(--ink)!important}
+#showAllTransactions{color:#c4b5fd}
+#showAllTransactions:hover{color:#e0d5ff}
+#reminderNotifyStatus,#reminderNotifyStatus .notification-edit,.reminder-notification-control .notification-status{color:#8fe0c0}
+.usage-ring{background:conic-gradient(#a78bfa 0%,#393448 0%)}
+.usage-ring:before{background:#1b1925}
+.usage-ring strong{color:#d2c2ff}
+.chart-grid i{border-color:#373246}
+.chart-y,.chart-x{color:#928ba4}
+#inviteMessage.error{color:#ff9b9b}
+.auth-screen{background:radial-gradient(ellipse at 15% 0%,#352750 0%,#171420 48%,#100f16 100%)}
+.auth-card{background:#1b1925;border:1px solid #393348;color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.auth-description,.auth-message{color:var(--muted)}
+.auth-card input{background:#171520;border-color:#49415c;color:var(--ink)}
+.auth-brand{color:var(--ink)}
+@media(max-width:720px){
+ .main-nav{background:#1b1925;border:1px solid #343044}
+ .overview,.transactions{background:var(--card)}
+ .chart-wrap{border-top-color:var(--line)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .primary-btn,.outline-btn,.nav-btn,.category-card,.simple-item{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+ .primary-btn:active,.outline-btn:active{transform:translateY(1px)}
+}
