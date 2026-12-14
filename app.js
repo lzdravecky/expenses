@@ -415,7 +415,11 @@ async function persistStateToDatabase() {
 async function reloadHouseholdFromDatabase() {
   if (!databaseReady || !householdId || !currentUser) return;
   const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
-  const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
+  const results = await Promise.all(names.map(name => {
+    let query = supabase.from(name).select('*').eq('household_id', householdId);
+    if (['categories', 'incomes', 'allocations'].includes(name)) query = query.order('created_at', { ascending: true });
+    return query;
+  }));
   for (const result of results) if (result.error) throw result.error;
   const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
   const [{ data: settings, error: settingsError }, { data: months, error: monthsError }] = await Promise.all([
