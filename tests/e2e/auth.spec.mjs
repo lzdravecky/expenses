@@ -107,7 +107,7 @@ test('authenticated app initializes and savings checkboxes update the total', as
 
   await savings.locator('[data-edit-saving="saving-1"]').click();
   await expect(page.locator('#savingDialog')).toBeVisible();
-  await page.locator('#savingDialog [data-close]').click();
+  await page.locator('#savingDialog [data-close]').first().click();
   await expect(page.locator('#savingDialog')).not.toBeVisible();
 
   // Check both overview scopes.
@@ -131,7 +131,7 @@ test('authenticated app initializes and savings checkboxes update the total', as
   // Open a new expense and close it without saving.
   await page.locator('#addExpenseBtn').click();
   await expect(page.locator('#expenseDialog')).toBeVisible();
-  await page.locator('#expenseDialog [data-close]').click();
+  await page.locator('#expenseDialog [data-close]').first().click();
   await expect(page.locator('#expenseDialog')).not.toBeVisible();
 
   expect(pageErrors).toEqual([]);
