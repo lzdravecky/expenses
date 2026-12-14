@@ -1,8 +1,6 @@
 name: Expenses tests
 
 on:
-  push:
-    branches-ignore: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -26,7 +24,7 @@ jobs:
       - name: Install Playwright test runner
         run: npm install --no-save @playwright/test
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Unit tests
         run: npm test
       - name: Browser functional tests
