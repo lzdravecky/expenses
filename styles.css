@@ -117,8 +117,8 @@
 .total-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .total-breakdown-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 12px;align-items:center;gap:12px;min-width:0;min-height:84px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .total-breakdown-item:hover{border-color:#b7d9c7;background:#fbfefc}
-.total-breakdown-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--soft);color:var(--green);display:grid;place-items:center}
-.total-breakdown-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.total-breakdown-icon{width:50px;height:50px;flex:0 0 50px;border-radius:13px;background:var(--soft);color:var(--green);display:grid;place-items:center}
+.total-breakdown-icon svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .total-breakdown-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0}
 .total-breakdown-copy strong{display:block;font-size:14px;line-height:1.25;white-space:normal}
 .total-breakdown-copy small{display:block;font-size:12px;line-height:1.35;color:var(--muted);white-space:normal}
@@ -215,3 +215,22 @@
   .topbar .month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
   .topbar .mobile-menu{flex:0 0 28px;width:28px}
 }
+
+/* Swipe actions for recent expenses */
+.transaction-swipe{position:relative;overflow:hidden;border-bottom:1px solid #f0f2f0;touch-action:pan-y}
+.transaction-swipe:last-child{border-bottom:0}
+.transaction-actions{position:absolute;inset:0 0 0 auto;display:flex;width:116px;align-items:stretch}
+.transaction-actions button{flex:1;min-width:0;border:0;color:#fff;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.transaction-action-edit{background:#527b68}
+.transaction-action-delete{background:#c65c5c}
+.transaction-track{position:relative;z-index:1;background:#fff;transition:transform .2s ease}
+.transaction-swipe.is-open .transaction-track{transform:translateX(-116px)}
+.transaction-swipe .transaction-row{border:0}
+@media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track,.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
+@media(max-width:720px){.transaction-actions{width:108px}.transaction-swipe.is-open .transaction-track{transform:translateX(-108px)}.transaction-action-edit,.transaction-action-delete{font-size:10px}}
+
+/* Household invitation link */
+#inviteResult{display:grid;gap:10px;margin-top:12px}
+#inviteResult label{display:grid;gap:7px;font-size:12px;font-weight:700}
+#inviteUrl{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit;font-size:12px}
+#inviteMessage.error{color:#b33b31}
