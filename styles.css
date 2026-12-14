@@ -334,3 +334,58 @@
 #showAllTransactions{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;padding:5px 0;border:0;background:transparent;color:var(--green);font:700 12px inherit;box-shadow:none;white-space:nowrap;cursor:pointer}
 #showAllTransactions:hover{background:transparent;color:var(--green-dark,var(--green));text-decoration:underline}
 #showAllTransactions.hidden{display:none!important}
+
+
+/* Private investment selection and total */
+#savingsList .saving-select-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 34px;
+  align-items:center;
+  gap:12px;
+  padding:0 18px 12px 20px;
+}
+#savingsList .saving-select-main{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(132px,40%);
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  width:100%;
+  padding:18px 0 6px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+}
+#savingsList .saving-select-main>div:first-child{min-width:0}
+#savingsList .saving-select-main strong{line-height:1.35;overflow-wrap:anywhere}
+#savingsList .saving-select-main small{display:block;color:var(--muted);margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+#savingsList .saving-select-main .right-side{text-align:right;min-width:0}
+#savingsList .saving-select-main .right-side strong{font-size:17px;white-space:nowrap}
+#savingsList .saving-select-control{display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer}
+#savingsList .saving-select-control input{width:22px;height:22px;accent-color:var(--green);cursor:pointer}
+#savingsList .saving-selection-total{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:10px;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--soft);
+  color:var(--ink);
+}
+#savingsList .saving-selection-total span{font-size:14px;color:var(--muted)}
+#savingsList .saving-selection-total strong{font-size:22px;color:var(--green);white-space:nowrap}
+@media(max-width:520px){
+  #savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) 30px;padding:0 12px 10px 16px;gap:8px}
+  #savingsList .saving-select-main{grid-template-columns:minmax(0,1fr) minmax(112px,38%);gap:12px;padding-top:16px}
+  #savingsList .saving-select-main .right-side strong{font-size:15px}
+  #savingsList .saving-select-control input{width:21px;height:21px}
+  #savingsList .saving-selection-total{padding:16px}
+  #savingsList .saving-selection-total strong{font-size:19px}
+}
