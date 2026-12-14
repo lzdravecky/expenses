@@ -20,7 +20,7 @@ Changes are persisted as record-level deltas. A device only updates records it c
 
 ## Account deletion
 
-Deleting an account removes the household and its financial data if the user is its only member. If other members remain, ownership transfers automatically to the member with the earliest household membership date; the household data remains available.
+Deleting an account requires password reauthentication. The household and its financial data are removed if the user is its only member. If other members remain, ownership transfers automatically to the member with the earliest household membership date; the household data remains available and the new owner sees an in-app notice.
 
 ## Reminders and push notifications
 
