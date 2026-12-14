@@ -734,10 +734,9 @@ function renderTransactions() {
   const transactions = expensesThisMonth().reverse();
   const showAll = $('#showAllTransactions').dataset.expanded === 'true';
   const showCreditCard = localStorage.getItem('expenses-show-credit-card') !== 'false';
-  const visibleTransactions = showAll ? transactions : transactions.slice(0, 7);
-  $('#transactionCount').textContent = `${transactions.length} záznamov`;
-  $('#showAllTransactions').classList.toggle('hidden', transactions.length <= 7);
-  $('#showAllTransactions').textContent = showAll ? 'Menej' : 'Viac';
+  const visibleTransactions = showAll ? transactions : transactions.slice(0, 3);
+  $('#showAllTransactions').classList.toggle('hidden', transactions.length <= 3);
+  $('#showAllTransactions').textContent = showAll ? 'Zobraziť menej' : 'Zobraziť všetky ›';
   $('#transactionList').innerHTML = visibleTransactions.map(expense => {
     const category = categoryById(expense.categoryId);
     return `<div class="transaction-swipe" data-expense-id="${expense.id}">
