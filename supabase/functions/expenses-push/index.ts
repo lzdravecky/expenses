@@ -56,6 +56,33 @@ Deno.serve(async (req: Request) => {
       if (saveError) return json({ error: saveError.message }, 500);
       return json({ success: true });
     }
+    if (body.action === "test-push") {
+      if (!req.headers.get("x-expenses-cron-secret") || req.headers.get("x-expenses-cron-secret") !== config.cron_secret) return json({ error: "Forbidden." }, 403);
+      const { data: subscriptions, error: subscriptionsError } = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth");
+      if (subscriptionsError) return json({ error: subscriptionsError.message }, 500);
+      const results = [];
+      for (const subscription of subscriptions || []) {
+        try {
+          webpush.setVapidDetails("https://lzdravecky.github.io/expenses/", config.public_key, config.private_key);
+          const response = await webpush.sendNotification({
+            endpoint: subscription.endpoint,
+            keys: { p256dh: subscription.p256dh, auth: subscription.auth }
+          }, JSON.stringify({
+            title: "Expenses – test upozornenie",
+            body: "Test push notifikácie. Ak toto vidíš, doručovanie funguje.",
+            url: "https://lzdravecky.github.io/expenses/",
+            tag: "expenses-push-test"
+          }), { TTL: 86400, urgency: "high" });
+          results.push({ subscriptionId: subscription.id, accepted: true, statusCode: response.statusCode });
+        } catch (pushError) {
+          const status = (pushError as { statusCode?: number }).statusCode;
+          console.error("Push test failed", { subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
+          results.push({ subscriptionId: subscription.id, accepted: false, statusCode: status || null, error: pushError instanceof Error ? pushError.message : String(pushError) });
+          if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", subscription.id);
+        }
+      }
+      return json({ success: results.length > 0 && results.every(result => result.accepted), total: results.length, accepted: results.filter(result => result.accepted).length, results });
+    }
     if (body.action === "send-due") {
       if (!req.headers.get("x-expenses-cron-secret") || req.headers.get("x-expenses-cron-secret") !== config.cron_secret) return json({ error: "Forbidden." }, 403);
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" }).format(new Date());
@@ -86,11 +113,12 @@ Deno.serve(async (req: Request) => {
                 body: reminder.note || "Dnes máš naplánovanú finančnú pripomienku.",
                 url: "https://lzdravecky.github.io/expenses/",
                 tag: "expenses-" + reminder.id
-              }));
+              }), { TTL: 86400, urgency: "high" });
               sent++;
             } catch (pushError) {
               await admin.from("push_notification_log").delete().eq("reminder_id", reminder.id).eq("user_id", member.user_id).eq("reminder_date", today);
               const status = (pushError as { statusCode?: number }).statusCode;
+              console.error("Push delivery failed", { reminderId: reminder.id, subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
               if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", subscription.id);
             }
           }
