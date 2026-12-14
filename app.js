@@ -721,7 +721,7 @@ function renderCategories() {
       <div class="category-foot"><span>${Math.round(percent)} % minuté</span><span>${budget ? money(budget - spent) : 'Bez budgetu'}</span></div>
     </article>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
-  $$$('#categoryGrid [data-edit-category]').forEach(card => {
+  $$('#categoryGrid [data-edit-category]').forEach(card => {
     card.onclick = () => openCategory(card.dataset.editCategory);
     card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
   });
@@ -755,8 +755,8 @@ function renderTransactions() {
       </div>
     </div>`;
   }).join('');
-  $$$('#transactionList [data-edit-expense]').forEach(button => button.onclick = () => openExpense(button.dataset.editExpense));
-  $$$('#transactionList [data-delete-expense]').forEach(button => button.onclick = () => {
+  $$('#transactionList [data-edit-expense]').forEach(button => button.onclick = () => openExpense(button.dataset.editExpense));
+  $$('#transactionList [data-delete-expense]').forEach(button => button.onclick = () => {
     const expense = state.expenses.find(row => row.id === button.dataset.deleteExpense);
     if (!expense || !confirm(`Naozaj zmazať výdavok „${expense.description}“?`)) return;
     state.expenses = state.expenses.filter(row => row.id !== expense.id);
@@ -773,7 +773,7 @@ function renderTransactions() {
       const deltaY = event.clientY - startY;
       if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) return;
       if (deltaX < 0) {
-        $$$('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
+        $$('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
         row.classList.add('is-open');
       } else {
         row.classList.remove('is-open');
@@ -781,7 +781,7 @@ function renderTransactions() {
     });
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       row.querySelector('.transaction-track').addEventListener('click', () => {
-        $$$('#transactionList .transaction-swipe.is-open').forEach(item => {
+        $$('#transactionList .transaction-swipe.is-open').forEach(item => {
           if (item !== row) item.classList.remove('is-open');
         });
         row.classList.toggle('is-open');
@@ -816,19 +816,19 @@ function renderRegular() {
   const upcoming = upcomingItems[0];
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextPaymentDate(item) ? ' · ' + formatDate(nextPaymentDate(item)) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $$$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
+  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   $('#reminderCount').textContent = items.length;
   $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
-  $$$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
+  $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function renderSavings() {
   $('#savingsList').className = 'simple-list';
   $('#savingsList').innerHTML = state.savings.map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
-  $$$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
+  $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
 }
 function renderTotalBreakdown() {
   const icons = {
@@ -842,15 +842,15 @@ function renderTotalBreakdown() {
     { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income' }
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
-  $$$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
+  $$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
 }
 function openPage(page) {
-  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
   $('.main-nav').classList.remove('open');
   if (page === 'expenses') {
     scope = 'life';
-    $$$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
+    $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
     render();
   }
 }
@@ -878,14 +878,14 @@ function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
-  $$$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage));
+  $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage));
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
-  $$$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
-  $$$('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
+  $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
+  $$('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
   $('#incomeList').innerHTML = state.incomes.map(income => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-income="' + income.id + '"><span>' + esc(income.name) + '</span><strong>' + money(income.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-income="' + income.id + '" aria-label="Odstrániť zdroj príjmu">×</button></div>').join('') || '<p class="hint">Pridaj si zdroje príjmov, aby sa vypočítal celkový mesačný príjem.</p>';
-  $$$('#incomeList [data-edit-income]').forEach(button => button.onclick = () => openIncome(button.dataset.editIncome));
-  $$$('#incomeList [data-delete-income]').forEach(button => button.onclick = () => {
+  $$('#incomeList [data-edit-income]').forEach(button => button.onclick = () => openIncome(button.dataset.editIncome));
+  $$('#incomeList [data-delete-income]').forEach(button => button.onclick = () => {
     state.incomes = state.incomes.filter(item => item.id !== button.dataset.deleteIncome);
     save();
   });
@@ -894,7 +894,7 @@ function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 }
 function showDialog(selector) { $(selector).showModal(); }
-function closeDialogs() { $$$('dialog').forEach(dialog => dialog.close()); }
+function closeDialogs() { $$('dialog').forEach(dialog => dialog.close()); }
 function openCategory(id) {
   editingCategoryId = id || null;
   const category = id ? categoryById(id) : null;
@@ -966,15 +966,15 @@ $('#creditCardLimitForm').onsubmit = event => {
   state.creditCardLimit = amount; closeDialogs(); save();
 };
 
-$$$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
-$$$('[data-open-page]').forEach(button => button.onclick = () => openPage(button.dataset.openPage));
+$$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
+$$('[data-open-page]').forEach(button => button.onclick = () => openPage(button.dataset.openPage));
 $('#deleteRegularBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť túto platbu?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteReminderBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť tento termín?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj odstrániť toto sporenie?')) return; state.savings = state.savings.filter(row => row.id !== editingSavingId); editingSavingId = null; closeDialogs(); save(); };
 $('#deleteAllocationBtn').onclick = () => { if (!editingAllocationId || !confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== editingAllocationId); editingAllocationId = null; closeDialogs(); save(); };
 $('#allocationForm').onsubmit = event => { event.preventDefault(); const item = { name: $('#allocationName').value.trim(), amount: Number($('#allocationAmount').value) || 0 }; state.allocations.items ||= []; if (editingAllocationId) Object.assign(state.allocations.items.find(row => row.id === editingAllocationId), item); else state.allocations.items.push({ id: uid(), ...item }); editingAllocationId = null; event.target.reset(); closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => openIncome();
-$$$('[data-close]').forEach(button => button.onclick = closeDialogs);
+$$('[data-close]').forEach(button => button.onclick = closeDialogs);
 
 $('#expenseForm').onsubmit = event => {
   event.preventDefault();
@@ -1022,18 +1022,18 @@ $('#incomeForm').onsubmit = event => {
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 
-$$$('[data-scope]').forEach(button => button.onclick = () => {
-  $$$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+$$('[data-scope]').forEach(button => button.onclick = () => {
+  $$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
   scope = button.dataset.scope; render();
 });
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $('#monthLabel').onclick = event => { event.preventDefault(); event.stopPropagation(); openMonthPicker(); };
-$$$('[data-open-page]').forEach(button => button.onclick = () => {
+$$('[data-open-page]').forEach(button => button.onclick = () => {
   const page = button.dataset.openPage;
-  $$$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
 });
 /* Navigation is handled by openPage above. */
 $('#mobileMenu').onclick = () => $('.main-nav').classList.toggle('open');
@@ -1077,7 +1077,7 @@ function renderCalendar(){
  $('#calendarDaysView').classList.toggle('hidden',showMonthGrid);
  if(showMonthGrid){
   $('#calendarMonthGrid').innerHTML=names.map((n,i)=>'<button type="button" data-calendar-month="'+i+'" class="'+(i===calendarViewDate.getMonth()?'selected':'')+'">'+n.slice(0,3)+'</button>').join('');
-  $$$('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.dataset.monthKey=monthKey(calendarViewDate);calendarTarget.value=monthName(calendarViewDate).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));$('#calendarDialog').close();}else{calendarYearMode=false;renderCalendar();}});
+  $$('#calendarMonthGrid [data-calendar-month]').forEach(b=>b.onclick=()=>{calendarViewDate.setMonth(Number(b.dataset.calendarMonth));if(calendarMonthOnly){calendarTarget.dataset.monthKey=monthKey(calendarViewDate);calendarTarget.value=monthName(calendarViewDate).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));calendarTarget.dispatchEvent(new Event('change',{bubbles:true}));$('#calendarDialog').close();}else{calendarYearMode=false;renderCalendar();}});
   return;
  }
  const first=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,0).getDate(),prev=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),0).getDate(),selected=calendarTarget.dataset?.isoDate||calendarTarget.value||'',cells=[];
@@ -1090,7 +1090,7 @@ function renderCalendar(){
   cells.push('<button type="button" data-calendar-date="'+iso+'" class="'+(muted?'muted-day ':'')+(selected===iso?'selected':'')+'">'+d.getDate()+'</button>');
  }
  $('#calendarDays').innerHTML=cells.join('');
- $$$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{const selectedDate=b.dataset.calendarDate;$('#calendarDialog').close();if(calendarTarget.dataset){calendarTarget.dataset.isoDate=selectedDate;calendarTarget.value=formatDate(selectedDate);}else{calendarTarget.value=selectedDate;}calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));});
+ $$('#calendarDays [data-calendar-date]').forEach(b=>b.onclick=()=>{const selectedDate=b.dataset.calendarDate;$('#calendarDialog').close();if(calendarTarget.dataset){calendarTarget.dataset.isoDate=selectedDate;calendarTarget.value=formatDate(selectedDate);}else{calendarTarget.value=selectedDate;}calendarTarget.dispatchEvent?.(new Event('change',{bubbles:true}));});
 }
 $('#calendarMonthLabel').onclick=()=>{calendarYearMode=!calendarYearMode;renderCalendar();};
 $('#calendarPrev').onclick=()=>{calendarViewDate.setMonth(calendarViewDate.getMonth()-1);renderCalendar();};
