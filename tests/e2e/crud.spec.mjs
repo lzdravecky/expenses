@@ -29,6 +29,8 @@ test('categories and expenses support create, edit, delete and correct totals', 
   await expect(expense).toContainText('45,50 €');
   await expect(category).toContainText('45,50 €');
 
+  // The app reveals row actions after tapping the transaction track on desktop.
+  await expense.locator('.transaction-track').click();
   await expense.locator('[data-edit-expense]').click();
   await page.locator('#expenseDescription').fill('Upravený nákup');
   await page.locator('#expenseAmount').fill('55');
