@@ -85,6 +85,7 @@ test('login screen loads and displays authentication errors', async ({ page }) =
 });
 
 test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
   });
