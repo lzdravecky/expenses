@@ -1012,7 +1012,7 @@ $('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj
 $('#deleteAllocationBtn').onclick = () => { if (!editingAllocationId || !confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== editingAllocationId); editingAllocationId = null; closeDialogs(); save(); };
 $('#allocationForm').onsubmit = event => { event.preventDefault(); const item = { name: $('#allocationName').value.trim(), amount: Number($('#allocationAmount').value) || 0 }; state.allocations.items ||= []; if (editingAllocationId) Object.assign(state.allocations.items.find(row => row.id === editingAllocationId), item); else state.allocations.items.push({ id: uid(), ...item }); editingAllocationId = null; event.target.reset(); closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => openIncome();
-$('[data-close]').forEach(button => button.onclick = () => button.closest('dialog')?.close());
+$$('[data-close]').forEach(button => button.onclick = () => button.closest('dialog')?.close());
 
 $('#expenseForm').onsubmit = event => {
   event.preventDefault();
@@ -1060,8 +1060,8 @@ $('#incomeForm').onsubmit = event => {
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 
-$('[data-scope]').forEach(button => button.onclick = () => {
-  $('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+$$('[data-scope]').forEach(button => button.onclick = () => {
+  $$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
   $('.main-nav').classList.remove('open');
   scope = button.dataset.scope; render();
 });
