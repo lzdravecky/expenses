@@ -377,21 +377,22 @@ function databaseRowsFromState(source) {
 
 async function persistStateToDatabase() {
   if (!databaseReady || !householdId || !currentUser) return;
-  const currentRows = databaseRowsFromState(state);
+  const snapshot = structuredClone(state);
+  const currentRows = databaseRowsFromState(snapshot);
   const previousRows = databaseRowsFromState(lastSyncedState || emptyState);
   const tables = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
   for (const table of tables) await upsertRows(table, currentRows[table], previousRows[table]);
   for (const table of tables) await deleteMissingRows(table, currentRows[table], previousRows[table]);
 
-  if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(state.creditCardLimit)) {
+  if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(snapshot.creditCardLimit)) {
     const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
     if (settingsReadError) throw settingsReadError;
-    const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(state.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
+    const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(snapshot.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
     if (settingsError) throw settingsError;
   }
 
   const previousMonths = lastSyncedState?.creditCardSettled || {};
-  const currentMonths = state.creditCardSettled || {};
+  const currentMonths = snapshot.creditCardSettled || {};
   const changedMonths = Object.keys(currentMonths).filter(month => previousMonths[month] !== currentMonths[month]);
   const removedMonths = Object.keys(previousMonths).filter(month => !(month in currentMonths));
   if (changedMonths.length || removedMonths.length) {
@@ -403,7 +404,7 @@ async function persistStateToDatabase() {
     const removeIds = removedMonths.map(month => existingMonths.get(month)?.id).filter(Boolean);
     if (removeIds.length) { const { error } = await supabase.from('credit_card_monthly').delete().eq('household_id', householdId).in('id', removeIds); if (error) throw error; }
   }
-  lastSyncedState = structuredClone(state);
+  lastSyncedState = snapshot;
 }
 async function reloadHouseholdFromDatabase() {
   if (!databaseReady || !householdId || !currentUser) return;
