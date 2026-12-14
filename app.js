@@ -825,7 +825,7 @@ function renderRegular() {
   const sortedItems = items
     .map(item => ({ item, nextDate: nextPaymentDate(item) }))
     .sort((a, b) => {
-      if (!a.nextDate && !b.nextDate) return 0;
+      if (!a.nextDate && !b.nextDate) return (a.item.name || '').localeCompare(b.item.name || '', 'sk', { sensitivity: 'base' });
       if (!a.nextDate) return 1;
       if (!b.nextDate) return -1;
       return a.nextDate.localeCompare(b.nextDate);
@@ -837,7 +837,7 @@ function renderRegular() {
 }
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => {
-    if (!a.date && !b.date) return 0;
+    if (!a.date && !b.date) return (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' });
     if (!a.date) return 1;
     if (!b.date) return -1;
     return a.date.localeCompare(b.date);
