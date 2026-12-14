@@ -277,3 +277,5 @@
 .owner-transfer-notice p{margin:5px 0 0;color:var(--muted);font-size:.92rem;line-height:1.45}
 .owner-transfer-notice .outline-btn{flex:0 0 auto}
 @media(max-width:600px){.owner-transfer-notice{align-items:flex-start;flex-direction:column}.owner-transfer-notice .outline-btn{width:100%}}
+
+.reminder-notification-control #reminderNotifyTime{max-width:150px;margin-top:6px}
