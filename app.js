@@ -431,7 +431,7 @@ async function reloadHouseholdFromDatabase() {
   state = {
     ...structuredClone(emptyState),
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
-    expenses: data.expenses.map(row => ({ id: row.id, date: row.date, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+    expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
     savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount) })) })),
     incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
@@ -581,7 +581,7 @@ async function initializeAuthenticatedApp(session) {
     state = {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
-      expenses: data.expenses.map(row => ({ id: row.id, date: row.date, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+      expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount) })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
@@ -746,7 +746,11 @@ function renderCategories() {
   $('#expenseCategory').disabled = state.categories.length === 0;
 }
 function renderTransactions() {
-  const transactions = expensesThisMonth().reverse();
+  const transactions = expensesThisMonth().sort((a, b) => {
+    const dateOrder = (b.date || '').localeCompare(a.date || '');
+    if (dateOrder) return dateOrder;
+    return (b.createdAt || '').localeCompare(a.createdAt || '');
+  });
   const showAll = $('#showAllTransactions').dataset.expanded === 'true';
   const showCreditCard = localStorage.getItem('expenses-show-credit-card') !== 'false';
   const visibleTransactions = showAll ? transactions : transactions.slice(0, 3);
@@ -1028,7 +1032,7 @@ $('#expenseForm').onsubmit = event => {
   if (editingExpenseId) {
     Object.assign(state.expenses.find(row => row.id === editingExpenseId), expense);
   } else {
-    state.expenses.push({ id: uid(), ...expense });
+    state.expenses.push({ id: uid(), createdAt: new Date().toISOString(), ...expense });
   }
   editingExpenseId = null;
   event.target.reset(); closeDialogs(); save();
