@@ -244,3 +244,13 @@
 .transaction-swipe{border-bottom:0}
 .transaction-swipe:not(:last-child) .transaction-row{border-bottom:1px solid #f0f2f0}
 .transaction-swipe:last-child .transaction-row{border-bottom:0}
+
+/* Mobile month label optical alignment */
+@media(max-width:720px){
+  .topbar .month-control #monthLabel{top:2px}
+}
+
+/* Keep expense history clean without separators between individual entries */
+.transaction-swipe{border-bottom:0}
+.transaction-swipe:not(:last-child) .transaction-row,
+.transaction-swipe:last-child .transaction-row{border-bottom:0}

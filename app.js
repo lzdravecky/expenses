@@ -543,6 +543,10 @@ function render() {
   $('#toggleRegular').checked = localStorage.getItem('expenses-show-regular') !== 'false';
   $('#toggleSavings').checked = localStorage.getItem('expenses-show-savings') !== 'false';
   $('#toggleReminders').checked = localStorage.getItem('expenses-show-reminders') !== 'false';
+  const creditCardEnabled = localStorage.getItem('expenses-show-credit-card') !== 'false';
+  $('#toggleCreditCard').checked = creditCardEnabled;
+  $('#creditCardSummary').classList.toggle('hidden', !creditCardEnabled);
+  $('#creditCardExpenseOption').classList.toggle('hidden', !creditCardEnabled);
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !$('#toggleRegular').checked);
   $('.nav-btn[data-page="savings"]').classList.toggle('hidden', !$('#toggleSavings').checked);
   $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !$('#toggleReminders').checked);
@@ -572,6 +576,7 @@ function renderCategories() {
 function renderTransactions() {
   const transactions = expensesThisMonth().reverse();
   const showAll = $('#showAllTransactions').dataset.expanded === 'true';
+  const showCreditCard = localStorage.getItem('expenses-show-credit-card') !== 'false';
   const visibleTransactions = showAll ? transactions : transactions.slice(0, 7);
   $('#transactionCount').textContent = `${transactions.length} záznamov`;
   $('#showAllTransactions').classList.toggle('hidden', transactions.length <= 7);
@@ -586,7 +591,7 @@ function renderTransactions() {
       <div class="transaction-track">
         <div class="transaction-row">
           <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
-          <span class="transaction-description">${esc(expense.description)} ${expense.creditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
+          <span class="transaction-description">${esc(expense.description)} ${expense.creditCard && showCreditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
           <span><span class="transaction-category">${esc(category?.name || 'Bez kategórie')}</span></span>
           <span class="amount">${money(expense.amount)}</span>
         </div>
@@ -882,6 +887,10 @@ $('#toggleSavings').onchange = event => {
 $('#toggleReminders').onchange = event => {
   localStorage.setItem('expenses-show-reminders', event.target.checked);
   $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !event.target.checked);
+};
+$('#toggleCreditCard').onchange = event => {
+  localStorage.setItem('expenses-show-credit-card', event.target.checked);
+  render();
 };
 
 let calendarTarget=null;
