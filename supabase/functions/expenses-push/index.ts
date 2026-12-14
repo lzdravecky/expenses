@@ -109,8 +109,8 @@ Deno.serve(async (req: Request) => {
                 endpoint: subscription.endpoint,
                 keys: { p256dh: subscription.p256dh, auth: subscription.auth }
               }, JSON.stringify({
-                title: "Expenses – pripomienka",
-                body: `Je čas: ${reminder.name || "tvoja pripomienka"}${reminder.note ? " · " + reminder.note : ""}`,
+                title: "Pripomienka",
+                body: reminder.name || "Máš novú pripomienku.",
                 url: "https://lzdravecky.github.io/expenses/",
                 tag: "expenses-" + reminder.id
               }), { TTL: 300, urgency: "high" });
