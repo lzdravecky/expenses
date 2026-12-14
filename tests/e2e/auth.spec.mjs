@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-function installSupabaseMock(page, { session = null, loginError = null } = {}) {
+export function installSupabaseMock(page, { session = null, loginError = null } = {}) {
   return page.route('https://esm.sh/@supabase/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
