@@ -821,7 +821,7 @@ function renderRegular() {
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   $('#reminderCount').textContent = items.length;
-  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
@@ -930,10 +930,22 @@ function openRegular(id) {
   $('#regularName').value = item?.name || ''; $('#regularAmount').value = item?.amount ?? ''; $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
+function updateReminderNotificationUI() {
+  const enabled = $('#reminderNotify').checked;
+  const date = $('#reminderNotifyDate').dataset.date || '';
+  const time = $('#reminderNotifyDate').dataset.time || '09:00';
+  $('#reminderNotifyLabel').textContent = enabled ? 'Upozornenie nastavené' : 'Nastaviť upozornenie';
+  $('#reminderNotifyStatus').classList.toggle('hidden', !enabled || !date);
+  $('#reminderNotifyStatusText').textContent = date ? 'Notifikácia nastavená ' + formatDate(date) + ' o ' + time : '';
+}
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
-  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; setDateInput($('#reminderDate'), item?.date || ''); $('#reminderNote').value = item?.note || ''; $('#reminderNotify').checked = Boolean(item?.notify); $('#reminderNotifyTime').value = item?.notifyTime || '09:00'; $('#reminderNotifyDate').dataset.date = item?.notifyDate || ''; $('#reminderNotifyDate').textContent = item?.notifyDate ? 'Notifikácia nastavená · ' + formatDate(item.notifyDate) : ''; $('#reminderNotifyDate').classList.toggle('hidden', !item?.notifyDate);
+  $('#reminderName').value = item?.name || ''; $('#reminderAmount').value = item?.amount ?? ''; setDateInput($('#reminderDate'), item?.date || ''); $('#reminderNote').value = item?.note || '';
+  $('#reminderNotify').checked = Boolean(item?.notify && item?.notifyDate);
+  $('#reminderNotifyDate').dataset.date = item?.notifyDate || '';
+  $('#reminderNotifyDate').dataset.time = item?.notifyTime || '09:00';
+  updateReminderNotificationUI();
   $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
 }
 function openSaving(id) {
@@ -948,7 +960,7 @@ function openSaving(id) {
 $('#addRegularBtn').onclick = () => openRegular();
 $('#addReminderBtn').onclick = () => openReminder();
 $('#reminderForm').onsubmit = event => {
-  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked, notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || state.regular.find(row => row.id === editingRegularId)?.notifyDate || '') : '', notifyTime: $('#reminderNotifyTime').value || '09:00' };
+  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked && Boolean($('#reminderNotifyDate').dataset.date), notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || '') : '', notifyTime: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.time || '09:00') : '09:00' };
   if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -1160,7 +1172,47 @@ async function requestReminderPermission() {
     $('#reminderNotify').checked=false;
   }
 }
-$('#reminderNotify').onchange=()=>{if($('#reminderNotify').checked){$('#reminderNotifyDate').classList.remove('hidden');void requestReminderPermission();const initialDate=$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO();const input={dataset:{isoDate:initialDate},value:initialDate,set value(v){const [day,month,year]=v.split('.');const iso=`${year}-${month}-${day}`;this.dataset.isoDate=iso;$('#reminderNotifyDate').dataset.date=iso;$('#reminderNotifyDate').textContent='Notifikácia nastavená · '+formatDate(iso);},dispatchEvent(){}};openCalendar(input);}else{$('#reminderNotifyDate').dataset.date='';$('#reminderNotifyDate').textContent='';$('#reminderNotifyDate').classList.add('hidden');}};
-$('#reminderNotifyDate').onclick=()=>{if(!$('#reminderNotify').checked){$('#reminderNotify').checked=true;requestReminderPermission();}$('#reminderNotifyDate').classList.remove('hidden');const initialDate=$('#reminderNotifyDate').dataset.date||getDateInput($('#reminderDate'))||localDateISO();const input={dataset:{isoDate:initialDate},value:initialDate,set value(v){const [day,month,year]=v.split('.');const iso=`${year}-${month}-${day}`;this.dataset.isoDate=iso;$('#reminderNotifyDate').dataset.date=iso;$('#reminderNotifyDate').textContent='Notifikácia nastavená · '+formatDate(iso);},dispatchEvent(){}};openCalendar(input);};
+let pendingReminderNotifyDate = '';
+function openReminderNotifyDatePicker() {
+  void requestReminderPermission();
+  const initialDate = $('#reminderNotifyDate').dataset.date || getDateInput($('#reminderDate')) || localDateISO();
+  const input = {
+    dataset: { isoDate: initialDate },
+    value: initialDate,
+    set value(value) { this._value = value; },
+    dispatchEvent() {
+      pendingReminderNotifyDate = this.dataset.isoDate;
+      $('#reminderTimeInput').value = $('#reminderNotifyDate').dataset.time || '09:00';
+      showDialog('#reminderTimeDialog');
+    }
+  };
+  openCalendar(input);
+}
+$('#reminderNotify').onchange = () => {
+  if ($('#reminderNotify').checked) {
+    openReminderNotifyDatePicker();
+  } else {
+    $('#reminderNotifyDate').dataset.date = '';
+    $('#reminderNotifyDate').dataset.time = '';
+    updateReminderNotificationUI();
+  }
+};
+$('#reminderNotifyStatus').onclick = () => {
+  if ($('#reminderNotify').checked) openReminderNotifyDatePicker();
+};
+$('#reminderTimeForm').onsubmit = event => {
+  event.preventDefault();
+  $('#reminderNotifyDate').dataset.date = pendingReminderNotifyDate;
+  $('#reminderNotifyDate').dataset.time = $('#reminderTimeInput').value || '09:00';
+  $('#reminderNotify').checked = true;
+  $('#reminderTimeDialog').close();
+  updateReminderNotificationUI();
+};
+$('#cancelReminderTimeBtnAlt').onclick = () => $('#cancelReminderTimeBtn').click();
+$('#cancelReminderTimeBtn').onclick = () => {
+  $('#reminderTimeDialog').close();
+  if (!$('#reminderNotifyDate').dataset.date) $('#reminderNotify').checked = false;
+  updateReminderNotificationUI();
+};
 
 // Initial render waits for authenticated household data.
