@@ -36,6 +36,8 @@ test('categories and expenses support create, edit, delete and correct totals', 
   await page.locator('#expenseAmount').fill('55');
   await page.locator('#expenseForm button[type="submit"]').click();
   await expect(page.locator('#transactionList')).toContainText('55,00 €');
+  // Saving re-renders the transaction row and closes its swipe actions.
+  await page.locator('#transactionList [data-expense-id]').filter({ hasText: 'Upravený nákup' }).locator('.transaction-track').click();
   await acceptConfirm(page);
   await page.locator('#transactionList [data-delete-expense]').click();
   await expect(page.locator('#transactionList')).not.toContainText('Upravený nákup');
