@@ -226,7 +226,7 @@
 .transaction-track{position:relative;z-index:1;background:#fff;transition:transform .2s ease}
 .transaction-swipe.is-open .transaction-track{transform:translateX(-116px)}
 .transaction-swipe .transaction-row{border:0}
-@media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track,.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
+@media(hover:hover) and (pointer:fine){.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
 @media(max-width:720px){.transaction-actions{width:108px}.transaction-swipe.is-open .transaction-track{transform:translateX(-108px)}.transaction-action-edit,.transaction-action-delete{font-size:10px}}
 
 /* Household invitation link */
