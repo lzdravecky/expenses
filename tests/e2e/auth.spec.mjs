@@ -106,6 +106,6 @@ test('authenticated app initializes and savings checkboxes update the total', as
   await expect(savings.locator('.saving-selection-total strong')).toHaveText('3 800,00 €');
 
   await savings.locator('[data-edit-saving="saving-1"]').click();
-  await expect(page.locator('#savingModal')).toBeVisible();
+  await expect(page.locator('#savingDialog')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
