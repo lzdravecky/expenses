@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installSupabaseMock } from './auth.spec.mjs';
+import { installSupabaseMock } from './helpers/supabase-mock.mjs';
 
 async function boot(page) {
   await installSupabaseMock(page, { session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } } });
