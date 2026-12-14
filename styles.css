@@ -220,7 +220,7 @@
 .transaction-swipe{position:relative;overflow:hidden;border-bottom:1px solid #f0f2f0;touch-action:pan-y}
 .transaction-swipe:last-child{border-bottom:0}
 .transaction-actions{position:absolute;inset:0 0 0 auto;display:flex;width:116px;align-items:stretch}
-.transaction-actions button{flex:1;min-width:0;border:0;color:#fff;font:600 11px inherit;cursor:pointer}
+.transaction-actions button{flex:1;min-width:0;border:0;color:#fff;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
 .transaction-action-edit{background:#527b68}
 .transaction-action-delete{background:#c65c5c}
 .transaction-track{position:relative;z-index:1;background:#fff;transition:transform .2s ease}
