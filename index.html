@@ -79,10 +79,9 @@
 
         <div id="lifeOnlySections">
         <section class="transactions card">
-          <div class="section-heading compact"><h2>Posledné výdavky</h2></div>
+          <div class="section-heading compact recent-expenses-heading"><h2>Posledné výdavky</h2><button class="hidden" id="showAllTransactions" type="button" data-expanded="false">Zobraziť všetky ›</button></div>
           <div class="table-head"><span>Dátum</span><span>Popis</span><span>Kategória</span><span class="right">Suma</span></div>
           <div id="transactionList" class="transaction-list"></div>
-          <button class="outline-btn hidden" id="showAllTransactions" type="button" data-expanded="false">Zobraziť všetky</button>
           <div id="emptyState" class="empty-state hidden"><div class="empty-icon">＋</div><strong>Zatiaľ tu nič nie je</strong><span>Pridaj prvý výdavok a začni sledovať svoj budget.</span><button class="outline-btn" id="emptyAddBtn">Pridať prvý výdavok</button></div>
         </section>
         <section class="credit-card-summary card" id="creditCardSummary">
