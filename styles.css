@@ -321,3 +321,9 @@
 #showAllTransactions{display:block;margin:10px 0 0 auto;padding:4px 2px;border:0;background:transparent;color:#bd7138;font-size:12px;font-weight:700;box-shadow:none}
 #showAllTransactions:hover{background:transparent;color:#a95e28;text-decoration:underline}
 #showAllTransactions.hidden{display:none!important}
+
+/* Prevent native iOS time input from overflowing the reminder dialog. */
+.time-picker-modal{box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-width:calc(100vw - 32px);overflow:hidden}
+.time-picker-modal form{box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow:hidden}
+.time-picker-modal form>label{box-sizing:border-box;width:100%;min-width:0;max-width:100%;align-items:stretch}
+.time-picker-modal #reminderTimeInput{box-sizing:border-box;display:block;flex:0 1 100%;width:100%;min-width:0;max-width:100%;height:48px;margin:0;padding:10px 12px;appearance:none;-webkit-appearance:none;text-align:center;overflow:hidden}
