@@ -1060,19 +1060,15 @@ $('#incomeForm').onsubmit = event => {
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 
-$$('[data-scope]').forEach(button => button.onclick = () => {
-  $$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+$('[data-scope]').forEach(button => button.onclick = () => {
+  $('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+  $('.main-nav').classList.remove('open');
   scope = button.dataset.scope; render();
 });
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
 $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $('#monthLabel').onclick = event => { event.preventDefault(); event.stopPropagation(); openMonthPicker(); };
-$$('[data-open-page]').forEach(button => button.onclick = () => {
-  const page = button.dataset.openPage;
-  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
-});
 /* Navigation is handled by openPage above. */
 $('#mobileMenu').onclick = () => $('.main-nav').classList.toggle('open');
 $('#showAllTransactions').onclick = () => {
