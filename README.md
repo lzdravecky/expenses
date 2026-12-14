@@ -1,32 +1,31 @@
 # Expenses
 
-Personalizable monthly budget and expense tracker. The project currently uses Vite and plain HTML, CSS and JavaScript.
+Personalizable monthly budget and expense tracker built with Vite, plain HTML, CSS and JavaScript. Household data is stored in Supabase and shared across signed-in household members.
 
 ## Local development
 
-1. Install Node.js (20.19+ or 22.12+).
-2. In the project folder run:
+1. Install Node.js 22.12+.
+2. Run `npm ci`.
+3. Run `npm run dev` and open the local URL printed by Vite.
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+## Tests and build
 
-3. Open the local URL printed by Vite (normally http://localhost:5173).
+- `npm test` runs the synchronization unit tests using Node's built-in test runner.
+- GitHub Actions also runs a Playwright browser smoke test and a production build on branch pushes and pull requests.
+- `npm run build` creates the production site in `dist/`.
 
-## Current prototype features
+## Household data and synchronization
 
-- Monthly navigation and two perspectives: Life (category budgets) and Total (income, expenses, regular payments and planned savings).
-- User-created categories with optional monthly budgets.
-- Expense entry with description, amount, date, category and optional credit-card (KK) flag.
-- Monthly credit-card payment total.
-- Editable monthly income sources and a remaining travel allocation estimate.
-- Regular payments with monthly, quarterly, annual or one-off frequency.
-- Reminders for important dates such as insurance renewals and mortgage fixed-rate expiry.
-- Savings and investment funds.
-- Optional regular-payment and savings modules.
-- Browser localStorage persistence.
+Changes are persisted as record-level deltas. A device only updates records it changed and only deletes records that were present in its last synchronized snapshot, so an older browser copy does not delete records created on another device. Supabase Realtime refreshes the household view when another member changes shared data.
 
-## Current limitations
+## Account deletion
 
-This is a front-end prototype. Data is stored only in the current browser and is not synchronized between devices. The travel amount is a planning estimate: monthly income minus category budgets, included regular payments and planned monthly savings contributions. Regular payments are represented as monthly equivalents; one-off payments count only in their selected month. Reminders are not counted as expenses.
+Deleting an account removes the household and its financial data if the user is its only member. If other members remain, ownership transfers automatically to the member with the earliest household membership date; the household data remains available.
+
+## Reminders and push notifications
+
+Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function sends due reminders to registered devices every 15 minutes.
+
+## GitHub Pages
+
+The `main` branch is built and deployed automatically through GitHub Actions.

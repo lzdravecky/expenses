@@ -1,0 +1,1 @@
+grant select, update on public.household_owner_transfers to authenticated;

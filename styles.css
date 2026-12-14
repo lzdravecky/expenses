@@ -226,7 +226,7 @@
 .transaction-track{position:relative;z-index:1;background:#fff;transition:transform .2s ease}
 .transaction-swipe.is-open .transaction-track{transform:translateX(-116px)}
 .transaction-swipe .transaction-row{border:0}
-@media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track,.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
+@media(hover:hover) and (pointer:fine){.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
 @media(max-width:720px){.transaction-actions{width:108px}.transaction-swipe.is-open .transaction-track{transform:translateX(-108px)}.transaction-action-edit,.transaction-action-delete{font-size:10px}}
 
 /* Household invitation link */
@@ -268,3 +268,12 @@
 
 /* The calendar month title is a label, not a highlighted navigation button. */
 .calendar-head>button#calendarMonthLabel{background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+
+/* Account deletion action */
+.account-delete{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.account-delete .danger-btn{width:100%}
+
+.owner-transfer-notice{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;padding:16px 18px;border-left:4px solid var(--green2)}
+.owner-transfer-notice p{margin:5px 0 0;color:var(--muted);font-size:.92rem;line-height:1.45}
+.owner-transfer-notice .outline-btn{flex:0 0 auto}
+@media(max-width:600px){.owner-transfer-notice{align-items:flex-start;flex-direction:column}.owner-transfer-notice .outline-btn{width:100%}}
