@@ -94,6 +94,8 @@ test('authenticated app initializes and savings checkboxes update the total', as
 
   await page.goto('/');
   await expect(page.locator('#authScreen')).toHaveClass(/hidden/, { timeout: 10000 });
+  await page.locator('#mobileMenu').click();
+  await expect(page.locator('.main-nav')).toHaveClass(/open/);
   await page.locator('.nav-btn[data-page="savings"]').click();
 
   const savings = page.locator('#savingsList');
