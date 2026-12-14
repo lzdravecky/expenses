@@ -268,3 +268,7 @@
 
 /* The calendar month title is a label, not a highlighted navigation button. */
 .calendar-head>button#calendarMonthLabel{background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+
+/* Account deletion action */
+.account-delete{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.account-delete .danger-btn{width:100%}
