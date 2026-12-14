@@ -327,3 +327,10 @@
 .time-picker-modal form{box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow:hidden}
 .time-picker-modal form>label{box-sizing:border-box;width:100%;min-width:0;max-width:100%;align-items:stretch}
 .time-picker-modal #reminderTimeInput{box-sizing:border-box;display:block;flex:0 1 100%;width:100%;min-width:0;max-width:100%;height:48px;margin:0;padding:10px 12px;appearance:none;-webkit-appearance:none;text-align:center;overflow:hidden}
+
+/* Recent expenses: show-all action aligned with the heading. */
+.recent-expenses-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.recent-expenses-heading h2{margin:0;min-width:0}
+#showAllTransactions{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;padding:5px 0;border:0;background:transparent;color:var(--green);font:700 12px inherit;box-shadow:none;white-space:nowrap;cursor:pointer}
+#showAllTransactions:hover{background:transparent;color:var(--green-dark,var(--green));text-decoration:underline}
+#showAllTransactions.hidden{display:none!important}
