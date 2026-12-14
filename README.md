@@ -11,6 +11,7 @@ Personalizable monthly budget and expense tracker built with Vite, plain HTML, C
 ## Tests and build
 
 - `npm test` runs the synchronization unit tests using Node's built-in test runner.
+- GitHub Actions also runs a Playwright browser smoke test and a production build on branch pushes and pull requests.
 - `npm run build` creates the production site in `dist/`.
 
 ## Household data and synchronization
@@ -23,7 +24,7 @@ Deleting an account removes the household and its financial data if the user is 
 
 ## Reminders and push notifications
 
-Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. The deployed Supabase Edge Function sends due reminders to registered devices.
+Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function sends due reminders to registered devices every 15 minutes.
 
 ## GitHub Pages
 
