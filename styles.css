@@ -416,3 +416,101 @@ body{background:var(--bg);color:var(--ink)}
  .primary-btn,.outline-btn,.nav-btn,.category-card,.simple-item{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
  .primary-btn:active,.outline-btn:active{transform:translateY(1px)}
 }
+
+
+/* Expenses visual refresh — Soft Graphite & Jade */
+:root{
+  color-scheme:dark;
+  --green:#58c9b1;
+  --green2:#79dfc7;
+  --ink:#edf2f0;
+  --muted:#a0adaa;
+  --line:#343f3d;
+  --bg:#171d1c;
+  --card:#222a28;
+  --soft:#2b3734;
+  --shadow:0 10px 28px rgba(0,0,0,.18);
+  --green-dark:#79dfc7;
+}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:rgba(30,38,36,.94);border-color:var(--line)}
+.brand,.page-heading h1,.section-heading h2,.chart-title,.allocation-heading h2,.settings-section-heading h2,.modal-head h2{color:var(--ink)}
+.brand-mark{background:#58c9b1;color:#102522}
+.month-control button{color:#79dfc7}
+.nav-btn{color:#c0cbc7}
+.nav-btn.active,.segmented button.selected{background:#347f70;color:#f5fffc;box-shadow:0 3px 10px rgba(52,127,112,.25)}
+.primary-btn{background:#347f70;border-color:#347f70;color:#f5fffc;box-shadow:0 4px 12px rgba(52,127,112,.18)}
+.primary-btn:hover{background:#286d60}
+.outline-btn{background:#293330;border-color:#465651;color:#a6e8d9}
+.card,.category-card,.simple-item,.saving-card,.settings-card,.transactions,.allocation-panel,.credit-card-summary,.summary-strip{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.metrics>div,.summary-strip div,.chart-wrap{border-color:var(--line)}
+.metric-label,.metrics span,.summary-strip span,.muted,.scope-note,.hint,.lead,.simple-item small,.saving-card span,.toggle-row small,.credit-card-summary p,.settings-section-heading p,.category-values span,.category-foot{color:var(--muted)}
+.positive,.metrics .positive,.income-total-row strong,.travel-balance strong,.category-values div:last-child strong{color:#79dfc7}
+.progress-track{background:#3a4542}
+.progress-fill{background:linear-gradient(90deg,#347f70,#79dfc7)}
+.segmented{background:#293330;border-color:#3a4944}
+.segmented button{color:#c0cbc7}
+.category-icon,.empty-icon{background:#30423d;color:#8ce2ce}
+.category-card,.simple-item,.saving-card{background:#252f2c}
+.category-card .progress-track{background:#3a4542}
+.transaction-category{background:#30423d;color:#a6e8d9}
+.transaction-row,.table-head{border-color:#394541}
+.transaction-row{color:var(--ink)}
+.table-head{color:#a0adaa}
+.allocation-grid>div{background:#293330;border-color:#3a4944}
+.allocation-grid .travel-balance{background:#263b36;border-color:#426b60}
+.credit-card-amount strong,.income-total-row strong{color:#79dfc7}
+.income-row{background:#252f2c;border-color:var(--line)}
+.income-row input,.modal input,.modal select,.allocation-settings-grid input,#inviteUrl,.time-picker-modal #reminderTimeInput{background:#1b2321;border-color:#465651;color:var(--ink)}
+.modal{background:#222a28;color:var(--ink)}
+.modal::backdrop{background:rgba(5,12,10,.72);backdrop-filter:blur(4px)}
+.modal form{background:transparent}
+.close-btn{background:#35413d;color:#d4e2dc}
+.icon-action{background:#493334;color:#ffb5ad}
+.danger-btn{background:#493334;border-color:#704b4a;color:#ffc1ba}
+.simple-item-button:hover{border-color:#5b9c8b;background:#2b3935}
+.simple-item-button .right-side strong{color:var(--ink)}
+.nav-btn svg{stroke:currentColor}
+.mobile-menu{color:#a6e8d9}
+.main-nav{background:#222a28}
+.owner-transfer-notice{background:#293330;border-left-color:#58c9b1}
+.calendar-head>button#calendarMonthLabel{color:var(--ink)!important}
+#showAllTransactions{color:#79dfc7}
+#showAllTransactions:hover{color:#a6e8d9}
+#reminderNotifyStatus,#reminderNotifyStatus .notification-edit,.reminder-notification-control .notification-status{color:#79dfc7}
+.usage-ring{background:conic-gradient(#58c9b1 0%,#3a4542 0%)}
+.usage-ring:before{background:#222a28}
+.usage-ring strong{color:#8ce2ce}
+.chart-grid i{border-color:#394541}
+.chart-y,.chart-x{color:#9ba8a3}
+#inviteMessage.error{color:#ffaaa2}
+.auth-screen{background:radial-gradient(ellipse at 18% 0%,#31433e 0%,#1b2321 50%,#141a19 100%)}
+.auth-card{background:#222a28;border:1px solid #3a4944;color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.auth-description,.auth-message{color:var(--muted)}
+.auth-card input{background:#1b2321;border-color:#465651;color:var(--ink)}
+.auth-brand{color:var(--ink)}
+/* Ensure expense table surfaces inherit the dark palette (prevents white rows). */
+.transactions,.transactions table,.transactions tbody,.transactions thead,
+.transactions .transaction-swipe,.transactions .transaction-track,
+.transactions .transaction-row,.transactions .table-head,
+.transactions .transaction-row>div,.transactions .transaction-track>div{
+  background-color:transparent;
+  color:var(--ink);
+}
+.transactions .transaction-track{background:#222a28}
+.transactions .transaction-row{background:#222a28}
+.transactions .transaction-swipe:nth-child(even) .transaction-track,
+.transactions .transaction-swipe:nth-child(even) .transaction-row{background:#252f2c}
+.transactions .table-head{background:#222a28;color:#a0adaa}
+.transactions .transaction-category{background:#30423d;color:#a6e8d9}
+.transactions .amount{color:var(--ink)}
+@media(max-width:720px){
+ .main-nav{background:#222a28;border:1px solid #343f3d}
+ .overview,.transactions{background:var(--card)}
+ .chart-wrap{border-top-color:var(--line)}
+ .transactions .transaction-track,.transactions .transaction-row{background:#222a28}
+}
+@media(prefers-reduced-motion:no-preference){
+ .primary-btn,.outline-btn,.nav-btn,.category-card,.simple-item{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+ .primary-btn:active,.outline-btn:active{transform:translateY(1px)}
+}

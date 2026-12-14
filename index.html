@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#111018" />
+  <meta name="theme-color" content="#171d1c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=midnight-violet-20261214" />
+  <link rel="stylesheet" href="styles.css?v=soft-graphite-jade-20261214" />
   <title>Expenses</title>
 </head>
 <body>
@@ -145,7 +145,7 @@
         </section>
       </section>
     </main>
-    <footer>Expenses <span>·</span> klikateľný prototyp</footer>
+    <footer><strong>Expenses</strong> <span>·</span> Rodinné financie pod kontrolou <span>·</span> © 2026</footer>
   </div>
 
   <dialog id="expenseDialog" class="modal"><form id="expenseForm" method="dialog"><div class="modal-head"><div><p class="eyebrow" id="expenseDialogEyebrow">NOVÁ TRANSAKCIA</p><h2 id="expenseDialogTitle">Pridať výdavok</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>Popis<input id="expenseDescription" required placeholder="Napr. Nákup, OMV, darček…" maxlength="70"></label><div class="form-row"><label>Suma (€)<input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>Dátum<input id="expenseDate" type="text" class="date-input" readonly placeholder="Vybrať dátum" required></label></div><label>Kategória<select id="expenseCategory" required></select></label><label class="check-label" id="creditCardExpenseOption"><input id="expenseCreditCard" type="checkbox"> Platené kreditnou kartou (KK)</label><div class="modal-foot"><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť výdavok</button></div></form></dialog>
