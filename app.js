@@ -19,6 +19,61 @@ const supabaseUrl = 'https://lwbozxgrfkrcnhqntlba.supabase.co';
 const supabasePublishableKey = 'sb_publishable_v2F3yIKrWct-9Vw7rVx93A_4BslK1jM';
 const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
+
+const invitationTokenFromUrl = new URLSearchParams(window.location.search).get('invite');
+let pendingInvitationToken = invitationTokenFromUrl || localStorage.getItem('expenses-pending-invitation') || '';
+
+function clearInvitationToken() {
+  pendingInvitationToken = '';
+  localStorage.removeItem('expenses-pending-invitation');
+  const url = new URL(window.location.href);
+  url.searchParams.delete('invite');
+  window.history.replaceState({}, '', url);
+}
+
+async function acceptPendingInvitation() {
+  if (!pendingInvitationToken) return false;
+  const { data, error } = await supabase.rpc('accept_household_invite', { p_token: pendingInvitationToken });
+  if (error) throw error;
+  householdId = data;
+  clearInvitationToken();
+  return true;
+}
+
+$('#createInviteBtn').addEventListener('click', async () => {
+  const button = $('#createInviteBtn');
+  const message = $('#inviteMessage');
+  button.disabled = true;
+  message.textContent = 'Vytváram pozvánku…';
+  message.classList.remove('error');
+  try {
+    const { data, error } = await supabase.rpc('create_household_invite');
+    if (error) throw error;
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('invite', data);
+    $('#inviteUrl').value = url.toString();
+    $('#inviteResult').classList.remove('hidden');
+    message.textContent = 'Odkaz je pripravený. Platí 7 dní a možno ho použiť iba raz.';
+  } catch (error) {
+    message.textContent = error.message || 'Pozvánku sa nepodarilo vytvoriť.';
+    message.classList.add('error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#copyInviteBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('#inviteUrl').value);
+    $('#inviteMessage').textContent = 'Pozývací odkaz bol skopírovaný.';
+  } catch {
+    $('#inviteUrl').focus();
+    $('#inviteUrl').select();
+    $('#inviteMessage').textContent = 'Odkaz označ a skopíruj.';
+  }
+});
+
 let authMode = 'login';
 let passwordRecoveryInProgress = false;
 let activeSessionId = null;
@@ -127,7 +182,7 @@ $('#authForm').addEventListener('submit', async event => {
 
   try {
     if (authMode === 'register') {
-      const redirectTo = window.location.origin + window.location.pathname;
+      const redirectTo = window.location.href;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -350,6 +405,7 @@ async function initializeAuthenticatedApp(session) {
       return;
     }
     currentUser = authData.user;
+    if (pendingInvitationToken) await acceptPendingInvitation();
     const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id').eq('user_id', currentUser.id).limit(1);
     if (membershipError) throw membershipError;
     if (memberships && memberships.length) householdId = memberships[0].household_id;
