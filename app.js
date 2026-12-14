@@ -1175,8 +1175,7 @@ async function requestReminderPermission() {
   }
 }
 let pendingReminderNotifyDate = '';
-async function openReminderNotifyDatePicker() {
-  if (!await requestReminderPermission()) { updateReminderNotificationUI(); return; }
+function openReminderNotifyDatePicker() {
   const initialDate = $('#reminderNotifyDate').dataset.date || getDateInput($('#reminderDate')) || localDateISO();
   const input = {
     dataset: { isoDate: initialDate },
@@ -1188,7 +1187,12 @@ async function openReminderNotifyDatePicker() {
       showDialog('#reminderTimeDialog');
     }
   };
+  // Open the calendar immediately; permission/subscription can finish in the background.
+  const permissionRequest = requestReminderPermission();
   openCalendar(input);
+  permissionRequest.then(granted => {
+    if (!granted) updateReminderNotificationUI();
+  });
 }
 $('#reminderNotify').onchange = () => {
   if ($('#reminderNotify').checked) {
