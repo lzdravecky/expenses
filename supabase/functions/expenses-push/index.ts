@@ -60,12 +60,13 @@ Deno.serve(async (req: Request) => {
       if (!req.headers.get("x-expenses-cron-secret") || req.headers.get("x-expenses-cron-secret") !== config.cron_secret) return json({ error: "Forbidden." }, 403);
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" }).format(new Date());
       const { data: reminders, error: remindersError } = await admin.from("regular_items")
-        .select("id,household_id,name,note,date,notify_date")
+        .select("id,household_id,name,note,date,notify_date,notify_time")
         .eq("kind", "reminder").eq("notify", true);
       if (remindersError) return json({ error: remindersError.message }, 500);
       let sent = 0;
       for (const reminder of reminders || []) {
-        if ((reminder.notify_date || reminder.date) !== today) continue;
+        const currentTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+        if ((reminder.notify_date || reminder.date) !== today || (reminder.notify_time || "09:00") > currentTime) continue;
         const { data: members, error: membersError } = await admin.from("household_members").select("user_id").eq("household_id", reminder.household_id);
         if (membersError) continue;
         for (const member of members || []) {
