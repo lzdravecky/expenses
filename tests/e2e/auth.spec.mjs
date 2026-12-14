@@ -1,28 +1,111 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/supabase-js@2*', route => route.fulfill({
+function installSupabaseMock(page, { session = null, loginError = null } = {}) {
+  return page.route('https://esm.sh/@supabase/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `
+      const session = ${JSON.stringify(session)};
+      const loginError = ${JSON.stringify(loginError)};
+      const tables = {
+        household_members: [{ household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' }],
+        categories: [],
+        expenses: [],
+        regular_items: [],
+        savings: [
+          { id: 'saving-1', name: 'Rezerva', balance: 1000, monthly: 0 },
+          { id: 'saving-2', name: 'SP500', balance: 2500, monthly: 100 }
+        ],
+        saving_contributions: [{ id: 'contribution-1', saving_id: 'saving-2', month: '2026-12-01', amount: 300 }],
+        incomes: [],
+        allocations: [],
+        credit_card_monthly: []
+      };
+      function query(table) {
+        const rows = tables[table] || [];
+        const q = {
+          select() { return q; },
+          eq() { return q; },
+          order() { return q; },
+          limit() { return q; },
+          insert() { return q; },
+          update() { return q; },
+          delete() { return q; },
+          upsert() { return q; },
+          maybeSingle() {
+            return Promise.resolve({ data: table === 'household_settings' ? { credit_card_limit: 250 } : null, error: null });
+          },
+          then(resolve, reject) {
+            return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+          }
+        };
+        return q;
+      }
       export function createClient() {
         return {
           auth: {
             onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
-            async getSession() { return { data: { session: null }, error: null }; }
-          }
+            async getSession() { return { data: { session }, error: null }; },
+            async getUser() { return { data: { user: session?.user || null }, error: null }; },
+            async signInWithPassword() {
+              return loginError
+                ? { error: { message: loginError } }
+                : { error: null };
+            },
+            async signOut() { return { error: null }; }
+          },
+          from(table) { return query(table); },
+          async rpc() { return { data: null, error: null }; },
+          channel() {
+            const channel = { on() { return channel; }, subscribe() { return channel; } };
+            return channel;
+          },
+          removeChannel() {}
         };
       }
     `
   }));
-});
+}
 
-test('user can switch between login and registration screens', async ({ page }) => {
+test('login screen loads and displays authentication errors', async ({ page }) => {
+  await installSupabaseMock(page, { loginError: 'Invalid login credentials' });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
   await page.goto('/');
   await expect(page.locator('#authTitle')).toHaveText('Prihlásenie');
-  await page.locator('#authToggle').click();
-  await expect(page.locator('#authTitle')).toHaveText('Vytvorenie účtu');
-  await expect(page.locator('#authSubmit')).toHaveText('Vytvoriť účet');
-  await page.locator('#authToggle').click();
-  await expect(page.locator('#authTitle')).toHaveText('Prihlásenie');
+  await expect(page.locator('#authEmail')).toBeVisible();
+  await expect(page.locator('#authPassword')).toBeVisible();
+
+  await page.locator('#authEmail').fill('owner@example.com');
+  await page.locator('#authPassword').fill('wrong-password');
+  await page.locator('#authSubmit').click();
+  await expect(page.locator('#authMessage')).toContainText('Invalid login credentials');
+  expect(pageErrors).toEqual([]);
+});
+
+test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await expect(page.locator('#authScreen')).toHaveClass(/hidden/, { timeout: 10000 });
+  await page.locator('.nav-btn[data-page="savings"]').click();
+
+  const savings = page.locator('#savingsList');
+  await expect(savings.locator('[data-edit-saving]')).toHaveCount(2);
+  await expect(savings.locator('.saving-selection-total strong')).toHaveText('0,00 €');
+
+  await savings.locator('[data-select-saving="saving-1"]').check();
+  await expect(savings.locator('.saving-selection-total strong')).toHaveText('1 000,00 €');
+
+  await savings.locator('[data-select-saving="saving-2"]').check();
+  await expect(savings.locator('.saving-selection-total strong')).toHaveText('3 800,00 €');
+
+  await savings.locator('[data-edit-saving="saving-1"]').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
