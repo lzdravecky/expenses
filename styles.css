@@ -234,3 +234,13 @@
 #inviteResult label{display:grid;gap:7px;font-size:12px;font-weight:700}
 #inviteUrl{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe6e1;border-radius:9px;font:inherit;font-size:12px}
 #inviteMessage.error{color:#b33b31}
+
+
+/* Keep breakdown glyphs centered inside their icon tiles */
+.total-breakdown-icon{position:relative}
+.total-breakdown-icon svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* Preserve the original clean expense-history row separators */
+.transaction-swipe{border-bottom:0}
+.transaction-swipe:not(:last-child) .transaction-row{border-bottom:1px solid #f0f2f0}
+.transaction-swipe:last-child .transaction-row{border-bottom:0}
