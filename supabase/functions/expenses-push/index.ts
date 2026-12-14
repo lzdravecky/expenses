@@ -14,13 +14,13 @@ const admin = createClient(url, serviceKey, { auth: { persistSession: false, aut
 
 async function getConfig() {
   const { data, error } = await admin.from("push_vapid_config").select("*").eq("id", true).single();
-  if (error) throw error;
+  if (error) throw new Error(JSON.stringify(error));
   if (data.public_key && data.private_key) return data;
   const keys = webpush.generateVAPIDKeys();
   const { data: saved, error: saveError } = await admin.from("push_vapid_config")
     .update({ public_key: keys.publicKey, private_key: keys.privateKey, updated_at: new Date().toISOString() })
     .eq("id", true).select("*").single();
-  if (saveError) throw saveError;
+  if (saveError) throw new Error(JSON.stringify(saveError));
   return saved;
 }
 
@@ -100,6 +100,6 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Unknown action." }, 400);
   } catch (error) {
     console.error("expenses-push request failed:", error);
-    return json({ error: error instanceof Error ? error.message : String(error) }, 500);
+    return json({ error: error instanceof Error ? error.message : JSON.stringify(error) }, 500);
   }
 });
