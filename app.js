@@ -1000,7 +1000,7 @@ $('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj
 $('#deleteAllocationBtn').onclick = () => { if (!editingAllocationId || !confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== editingAllocationId); editingAllocationId = null; closeDialogs(); save(); };
 $('#allocationForm').onsubmit = event => { event.preventDefault(); const item = { name: $('#allocationName').value.trim(), amount: Number($('#allocationAmount').value) || 0 }; state.allocations.items ||= []; if (editingAllocationId) Object.assign(state.allocations.items.find(row => row.id === editingAllocationId), item); else state.allocations.items.push({ id: uid(), ...item }); editingAllocationId = null; event.target.reset(); closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => openIncome();
-$$('[data-close]').forEach(button => button.onclick = closeDialogs);
+$('[data-close]').forEach(button => button.onclick = () => button.closest('dialog')?.close());
 
 $('#expenseForm').onsubmit = event => {
   event.preventDefault();
