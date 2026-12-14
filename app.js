@@ -837,7 +837,7 @@ function renderReminders() {
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function renderSavings() {
   $('#savingsList').className = 'simple-list';
-  $('#savingsList').innerHTML = state.savings.map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
+  $('#savingsList').innerHTML = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<button type="button" class="simple-item simple-item-button" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>';
   $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
 }
 function renderTotalBreakdown() {
