@@ -85,7 +85,6 @@ test('login screen loads and displays authentication errors', async ({ page }) =
 });
 
 test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
   });
@@ -94,8 +93,6 @@ test('authenticated app initializes and savings checkboxes update the total', as
 
   await page.goto('/');
   await expect(page.locator('#authScreen')).toHaveClass(/hidden/, { timeout: 10000 });
-  await page.locator('#mobileMenu').click();
-  await expect(page.locator('.main-nav')).toHaveClass(/open/);
   await page.locator('.nav-btn[data-page="savings"]').click();
 
   const savings = page.locator('#savingsList');
@@ -121,15 +118,22 @@ test('authenticated app initializes and savings checkboxes update the total', as
   await page.locator('[data-scope="life"]').click();
   await expect(page.locator('[data-scope="life"]')).toHaveClass(/selected/);
 
-  // Open the mobile menu and visit every main section.
+  // Visit every main section in the desktop navigation.
   const pages = ['regular', 'reminders', 'savings', 'income', 'settings', 'expenses'];
   for (const name of pages) {
-    await page.locator('#mobileMenu').click();
-    await expect(page.locator('.main-nav')).toHaveClass(/open/);
     await page.locator(`.nav-btn[data-page="${name}"]`).click();
     await expect(page.locator(`#${name}Page`)).toHaveClass(/active/);
-    await expect(page.locator('.main-nav')).not.toHaveClass(/open/);
   }
+
+  // Check that the mobile menu opens and closes when a section is selected.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#mobileMenu').click();
+  await expect(page.locator('.main-nav')).toHaveClass(/open/);
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await expect(page.locator('#savingsPage')).toHaveClass(/active/);
+  await expect(page.locator('.main-nav')).not.toHaveClass(/open/);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator('.nav-btn[data-page="expenses"]').click();
 
   // Open a new expense and close it without saving.
   await page.locator('#addExpenseBtn').click();
