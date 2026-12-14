@@ -215,3 +215,16 @@
   .topbar .month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
   .topbar .mobile-menu{flex:0 0 28px;width:28px}
 }
+
+/* Swipe actions for recent expenses */
+.transaction-swipe{position:relative;overflow:hidden;border-bottom:1px solid #f0f2f0;touch-action:pan-y}
+.transaction-swipe:last-child{border-bottom:0}
+.transaction-actions{position:absolute;inset:0 0 0 auto;display:flex;width:116px;align-items:stretch}
+.transaction-actions button{flex:1;min-width:0;border:0;color:#fff;font:600 11px inherit;cursor:pointer}
+.transaction-action-edit{background:#527b68}
+.transaction-action-delete{background:#c65c5c}
+.transaction-track{position:relative;z-index:1;background:#fff;transition:transform .2s ease}
+.transaction-swipe.is-open .transaction-track{transform:translateX(-116px)}
+.transaction-swipe .transaction-row{border:0}
+@media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track,.transaction-swipe:focus-within .transaction-track{transform:translateX(-116px)}}
+@media(max-width:720px){.transaction-actions{width:108px}.transaction-swipe.is-open .transaction-track{transform:translateX(-108px)}.transaction-action-edit,.transaction-action-delete{font-size:10px}}

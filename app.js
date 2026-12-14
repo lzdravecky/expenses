@@ -398,6 +398,7 @@ async function initializeAuthenticatedApp(session) {
 
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
+let editingExpenseId = null;
 let editingCategoryId = null;
 let editingRegularId = null;
 let editingSavingId = null;
@@ -521,13 +522,46 @@ function renderTransactions() {
   $('#showAllTransactions').textContent = showAll ? 'Menej' : 'Viac';
   $('#transactionList').innerHTML = visibleTransactions.map(expense => {
     const category = categoryById(expense.categoryId);
-    return `<div class="transaction-row">
-      <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
-      <span class="transaction-description">${esc(expense.description)} ${expense.creditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
-      <span><span class="transaction-category">${esc(category?.name || 'Bez kategórie')}</span></span>
-      <span class="amount">${money(expense.amount)}</span>
+    return `<div class="transaction-swipe" data-expense-id="${expense.id}">
+      <div class="transaction-actions">
+        <button type="button" class="transaction-action-edit" data-edit-expense="${expense.id}" aria-label="Upraviť výdavok">Upraviť</button>
+        <button type="button" class="transaction-action-delete" data-delete-expense="${expense.id}" aria-label="Zmazať výdavok">Zmazať</button>
+      </div>
+      <div class="transaction-track">
+        <div class="transaction-row">
+          <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
+          <span class="transaction-description">${esc(expense.description)} ${expense.creditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
+          <span><span class="transaction-category">${esc(category?.name || 'Bez kategórie')}</span></span>
+          <span class="amount">${money(expense.amount)}</span>
+        </div>
+      </div>
     </div>`;
   }).join('');
+  $('#transactionList [data-edit-expense]').forEach(button => button.onclick = () => openExpense(button.dataset.editExpense));
+  $('#transactionList [data-delete-expense]').forEach(button => button.onclick = () => {
+    const expense = state.expenses.find(row => row.id === button.dataset.deleteExpense);
+    if (!expense || !confirm(`Naozaj zmazať výdavok „${expense.description}“?`)) return;
+    state.expenses = state.expenses.filter(row => row.id !== expense.id);
+    save();
+  });
+  $('#transactionList .transaction-swipe').forEach(row => {
+    let startX = 0, startY = 0;
+    row.addEventListener('pointerdown', event => {
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    row.addEventListener('pointerup', event => {
+      const deltaX = event.clientX - startX;
+      const deltaY = event.clientY - startY;
+      if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+      if (deltaX < 0) {
+        $('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
+        row.classList.add('is-open');
+      } else {
+        row.classList.remove('is-open');
+      }
+    });
+  });
   $('#emptyState').classList.toggle('hidden', transactions.length > 0);
   $('.table-head').classList.toggle('hidden', transactions.length === 0);
 }
@@ -645,13 +679,22 @@ function openCategory(id) {
   showDialog('#categoryDialog');
 }
 
-$('#addExpenseBtn').onclick = () => {
+function openExpense(id) {
+  editingExpenseId = id || null;
+  const expense = id ? state.expenses.find(row => row.id === id) : null;
   renderCategories();
-  $('#expenseCategory').value = ''; setDateInput($('#expenseDate'), localDateISO());
-  $('#expenseCreditCard').checked = false;
+  $('#expenseDialogEyebrow').textContent = expense ? 'HISTÓRIA VÝDAVKOV' : 'NOVÁ TRANSAKCIA';
+  $('#expenseDialogTitle').textContent = expense ? 'Upraviť výdavok' : 'Pridať výdavok';
+  $('#expenseDescription').value = expense?.description || '';
+  $('#expenseAmount').value = expense?.amount ?? '';
+  setDateInput($('#expenseDate'), expense?.date || localDateISO());
+  $('#expenseCategory').value = expense?.categoryId || '';
+  $('#expenseCreditCard').checked = Boolean(expense?.creditCard);
   if (!state.categories.length) { showDialog('#categoryRequiredDialog'); return; }
   showDialog('#expenseDialog');
-};
+}
+
+$('#addExpenseBtn').onclick = () => openExpense();
 $('#emptyAddBtn').onclick = $('#addExpenseBtn').onclick;
 $('#addCategoryBtn').onclick = () => openCategory();
 $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory(); };
@@ -709,11 +752,17 @@ $$('[data-close]').forEach(button => button.onclick = closeDialogs);
 
 $('#expenseForm').onsubmit = event => {
   event.preventDefault();
-  state.expenses.push({
-    id: uid(), date: getDateInput($('#expenseDate')), description: $('#expenseDescription').value.trim(),
+  const expense = {
+    date: getDateInput($('#expenseDate')), description: $('#expenseDescription').value.trim(),
     amount: Number($('#expenseAmount').value), categoryId: $('#expenseCategory').value,
     creditCard: $('#expenseCreditCard').checked
-  });
+  };
+  if (editingExpenseId) {
+    Object.assign(state.expenses.find(row => row.id === editingExpenseId), expense);
+  } else {
+    state.expenses.push({ id: uid(), ...expense });
+  }
+  editingExpenseId = null;
   event.target.reset(); closeDialogs(); save();
 };
 $('#deleteCategoryBtn').onclick = () => {
