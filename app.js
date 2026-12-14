@@ -79,6 +79,7 @@ let passwordRecoveryInProgress = false;
 let activeSessionId = null;
 let initializingSessionId = null;
 let householdId = null;
+let currentHouseholdRole = null;
 let currentUser = null;
 let databaseSyncQueue = Promise.resolve();
 let databaseReady = false;
@@ -95,6 +96,7 @@ function showAuthenticatedUser(session) {
     activeSessionId = null;
     initializingSessionId = null;
     householdId = null;
+    currentHouseholdRole = null;
     currentUser = null;
     databaseReady = false;
     passwordRecoveryInProgress = false;
@@ -380,6 +382,48 @@ async function persistStateToDatabase() {
   if (removeMonths.length) { const { error } = await supabase.from('credit_card_monthly').delete().eq('household_id', householdId).in('id', removeMonths); if (error) throw error; }
 }
 
+async function renderHouseholdMembers() {
+  const section = $('#householdMembersSection');
+  if (!section) return;
+  section.classList.toggle('hidden', currentHouseholdRole !== 'owner');
+  if (currentHouseholdRole !== 'owner') return;
+  const list = $('#householdMembers');
+  list.innerHTML = '<p class="hint">Načítavam členov domácnosti…</p>';
+  try {
+    const { data, error } = await supabase.rpc('list_household_members');
+    if (error) throw error;
+    const members = data || [];
+    list.innerHTML = members.length
+      ? members.map(member => '<div class="household-member-row"><div><strong>' + esc(member.email || 'Používateľ') + '</strong><small>Pripojený člen domácnosti</small></div><button type="button" class="danger-btn" data-remove-household-member data-user-id="' + member.user_id + '">Odobrať</button></div>').join('')
+      : '<p class="hint">Zatiaľ nie je pripojený žiadny člen.</p>';
+    $('#householdMembersMessage').textContent = '';
+    $('#householdMembersMessage').classList.remove('error');
+  } catch (error) {
+    list.innerHTML = '';
+    $('#householdMembersMessage').textContent = error.message || 'Členov domácnosti sa nepodarilo načítať.';
+    $('#householdMembersMessage').classList.add('error');
+  }
+}
+
+$('#householdMembers').addEventListener('click', async event => {
+  const button = event.target.closest('[data-remove-household-member]');
+  if (!button) return;
+  const userId = button.dataset.userId;
+  if (!userId || !confirm('Naozaj odobrať tohto člena z domácnosti? Jeho účet zostane zachovaný a spoločné finančné údaje sa nevymažú.')) return;
+  button.disabled = true;
+  $('#householdMembersMessage').textContent = 'Odoberám člena…';
+  $('#householdMembersMessage').classList.remove('error');
+  try {
+    const { error } = await supabase.rpc('remove_household_member', { p_user_id: userId });
+    if (error) throw error;
+    $('#householdMembersMessage').textContent = 'Člen bol odobratý z domácnosti. Spoločné údaje zostali zachované.';
+    await renderHouseholdMembers();
+  } catch (error) {
+    button.disabled = false;
+    $('#householdMembersMessage').textContent = error.message || 'Člena sa nepodarilo odobrať.';
+    $('#householdMembersMessage').classList.add('error');
+  }
+});
 async function initializeAuthenticatedApp(session) {
   if (activeSessionId !== session.user.id) return;
   try {
@@ -406,13 +450,16 @@ async function initializeAuthenticatedApp(session) {
     }
     currentUser = authData.user;
     if (pendingInvitationToken) await acceptPendingInvitation();
-    const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id').eq('user_id', currentUser.id).limit(1);
+    const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id,role').eq('user_id', currentUser.id).limit(1);
     if (membershipError) throw membershipError;
-    if (memberships && memberships.length) householdId = memberships[0].household_id;
-    else {
+    if (memberships && memberships.length) {
+      householdId = memberships[0].household_id;
+      currentHouseholdRole = memberships[0].role;
+    } else {
       const { data, error } = await supabase.rpc('create_household', { p_name: 'Domácnosť' });
       if (error) throw error;
       householdId = data;
+      currentHouseholdRole = 'owner';
       const { error: settingsError } = await supabase.from('household_settings').insert({ household_id: householdId, credit_card_limit: 250, created_by: currentUser.id });
       if (settingsError) throw settingsError;
     }
@@ -441,6 +488,7 @@ async function initializeAuthenticatedApp(session) {
     $('#authScreen').classList.add('hidden');
     $('#accountControls').classList.add('visible');
     $('#accountEmail').textContent = currentUser.email || '';
+    await renderHouseholdMembers();
   } catch (error) {
     initializingSessionId = null;
     console.error('Expenses database initialization failed:', error);
