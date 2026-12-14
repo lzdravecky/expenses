@@ -99,6 +99,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "Unknown action." }, 400);
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Unexpected error." }, 500);
+    console.error("expenses-push request failed:", error);
+    return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
