@@ -24,7 +24,7 @@ Deleting an account requires password reauthentication. The household and its fi
 
 ## Reminders and push notifications
 
-Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function sends due reminders to registered devices every 15 minutes.
+Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function sends due reminders to registered devices at the selected local time (Europe/Bratislava), checked every minute.
 
 ## GitHub Pages
 
