@@ -822,10 +822,17 @@ function renderRegular() {
   const monthly = regularMonthlyTotal();
   $('#regularTotal').textContent = money(monthly);
   $('#regularCount').textContent = items.length;
-  const upcomingItems = items.map(item => ({ item, nextDate: nextPaymentDate(item) })).filter(row => row.nextDate).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
-  const upcoming = upcomingItems[0];
+  const sortedItems = items
+    .map(item => ({ item, nextDate: nextPaymentDate(item) }))
+    .sort((a, b) => {
+      if (!a.nextDate && !b.nextDate) return 0;
+      if (!a.nextDate) return 1;
+      if (!b.nextDate) return -1;
+      return a.nextDate.localeCompare(b.nextDate);
+    });
+  const upcoming = sortedItems.find(row => row.nextDate);
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
-  $('#regularList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextPaymentDate(item) ? ' · ' + formatDate(nextPaymentDate(item)) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
