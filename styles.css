@@ -254,3 +254,17 @@
 .transaction-swipe{border-bottom:0}
 .transaction-swipe:not(:last-child) .transaction-row,
 .transaction-swipe:last-child .transaction-row{border-bottom:0}
+
+
+/* Household member management */
+.household-members-section{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.household-members-section h3{margin:0 0 12px;font-size:15px}
+.household-member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.household-member-row:last-child{border-bottom:0}
+.household-member-row strong,.household-member-row small{display:block}
+.household-member-row strong{font-size:13px;overflow-wrap:anywhere}
+.household-member-row small{margin-top:4px;color:var(--muted);font-size:11px}
+.household-member-row .danger-btn{flex:0 0 auto}
+
+/* The calendar month title is a label, not a highlighted navigation button. */
+.calendar-head>button#calendarMonthLabel{background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
