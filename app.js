@@ -1155,26 +1155,28 @@ async function subscribeToPush() {
 }
 
 async function requestReminderPermission() {
-  if (!('Notification' in window)) { alert('Tento prehliadač nepodporuje systémové upozornenia.'); $('#reminderNotify').checked=false; return; }
+  if (!('Notification' in window)) { alert('Tento prehliadač nepodporuje systémové upozornenia.'); $('#reminderNotify').checked=false; return false; }
   if (Notification.permission === 'default') {
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') { $('#reminderNotify').checked=false; return; }
+    if (permission !== 'granted') { $('#reminderNotify').checked=false; return false; }
   } else if (Notification.permission !== 'granted') {
     alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.');
     $('#reminderNotify').checked=false;
-    return;
+    return false;
   }
   try {
     await subscribeToPush();
+    return true;
   } catch (error) {
     console.error('Push subscription failed:', error);
     alert('Push upozornenia sa nepodarilo aktivovať. ' + (error.message || 'Skontroluj nastavenia prehliadača.'));
     $('#reminderNotify').checked=false;
+    return false;
   }
 }
 let pendingReminderNotifyDate = '';
-function openReminderNotifyDatePicker() {
-  void requestReminderPermission();
+async function openReminderNotifyDatePicker() {
+  if (!await requestReminderPermission()) { updateReminderNotificationUI(); return; }
   const initialDate = $('#reminderNotifyDate').dataset.date || getDateInput($('#reminderDate')) || localDateISO();
   const input = {
     dataset: { isoDate: initialDate },
