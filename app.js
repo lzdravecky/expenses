@@ -455,6 +455,35 @@ function subscribeToHouseholdChanges() {
   householdRealtimeChannel.subscribe();
 }
 
+let pendingOwnerTransferId = null;
+
+async function renderHouseholdOwnerNotice() {
+  const { data, error } = await supabase.from('household_owner_transfers')
+    .select('id').eq('new_owner_id', currentUser.id).is('acknowledged_at', null)
+    .order('transferred_at', { ascending: false }).limit(1);
+  if (error) throw error;
+  pendingOwnerTransferId = data?.[0]?.id || null;
+  $('#householdOwnerNotice').classList.toggle('hidden', !pendingOwnerTransferId);
+}
+
+$('#acknowledgeOwnerTransferBtn').addEventListener('click', async () => {
+  if (!pendingOwnerTransferId || !currentUser) return;
+  const button = $('#acknowledgeOwnerTransferBtn');
+  button.disabled = true;
+  try {
+    const { error } = await supabase.from('household_owner_transfers')
+      .update({ acknowledged_at: new Date().toISOString() })
+      .eq('id', pendingOwnerTransferId).eq('new_owner_id', currentUser.id);
+    if (error) throw error;
+    pendingOwnerTransferId = null;
+    $('#householdOwnerNotice').classList.add('hidden');
+  } catch (error) {
+    console.error('Household owner notice acknowledgement failed:', error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function renderHouseholdMembers() {
   const section = $('#householdMembersSection');
   if (!section) return;
@@ -491,6 +520,7 @@ $('#householdMembers').addEventListener('click', async event => {
     if (error) throw error;
     $('#householdMembersMessage').textContent = 'Člen bol odobratý z domácnosti. Spoločné údaje zostali zachované.';
     await renderHouseholdMembers();
+    await renderHouseholdOwnerNotice();
   } catch (error) {
     button.disabled = false;
     $('#householdMembersMessage').textContent = error.message || 'Člena sa nepodarilo odobrať.';
