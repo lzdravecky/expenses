@@ -10,9 +10,8 @@
   <link rel="apple-touch-icon" href="icon.svg" />
   <script>
     (() => {
-      const choice = localStorage.getItem('expenses-theme') || 'system';
-      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = choice === 'system' ? (dark ? 'dark' : 'light') : choice;
+      const choice = localStorage.getItem('expenses-theme') || 'light';
+      document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
   <link rel="stylesheet" href="styles.css?v=themes-20261216" />
@@ -125,15 +124,18 @@
 
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
-        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Automaticky podľa zariadenia alebo manuálny výber.</small></span><select id="themeSelect"><option value="system">Podľa zariadenia</option><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select></label></section>
+        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Vyber si vzhľad, ktorý ti najviac vyhovuje.</small></span><select id="themeSelect"><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select></label></section>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby</strong><small>Hypotéky, energie, predplatné a poistky</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><label class="toggle-row"><span><strong>Termíny</strong><small>Jednorazové finančné udalosti a pripomienky</small></span><input type="checkbox" id="toggleReminders" checked></label><label class="toggle-row"><span><strong>Kreditná karta</strong><small>Súhrn platieb a označenie KK v histórii výdavkov</small></span><input type="checkbox" id="toggleCreditCard" checked></label><div class="settings-actions"><span class="muted">Dáta sa ukladajú do databázy tvojej domácnosti.</span></div></section>
         <section class="settings-card card">
           <h2>Zmena hesla</h2>
           <form id="changePasswordForm" class="settings-password-form">
-            <label for="settingsCurrentPassword">Pôvodné heslo<input id="settingsCurrentPassword" type="password" autocomplete="current-password" required></label>
-            <label for="settingsNewPassword">Nové heslo<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimálne 6 znakov"></label>
-            <button id="changePasswordSubmit" class="primary-btn" type="submit">Zmeniť heslo</button>
-            <p id="changePasswordMessage" class="auth-message" role="status" aria-live="polite"></p>
+            <button id="togglePasswordFields" class="outline-btn password-toggle-btn" type="button" aria-expanded="false" aria-controls="passwordFields">Zmeniť heslo</button>
+            <div id="passwordFields" class="password-fields hidden">
+              <label for="settingsCurrentPassword">Pôvodné heslo<input id="settingsCurrentPassword" type="password" autocomplete="current-password" required></label>
+              <label for="settingsNewPassword">Nové heslo<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimálne 6 znakov"></label>
+              <button id="changePasswordSubmit" class="primary-btn" type="submit">Potvrdiť zmenu hesla</button>
+              <p id="changePasswordMessage" class="auth-message" role="status" aria-live="polite"></p>
+            </div>
           </form>
         </section>
         <section class="settings-card card">
