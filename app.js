@@ -88,6 +88,61 @@ let lastSyncedState = null;
 let householdRealtimeChannel = null;
 let realtimeReloadTimer = null;
 
+function showAppLoading(message = 'Načítavam tvoju domácnosť') {
+  $('#appLoadingTitle').textContent = message;
+  $('#appLoadingMessage').textContent = '';
+  $('#appLoadingRetry').classList.add('hidden');
+  $('#appLoadingScreen').classList.remove('hidden');
+  $('.app-shell').classList.add('hidden');
+  $('#authScreen').classList.add('hidden');
+}
+function showAppLoadingError(error) {
+  $('#appLoadingTitle').textContent = 'Nepodarilo sa načítať domácnosť';
+  $('#appLoadingMessage').textContent = error?.message || 'Skontroluj pripojenie a skús to znova.';
+  $('#appLoadingRetry').classList.remove('hidden');
+  $('#appLoadingScreen').classList.remove('hidden');
+  $('.app-shell').classList.add('hidden');
+  $('#authScreen').classList.add('hidden');
+}
+$('#appLoadingRetry').addEventListener('click', async () => {
+  $('#appLoadingRetry').classList.add('hidden');
+  showAppLoading();
+  const { data, error } = await supabase.auth.getSession();
+  if (error) { showAppLoadingError(error); return; }
+  if (data.session) showAuthenticatedUser(data.session);
+  else {
+    $('#appLoadingScreen').classList.add('hidden');
+    showAuthenticatedUser(null);
+  }
+});
+
+function showAppLoading(message = 'Načítavam tvoju domácnosť') {
+  $('#appLoadingTitle').textContent = message;
+  $('#appLoadingMessage').textContent = '';
+  $('#appLoadingRetry').classList.add('hidden');
+  $('#appLoadingScreen').classList.remove('hidden');
+  $('.app-shell').classList.add('hidden');
+  $('#authScreen').classList.add('hidden');
+}
+function showAppLoadingError(error) {
+  $('#appLoadingTitle').textContent = 'Nepodarilo sa načítať domácnosť';
+  $('#appLoadingMessage').textContent = error?.message || 'Skontroluj pripojenie a skús to znova.';
+  $('#appLoadingRetry').classList.remove('hidden');
+  $('#appLoadingScreen').classList.remove('hidden');
+  $('.app-shell').classList.add('hidden');
+  $('#authScreen').classList.add('hidden');
+}
+$('#appLoadingRetry').addEventListener('click', async () => {
+  showAppLoading();
+  const { data, error } = await supabase.auth.getSession();
+  if (error) { showAppLoadingError(error); return; }
+  if (data.session) showAuthenticatedUser(data.session);
+  else {
+    $('#appLoadingScreen').classList.add('hidden');
+    showAuthenticatedUser(null);
+  }
+});
+
 function setAuthMessage(message, isError = false) {
   const element = $('#authMessage');
   element.textContent = message;
@@ -97,6 +152,8 @@ function setAuthMessage(message, isError = false) {
 function showAuthenticatedUser(session) {
   if (passwordRecoveryInProgress) return;
   if (!session) {
+    $('#appLoadingScreen').classList.add('hidden');
+    $('.app-shell').classList.add('hidden');
     activeSessionId = null;
     initializingSessionId = null;
     householdId = null;
@@ -121,11 +178,10 @@ function showAuthenticatedUser(session) {
     return;
   }
   if (activeSessionId === session.user.id && (databaseReady || initializingSessionId === session.user.id)) return;
+  showAppLoading();
   activeSessionId = session.user.id;
   initializingSessionId = session.user.id;
-  $('#authScreen').classList.remove('hidden');
-  $('#authTitle').textContent = 'Načítavam dáta…';
-  $('#authDescription').textContent = 'Pripravujem tvoju domácnosť a načítavam údaje.';
+  $('#authScreen').classList.add('hidden');
   $('#authForm').classList.add('hidden');
   $('#authToggle').classList.add('hidden');
   $('#forgotPasswordBtn').classList.add('hidden');
@@ -135,6 +191,8 @@ function showAuthenticatedUser(session) {
 
 function showRecoveryForm() {
   passwordRecoveryInProgress = true;
+  $('#appLoadingScreen').classList.add('hidden');
+  $('.app-shell').classList.add('hidden');
   $('#authScreen').classList.remove('hidden');
   $('#authForm').classList.add('hidden');
   $('#authToggle').classList.add('hidden');
@@ -328,7 +386,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 
 supabase.auth.getSession().then(({ data, error }) => {
   if (error) {
-    setAuthMessage(error.message || 'Nepodarilo sa overiť prihlásenie.', true);
+    showAppLoadingError(error);
     return;
   }
   if (!passwordRecoveryInProgress && authEventVersion === 0) showAuthenticatedUser(data.session);
@@ -602,6 +660,8 @@ async function initializeAuthenticatedApp(session) {
     $('#accountControls').classList.add('visible');
     $('#accountEmail').textContent = currentUser.email || '';
     await renderHouseholdMembers();
+    $('#appLoadingScreen').classList.add('hidden');
+    $('.app-shell').classList.remove('hidden');
     const reminderIdFromNotification = new URLSearchParams(window.location.search).get('reminder');
     if (reminderIdFromNotification) {
       const targetReminder = state.regular.find(item => item.id === reminderIdFromNotification && item.kind === 'reminder');
@@ -616,11 +676,7 @@ async function initializeAuthenticatedApp(session) {
   } catch (error) {
     initializingSessionId = null;
     console.error('Expenses database initialization failed:', error);
-    $('#authTitle').textContent = 'Nepodarilo sa načítať dáta';
-    $('#authDescription').textContent = error.message || 'Skontroluj pripojenie k databáze a obnov stránku.';
-    $('#authForm').classList.remove('hidden');
-    $('#authToggle').classList.remove('hidden');
-    $('#forgotPasswordBtn').classList.remove('hidden');
+    showAppLoadingError(error);
   }
 }
 
