@@ -10,6 +10,23 @@ const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', ye
 const uid = () => crypto.randomUUID();
 const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+// Appearance preference is local to this device and does not affect household data.
+const THEME_STORAGE_KEY = 'expenses-theme';
+const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'system') {
+  const resolvedTheme = choice === 'system' ? (systemThemeQuery.matches ? 'dark' : 'light') : choice;
+  document.documentElement.dataset.theme = resolvedTheme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = resolvedTheme === 'dark' ? '#0b0f14' : resolvedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
+  const selector = $('#themeSelect');
+  if (selector && selector.value !== choice) selector.value = choice;
+}
+applyTheme();
+systemThemeQuery.addEventListener('change', () => {
+  if ((localStorage.getItem(THEME_STORAGE_KEY) || 'system') === 'system') applyTheme('system');
+});
+
+
 // ============================================================
 // EXPENSES_SUPABASE_AUTH
 // Authentication only. Application data remains local until
@@ -1131,6 +1148,12 @@ $('#mobileMenu').onclick = () => $('.main-nav').classList.toggle('open');
 $('#showAllTransactions').onclick = () => {
   $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
   renderTransactions();
+};
+$('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+$('#themeSelect').onchange = event => {
+  const choice = event.target.value;
+  localStorage.setItem(THEME_STORAGE_KEY, choice);
+  applyTheme(choice);
 };
 $('#toggleRegular').onchange = event => {
   localStorage.setItem('expenses-show-regular', event.target.checked);
