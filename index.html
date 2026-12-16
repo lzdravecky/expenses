@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#101713" />
+  <meta name="theme-color" content="#f6f8f5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=restore-original-green-20261214" />
+  <script>
+    (() => {
+      const choice = localStorage.getItem('expenses-theme') || 'system';
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = choice === 'system' ? (dark ? 'dark' : 'light') : choice;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=themes-20261216" />
   <title>Expenses</title>
 </head>
 <body>
@@ -118,6 +125,7 @@
 
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
+        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Automaticky podľa zariadenia alebo manuálny výber.</small></span><select id="themeSelect"><option value="system">Podľa zariadenia</option><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select></label></section>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby</strong><small>Hypotéky, energie, predplatné a poistky</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><label class="toggle-row"><span><strong>Termíny</strong><small>Jednorazové finančné udalosti a pripomienky</small></span><input type="checkbox" id="toggleReminders" checked></label><label class="toggle-row"><span><strong>Kreditná karta</strong><small>Súhrn platieb a označenie KK v histórii výdavkov</small></span><input type="checkbox" id="toggleCreditCard" checked></label><div class="settings-actions"><span class="muted">Dáta sa ukladajú do databázy tvojej domácnosti.</span></div></section>
         <section class="settings-card card">
           <h2>Zmena hesla</h2>
