@@ -707,3 +707,7 @@ html[data-theme="dark-green"] .theme-setting-row select {
   .theme-setting-row select { max-width:none; }
   #settingsPage>.settings-card { padding:17px 18px; }
 }
+
+/* Empty status messages should not reserve blank space in account settings. */
+#settingsPage .auth-message:empty { display:none; }
+#settingsPage>.settings-card { padding-bottom:15px; }
