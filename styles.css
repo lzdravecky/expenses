@@ -667,8 +667,6 @@ html[data-theme="dark-green"] footer { color:var(--muted); }
 
 
 /* Settings refinements: compact layout, manual theme picker and password disclosure. */
-#addCategoryBtn { color:#14251a; }
-#addCategoryBtn:hover { color:#14251a; }
 .appearance-settings { padding:20px 22px; }
 .theme-setting-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:center; gap:16px; }
 .theme-setting-row>span { display:grid; gap:5px; min-width:0; }
