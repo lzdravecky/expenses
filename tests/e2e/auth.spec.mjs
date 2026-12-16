@@ -128,13 +128,12 @@ test('authenticated app initializes and savings checkboxes update the total', as
     await expect(page.locator(`#${name}Page`)).toHaveClass(/active/);
   }
 
-  // Check that the mobile menu opens and closes when a section is selected.
+  // Settings is directly accessible from the gear icon on mobile, without an expanding menu.
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#mobileMenu').click();
-  await expect(page.locator('.main-nav')).toHaveClass(/open/);
+  await page.locator('.settings-shortcut').click();
+  await expect(page.locator('#settingsPage')).toHaveClass(/active/);
   await page.locator('.nav-btn[data-page="savings"]').click();
   await expect(page.locator('#savingsPage')).toHaveClass(/active/);
-  await expect(page.locator('.main-nav')).not.toHaveClass(/open/);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.locator('.nav-btn[data-page="expenses"]').click();
 
