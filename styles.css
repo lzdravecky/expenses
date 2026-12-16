@@ -214,6 +214,7 @@
   .topbar .month-control #monthLabel{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:auto;min-width:max-content;height:36px;min-height:36px;padding:0 3px;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;word-break:normal;overflow-wrap:normal;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:9;-webkit-tap-highlight-color:rgba(8,118,79,.16)}
   .topbar .month-control #monthLabel:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
   .topbar .mobile-menu{flex:0 0 28px;width:28px}
+  .topbar .settings-shortcut{flex:0 0 40px;min-width:40px;width:40px;margin-left:0}
 }
 
 /* Swipe actions for recent expenses */
