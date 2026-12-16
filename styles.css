@@ -957,3 +957,8 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 34px}
 #savingsList .saving-transfer-btn{padding:8px 11px;font-size:12px;white-space:nowrap}
 @media(max-width:520px){#savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 30px;gap:7px;padding-left:12px;padding-right:10px}#savingsList .saving-transfer-btn{padding:7px 8px;font-size:11px}}
+
+/* Keep the full month and year visible in the savings contribution month field. */
+#savingContributionFields .form-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+#savingContributionMonth{box-sizing:border-box;width:100%;min-width:0;padding-left:9px;padding-right:9px;font-size:14px;letter-spacing:-.2px}
+@media(max-width:380px){#savingContributionFields .form-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}#savingContributionMonth{font-size:13px;padding-left:7px;padding-right:7px}}
