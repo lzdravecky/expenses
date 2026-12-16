@@ -397,3 +397,27 @@
 .app-loading-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:#fff;font-size:23px;font-weight:800}
 .app-loading-content p{max-width:280px;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .app-loading-content .primary-btn{margin-top:4px}
+
+
+/* Fix remaining light surfaces in the ETF dark theme. */
+.usage-ring{background:conic-gradient(var(--green2) 0%,#26352b 0%)}
+.usage-ring:before{background:#19231d}
+.transaction-track{background:#19231d}
+.transaction-row{color:#eef5ef}
+.income-row,
+.income-goal-row,
+.income-goal-edit,
+.allocation-grid>div{
+  background:#19231d;
+  color:#eef5ef;
+  border-color:#2b3930;
+}
+.income-row input,
+.allocation-settings-grid input{
+  background:#111a14;
+  color:#eef5ef;
+  border-color:#3a4b3e;
+}
+.income-goal-edit strong,
+.income-total-row strong{color:#9be2ae}
+.income-goal-edit span{color:#eef5ef}
