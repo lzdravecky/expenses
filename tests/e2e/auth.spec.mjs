@@ -26,6 +26,9 @@ function installSupabaseMock(page, { session = null, loginError = null } = {}) {
         const q = {
           select() { return q; },
           eq() { return q; },
+          is() { return q; },
+          in() { return q; },
+          filter() { return q; },
           order() { return q; },
           limit() { return q; },
           insert() { return q; },
