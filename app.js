@@ -12,19 +12,16 @@ const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date
 
 // Appearance preference is local to this device and does not affect household data.
 const THEME_STORAGE_KEY = 'expenses-theme';
-const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'system') {
-  const resolvedTheme = choice === 'system' ? (systemThemeQuery.matches ? 'dark' : 'light') : choice;
-  document.documentElement.dataset.theme = resolvedTheme;
+function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light') {
+  const selectedTheme = choice === 'system' ? 'light' : choice;
+  if (selectedTheme !== choice) localStorage.setItem(THEME_STORAGE_KEY, selectedTheme);
+  document.documentElement.dataset.theme = selectedTheme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = resolvedTheme === 'dark' ? '#0b0f14' : resolvedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
+  if (themeColor) themeColor.content = selectedTheme === 'dark' ? '#0b0f14' : selectedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
   const selector = $('#themeSelect');
-  if (selector && selector.value !== choice) selector.value = choice;
+  if (selector && selector.value !== selectedTheme) selector.value = selectedTheme;
 }
 applyTheme();
-systemThemeQuery.addEventListener('change', () => {
-  if ((localStorage.getItem(THEME_STORAGE_KEY) || 'system') === 'system') applyTheme('system');
-});
 
 
 // ============================================================
@@ -312,6 +309,9 @@ $('#changePasswordForm').addEventListener('submit', async event => {
     $('#settingsCurrentPassword').value = '';
     $('#settingsNewPassword').value = '';
     $('#changePasswordMessage').textContent = 'Heslo bolo úspešne zmenené.';
+    $('#passwordFields').classList.add('hidden');
+    $('#togglePasswordFields').setAttribute('aria-expanded', 'false');
+    $('#togglePasswordFields').textContent = 'Zmeniť heslo';
   } catch (error) {
     $('#changePasswordMessage').textContent = error.message || 'Heslo sa nepodarilo zmeniť.';
     $('#changePasswordMessage').classList.add('error');
@@ -1149,12 +1149,21 @@ $('#showAllTransactions').onclick = () => {
   $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
   renderTransactions();
 };
-$('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+$('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 $('#themeSelect').onchange = event => {
   const choice = event.target.value;
   localStorage.setItem(THEME_STORAGE_KEY, choice);
   applyTheme(choice);
 };
+
+$('#togglePasswordFields').addEventListener('click', () => {
+  const fields = $('#passwordFields');
+  const opening = fields.classList.contains('hidden');
+  fields.classList.toggle('hidden', !opening);
+  $('#togglePasswordFields').setAttribute('aria-expanded', String(opening));
+  $('#togglePasswordFields').textContent = opening ? 'Zrušiť zmenu hesla' : 'Zmeniť heslo';
+  if (opening) $('#settingsCurrentPassword').focus();
+});
 $('#toggleRegular').onchange = event => {
   localStorage.setItem('expenses-show-regular', event.target.checked);
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !event.target.checked);
