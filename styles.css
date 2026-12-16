@@ -724,61 +724,76 @@ html[data-theme="dark-green"] .theme-setting-row select {
 }
 
 
-/* Fixed icon-only quick navigation for the four main expense modules. */
+/* Integrated bottom tab bar – edge-to-edge, native-app style. */
 .bottom-nav {
   position:fixed;
   z-index:20;
-  left:50%;
-  bottom:calc(12px + env(safe-area-inset-bottom, 0px));
-  transform:translateX(-50%);
+  inset:auto 0 0;
+  transform:none;
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:5px;
-  width:min(520px,calc(100% - 32px));
-  padding:8px;
-  border:1px solid var(--line);
-  border-radius:18px;
+  gap:0;
+  width:100%;
+  padding:7px max(12px,calc((100% - 560px)/2)) calc(7px + env(safe-area-inset-bottom, 0px));
+  border:0;
+  border-top:1px solid var(--line);
+  border-radius:0;
   background:var(--card);
-  box-shadow:0 12px 35px rgba(0,0,0,.16);
+  box-shadow:0 -5px 18px rgba(20,35,27,.055);
   backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
 }
 .bottom-nav .bottom-nav-btn {
+  position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
   min-width:0;
-  min-height:46px;
-  padding:10px;
+  min-height:54px;
+  padding:5px;
   border:0;
-  border-radius:12px;
+  border-radius:0;
   background:transparent;
   color:var(--muted);
+  transition:color .18s ease;
 }
-.bottom-nav .bottom-nav-btn svg { width:22px; height:22px; flex:0 0 22px; }
+.bottom-nav .bottom-nav-btn svg {
+  width:21px;
+  height:21px;
+  flex:0 0 21px;
+  transition:transform .18s ease;
+}
 .bottom-nav .bottom-nav-btn.active {
+  color:var(--green);
+  background:transparent;
+}
+.bottom-nav .bottom-nav-btn.active svg { transform:translateY(-1px); }
+.bottom-nav .bottom-nav-btn.active::after {
+  content:"";
+  position:absolute;
+  bottom:1px;
+  left:50%;
+  width:4px;
+  height:4px;
+  border-radius:50%;
   background:var(--green);
-  color:#fff;
+  transform:translateX(-50%);
 }
 main { padding-bottom:100px; }
-@media(min-width:721px) {
-  .bottom-nav { width:420px; }
-  main { padding-bottom:105px; }
-}
-@media(max-width:720px) {
-  .bottom-nav { width:calc(100% - 28px); bottom:calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .bottom-nav .bottom-nav-btn { min-height:44px; }
-  main { padding-bottom:96px; }
-}
 html[data-theme="dark"] .bottom-nav,
 html[data-theme="dark-green"] .bottom-nav {
   background:var(--card);
-  border-color:var(--line);
-  box-shadow:0 12px 35px rgba(0,0,0,.38);
+  border-top-color:var(--line);
+  box-shadow:0 -5px 20px rgba(0,0,0,.22);
 }
 html[data-theme="dark"] .bottom-nav .bottom-nav-btn,
 html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn { color:var(--muted); }
 html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active,
-html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
-  background:var(--green);
-  color:#14251a;
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active { color:var(--green2); }
+html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active::after,
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active::after { background:var(--green2); }
+@media(max-width:720px) {
+  .bottom-nav { padding-left:14px; padding-right:14px; }
+  .bottom-nav .bottom-nav-btn { min-height:52px; }
+  main { padding-bottom:96px; }
 }
