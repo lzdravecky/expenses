@@ -943,7 +943,6 @@ function renderTotalBreakdown() {
 function openPage(page) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
   $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
-  $('.main-nav').classList.remove('open');
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
@@ -1136,7 +1135,6 @@ $('#incomeForm').onsubmit = event => {
 
 $$('[data-scope]').forEach(button => button.onclick = () => {
   $$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
-  $('.main-nav').classList.remove('open');
   scope = button.dataset.scope; render();
 });
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
@@ -1144,7 +1142,6 @@ $('#prevMonth').onclick = () => changeMonth(-1);
 $('#nextMonth').onclick = () => changeMonth(1);
 $('#monthLabel').onclick = event => { event.preventDefault(); event.stopPropagation(); openMonthPicker(); };
 /* Navigation is handled by openPage above. */
-$('#mobileMenu').onclick = () => $('.main-nav').classList.toggle('open');
 $('#showAllTransactions').onclick = () => {
   $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
   renderTransactions();
