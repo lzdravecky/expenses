@@ -914,10 +914,11 @@ function renderSavings() {
   const selectedIds = selectedSavingIds().filter(id => state.savings.some(saving => saving.id === id));
   if (selectedIds.length !== selectedSavingIds().length) localStorage.setItem('expenses-selected-investments', JSON.stringify(selectedIds));
   const selectedTotal = state.savings.filter(saving => selectedIds.includes(saving.id)).reduce((sum, saving) => sum + savingTotal(saving), 0);
-  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div>`).join('');
+  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button><button type="button" class="outline-btn saving-transfer-btn" data-transfer-saving="${saving.id}">Presunúť</button><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div>`).join('');
   const summary = selectedIds.length ? `<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>${money(selectedTotal)}</strong></div>` : '<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>0,00 €</strong></div>';
   $('#savingsList').innerHTML = (items || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>') + summary;
-  $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
+  $('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
+  $('#savingsList [data-transfer-saving]').forEach(button => button.onclick = () => openSavingTransfer(button.dataset.transferSaving));
   $$('#savingsList [data-select-saving]').forEach(input => input.onchange = () => {
     const next = new Set(selectedSavingIds());
     if (input.checked) next.add(input.dataset.selectSaving);
@@ -1047,6 +1048,46 @@ function openReminder(id) {
   updateReminderNotificationUI();
   $('#deleteReminderBtn').classList.toggle('hidden', !item); showDialog('#reminderDialog');
 }
+let transferringSavingId = null;
+function updateSavingTransferDestination() {
+  const isNew = $('#savingTransferDestination').value === '__new__';
+  $('#savingTransferNewNameWrap').classList.toggle('hidden', !isNew);
+  $('#savingTransferNewName').required = isNew;
+}
+function openSavingTransfer(id) {
+  const source = state.savings.find(row => row.id === id);
+  if (!source) return;
+  transferringSavingId = id;
+  $('#savingTransferSource').textContent = 'Z fondu ' + source.name + ' · dostupné ' + money(savingTotal(source));
+  $('#savingTransferAmount').value = '';
+  $('#savingTransferNewName').value = '';
+  $('#savingTransferDestination').innerHTML = state.savings.filter(row => row.id !== id).map(row => '<option value="' + esc(row.id) + '">' + esc(row.name) + '</option>').join('') + '<option value="__new__">＋ Vytvoriť nový fond / cieľ</option>';
+  if (!state.savings.some(row => row.id !== id)) $('#savingTransferDestination').value = '__new__';
+  updateSavingTransferDestination();
+  showDialog('#savingTransferDialog');
+}
+$('#savingTransferDestination').onchange = updateSavingTransferDestination;
+$('#savingTransferForm').onsubmit = event => {
+  event.preventDefault();
+  const source = state.savings.find(row => row.id === transferringSavingId);
+  const amount = Math.round((Number($('#savingTransferAmount').value) || 0) * 100) / 100;
+  const destinationValue = $('#savingTransferDestination').value;
+  const newName = $('#savingTransferNewName').value.trim();
+  if (!source || !Number.isFinite(amount) || amount <= 0 || amount > savingTotal(source) + 0.000001) { alert('Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.'); return; }
+  if (destinationValue === '__new__' && !newName) return;
+  const destination = destinationValue === '__new__' ? null : state.savings.find(row => row.id === destinationValue);
+  if (destinationValue !== '__new__' && !destination) return;
+  const month = monthKey(currentMonth);
+  source.contributions ||= [];
+  source.contributions.push({ id: uid(), month, amount: -amount });
+  let target = destination;
+  if (!target) { target = { id: uid(), name: newName, balance: 0, monthly: 0, contributions: [] }; state.savings.push(target); }
+  target.contributions ||= [];
+  target.contributions.push({ id: uid(), month, amount });
+  transferringSavingId = null;
+  closeDialogs();
+  save();
+};
 function openSaving(id) {
   editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
