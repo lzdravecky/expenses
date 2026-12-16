@@ -118,10 +118,13 @@ test('authenticated app initializes and savings checkboxes update the total', as
   await page.locator('[data-scope="life"]').click();
   await expect(page.locator('[data-scope="life"]')).toHaveClass(/selected/);
 
-  // Visit every main section in the desktop navigation.
+  // Visit every main section in the bottom and top navigation.
   const pages = ['regular', 'reminders', 'savings', 'income', 'settings', 'expenses'];
   for (const name of pages) {
-    await page.locator(`.main-nav .nav-btn[data-page="${name}"]`).click();
+    const navigation = ['regular', 'reminders', 'savings', 'expenses'].includes(name)
+      ? '.bottom-nav'
+      : '.main-nav';
+    await page.locator(`${navigation} .nav-btn[data-page="${name}"]`).click();
     await expect(page.locator(`#${name}Page`)).toHaveClass(/active/);
   }
 
