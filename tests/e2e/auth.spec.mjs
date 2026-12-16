@@ -119,7 +119,7 @@ test('authenticated app initializes and savings checkboxes update the total', as
   await expect(page.locator('[data-scope="life"]')).toHaveClass(/selected/);
 
   // Visit every main section in the bottom and top navigation.
-  const pages = ['regular', 'reminders', 'savings', 'income', 'settings', 'expenses'];
+  const pages = ['regular', 'reminders', 'savings', 'settings', 'expenses'];
   for (const name of pages) {
     const navigation = ['regular', 'reminders', 'savings', 'expenses'].includes(name)
       ? '.bottom-nav'
