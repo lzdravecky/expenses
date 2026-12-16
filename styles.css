@@ -926,3 +926,19 @@ main { padding-bottom:112px; }
   .bottom-nav .bottom-nav-label { font-size:10px; }
   main { padding-bottom:108px; }
 }
+
+
+/* Match the bottom navigation to the fully rounded capsule reference. */
+.bottom-nav {
+  border-radius: 999px;
+}
+.bottom-nav .bottom-nav-btn {
+  border-radius: 999px;
+}
+.bottom-nav .bottom-nav-btn.active {
+  background: rgba(0,0,0,.12);
+}
+html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active,
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
+  background: rgba(0,0,0,.24);
+}
