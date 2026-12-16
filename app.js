@@ -917,8 +917,8 @@ function renderSavings() {
   const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button><button type="button" class="outline-btn saving-transfer-btn" data-transfer-saving="${saving.id}">Presunúť</button><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div>`).join('');
   const summary = selectedIds.length ? `<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>${money(selectedTotal)}</strong></div>` : '<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>0,00 €</strong></div>';
   $('#savingsList').innerHTML = (items || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>') + summary;
-  $('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
-  $('#savingsList [data-transfer-saving]').forEach(button => button.onclick = () => openSavingTransfer(button.dataset.transferSaving));
+  $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
+  $$('#savingsList [data-transfer-saving]').forEach(button => button.onclick = () => openSavingTransfer(button.dataset.transferSaving));
   $$('#savingsList [data-select-saving]').forEach(input => input.onchange = () => {
     const next = new Set(selectedSavingIds());
     if (input.checked) next.add(input.dataset.selectSaving);
