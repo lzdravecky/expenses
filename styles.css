@@ -470,3 +470,27 @@ footer{color:#78877d}
 .income-goal-edit strong,
 .income-total-row strong{color:#9be2ae}
 .income-goal-edit span{color:#eef5ef}
+
+/* Dark theme contrast fixes for the remaining light cards. */
+.total-breakdown-item {
+  color: #17231f;
+}
+.total-breakdown-copy strong,
+.total-breakdown-amount {
+  color: #17231f;
+}
+.total-breakdown-copy small {
+  color: #64736a;
+}
+.total-breakdown-arrow {
+  color: #17643b;
+}
+.income-goal-row {
+  color: #17231f;
+}
+.income-goal-edit {
+  color: #17231f;
+}
+.income-goal-edit strong {
+  color: #17643b;
+}
