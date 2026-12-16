@@ -13,7 +13,15 @@
 </head>
 <body>
 
-  <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
+  <section id="appLoadingScreen" class="app-loading-screen" role="status" aria-live="polite">
+    <div class="app-loading-card">
+      <div class="auth-brand"><span class="brand-mark">€</span><span>Expenses</span></div>
+      <h1 id="appLoadingTitle">Načítavam tvoje dáta…</h1>
+      <p id="appLoadingMessage">Pripravujem tvoju domácnosť a načítavam údaje.</p>
+      <button id="appLoadingRetry" class="primary-btn hidden" type="button">Skúsiť znova</button>
+    </div>
+  </section>
+  <section id="authScreen" class="auth-screen hidden" aria-labelledby="authTitle">
     <div class="auth-card">
       <div class="auth-brand"><span class="brand-mark">€</span><span>Expenses</span></div>
       <p class="eyebrow">SPOLOČNÁ DOMÁCNOSŤ</p>
@@ -35,7 +43,7 @@
       </div>
     </div>
   </section>
-  <div class="app-shell">
+  <div class="app-shell hidden">
     <header class="topbar">
       <a class="brand" href="#expenses" aria-label="Expenses – domov"><span class="brand-mark">€</span><span>Expenses</span></a>
       <div class="month-control"><button id="prevMonth" aria-label="Predchádzajúci mesiac">‹</button><button type="button" id="monthLabel" aria-label="Vybrať mesiac"></button><button id="nextMonth" aria-label="Nasledujúci mesiac">›</button></div>
