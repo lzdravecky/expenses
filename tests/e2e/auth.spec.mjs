@@ -121,10 +121,15 @@ test('authenticated app initializes and savings checkboxes update the total', as
   // Visit every main section in the bottom and top navigation.
   const pages = ['regular', 'reminders', 'savings', 'settings', 'expenses'];
   for (const name of pages) {
-    const navigation = ['regular', 'reminders', 'savings', 'expenses'].includes(name)
-      ? '.bottom-nav'
-      : '.main-nav';
-    await page.locator(`${navigation} .nav-btn[data-page="${name}"]`).click();
+    const navigation = name === 'settings'
+      ? '.settings-shortcut'
+      : ['regular', 'reminders', 'savings', 'expenses'].includes(name)
+        ? '.bottom-nav'
+        : '.main-nav';
+    const selector = name === 'settings'
+      ? navigation
+      : `${navigation} .nav-btn[data-page="${name}"]`;
+    await page.locator(selector).click();
     await expect(page.locator(`#${name}Page`)).toHaveClass(/active/);
   }
 
