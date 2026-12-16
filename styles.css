@@ -843,3 +843,86 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active::before {
   .bottom-nav .bottom-nav-btn.active::before { width:36px; height:34px; }
   main { padding-bottom:82px; }
 }
+
+
+/* Translucent floating tab bar with icon labels. */
+.bottom-nav {
+  inset:auto auto calc(9px + env(safe-area-inset-bottom, 0px)) 50%;
+  transform:translateX(-50%);
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  width:min(560px,calc(100% - 28px));
+  padding:7px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:24px;
+  background:rgba(255,255,255,.70);
+  box-shadow:0 10px 32px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.30);
+  backdrop-filter:blur(22px) saturate(155%);
+  -webkit-backdrop-filter:blur(22px) saturate(155%);
+}
+.bottom-nav .bottom-nav-btn {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:59px;
+  padding:5px 2px;
+  border-radius:17px;
+  color:var(--muted);
+  background:transparent;
+}
+.bottom-nav .bottom-nav-btn svg {
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+}
+.bottom-nav .bottom-nav-label {
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  color:inherit;
+  font-size:10px;
+  line-height:1.15;
+  font-weight:600;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.bottom-nav .bottom-nav-btn.active {
+  color:var(--green);
+  background:rgba(8,118,79,.10);
+}
+.bottom-nav .bottom-nav-btn.active::before,
+.bottom-nav .bottom-nav-btn.active::after { display:none; }
+.bottom-nav .bottom-nav-btn.active svg { transform:none; }
+html[data-theme="dark"] .bottom-nav {
+  background:rgba(21,27,35,.76);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 10px 32px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark-green"] .bottom-nav {
+  background:rgba(27,40,32,.76);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 10px 32px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active {
+  color:var(--green2);
+  background:rgba(134,239,172,.12);
+}
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
+  color:var(--green);
+  background:rgba(155,226,174,.12);
+}
+main { padding-bottom:112px; }
+@media(max-width:720px) {
+  .bottom-nav {
+    width:calc(100% - 24px);
+    bottom:calc(7px + env(safe-area-inset-bottom, 0px));
+    padding:6px;
+    border-radius:22px;
+  }
+  .bottom-nav .bottom-nav-btn { min-height:56px; gap:3px; }
+  .bottom-nav .bottom-nav-label { font-size:10px; }
+  main { padding-bottom:108px; }
+}
