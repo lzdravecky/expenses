@@ -116,33 +116,6 @@ $('#appLoadingRetry').addEventListener('click', async () => {
   }
 });
 
-function showAppLoading(message = 'Načítavam tvoju domácnosť') {
-  $('#appLoadingTitle').textContent = message;
-  $('#appLoadingMessage').textContent = '';
-  $('#appLoadingRetry').classList.add('hidden');
-  $('#appLoadingScreen').classList.remove('hidden');
-  $('.app-shell').classList.add('hidden');
-  $('#authScreen').classList.add('hidden');
-}
-function showAppLoadingError(error) {
-  $('#appLoadingTitle').textContent = 'Nepodarilo sa načítať domácnosť';
-  $('#appLoadingMessage').textContent = error?.message || 'Skontroluj pripojenie a skús to znova.';
-  $('#appLoadingRetry').classList.remove('hidden');
-  $('#appLoadingScreen').classList.remove('hidden');
-  $('.app-shell').classList.add('hidden');
-  $('#authScreen').classList.add('hidden');
-}
-$('#appLoadingRetry').addEventListener('click', async () => {
-  showAppLoading();
-  const { data, error } = await supabase.auth.getSession();
-  if (error) { showAppLoadingError(error); return; }
-  if (data.session) showAuthenticatedUser(data.session);
-  else {
-    $('#appLoadingScreen').classList.add('hidden');
-    showAuthenticatedUser(null);
-  }
-});
-
 function setAuthMessage(message, isError = false) {
   const element = $('#authMessage');
   element.textContent = message;
