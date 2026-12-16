@@ -54,8 +54,7 @@
       <a class="brand" href="#expenses" aria-label="Expenses – domov"><span class="brand-mark">€</span><span>Expenses</span></a>
       <div class="month-control"><button id="prevMonth" aria-label="Predchádzajúci mesiac">‹</button><button type="button" id="monthLabel" aria-label="Vybrať mesiac"></button><button id="nextMonth" aria-label="Nasledujúci mesiac">›</button></div>
       <nav class="main-nav" aria-label="Hlavná navigácia">
-        <button class="nav-btn" data-page="income"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M15 14h2"/></svg><span>Príjmy</span></button>
-        <button class="nav-btn" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Nastavenia</span></button>
+        <button class="nav-btn" data-page="settings" aria-label="Nastavenia" title="Nastavenia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg><span>Nastavenia</span></button>
       </nav>
       <button class="mobile-menu" id="mobileMenu" aria-label="Otvoriť menu">☰</button>
     </header>
@@ -108,7 +107,7 @@
         
       </section>
 
-      <section id="remindersPage" class="page"><div class="page-heading"><div><h1>Pripomienky</h1></div><button class="primary-btn" id="addReminderBtn">＋ Pridať termín</button></div><div class="summary-strip card"><div><span>Pripomienky</span><strong id="reminderCount">0</strong></div></div><div id="reminderList" class="simple-list"></div></section>
+      <section id="remindersPage" class="page"><div class="page-heading"><div><h1>Termíny</h1></div><button class="primary-btn" id="addReminderBtn">＋ Pridať termín</button></div><div class="summary-strip card"><div><span>Termíny</span><strong id="reminderCount">0</strong></div></div><div id="reminderList" class="simple-list"></div></section>
 
       <section id="savingsPage" class="page"><div class="page-heading"><div><h1>Sporenie a investície</h1></div><button class="primary-btn" id="addSavingBtn">＋ Pridať fond</button></div><div id="savingsList" class="savings-grid"></div></section>
 
@@ -162,7 +161,7 @@
     <nav class="bottom-nav" aria-label="Rýchla navigácia">
       <button class="nav-btn bottom-nav-btn active" data-page="expenses" aria-label="Expenses" title="Expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3 3V21H5z"/><path d="M16 3.5V7h3M8 11h8M8 15h8M8 18h5"/></svg><span class="bottom-nav-label">Prehľad</span></button>
       <button class="nav-btn bottom-nav-btn" data-page="regular" aria-label="Pravidelné" title="Pravidelné"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M12 12v3l2 1"/></svg><span class="bottom-nav-label">Pravidelné</span></button>
-      <button class="nav-btn bottom-nav-btn" data-page="reminders" aria-label="Pripomienky" title="Pripomienky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="bottom-nav-label">Pripomienky</span></button>
+      <button class="nav-btn bottom-nav-btn" data-page="reminders" aria-label="Termíny" title="Termíny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="bottom-nav-label">Termíny</span></button>
       <button class="nav-btn bottom-nav-btn" data-page="savings" aria-label="Sporenie" title="Sporenie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5h18"/><path d="M5 16l5-5 3 2 6-7"/><path d="M14.5 6H19v4.5"/></svg><span class="bottom-nav-label">Sporenie</span></button>
       <button class="nav-btn bottom-nav-btn" data-page="income" aria-label="Príjmy" title="Príjmy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M15 14h2"/></svg><span class="bottom-nav-label">Príjmy</span></button>
     </nav>
