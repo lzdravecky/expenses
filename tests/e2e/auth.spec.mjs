@@ -91,8 +91,14 @@ test('savings can transfer money to another fund or create a new goal', async ({
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
   });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
   await page.goto('/');
-  await expect(page.locator('#authScreen')).toHaveClass(/hidden/, { timeout: 10000 });
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 }).catch(async error => {
+    const loadingMessage = await page.locator('#appLoadingMessage').textContent().catch(() => '');
+    throw new Error('Authenticated app did not finish initialization. Loading message: ' + loadingMessage + '. Browser errors: ' + pageErrors.join(' | ') + '. ' + error.message);
+  });
   await page.locator('.nav-btn[data-page="savings"]').click();
   const savings = page.locator('#savingsList');
   await savings.locator('[data-transfer-saving="saving-1"]').click();
