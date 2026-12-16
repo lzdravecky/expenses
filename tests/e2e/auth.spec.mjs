@@ -84,6 +84,31 @@ test('login screen loads and displays authentication errors', async ({ page }) =
   expect(pageErrors).toEqual([]);
 });
 
+test('savings can transfer money to another fund or create a new goal', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('#authScreen')).toHaveClass(/hidden/, { timeout: 10000 });
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  const savings = page.locator('#savingsList');
+  await savings.locator('[data-transfer-saving="saving-1"]').click();
+  await expect(page.locator('#savingTransferDialog')).toBeVisible();
+  await page.locator('#savingTransferDestination').selectOption('saving-2');
+  await page.locator('#savingTransferAmount').fill('250');
+  await page.locator('#savingTransferForm button[type="submit"]').click();
+  await expect(page.locator('#savingTransferDialog')).not.toBeVisible();
+  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('750,00 €');
+  await expect(savings.locator('[data-edit-saving="saving-2"] .right-side strong')).toHaveText('3 050,00 €');
+  await savings.locator('[data-transfer-saving="saving-1"]').click();
+  await page.locator('#savingTransferDestination').selectOption('__new__');
+  await page.locator('#savingTransferNewName').fill('Nové auto');
+  await page.locator('#savingTransferAmount').fill('100');
+  await page.locator('#savingTransferForm button[type="submit"]').click();
+  await expect(savings.locator('[data-edit-saving]')).toHaveCount(3);
+  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('650,00 €');
+  await expect(savings).toContainText('Nové auto');
+});
 test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
