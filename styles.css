@@ -438,7 +438,9 @@ html[data-theme="dark-green"] .topbar {
 html[data-theme="dark"] .brand,
 html[data-theme="dark-green"] .brand { color:var(--ink); }
 html[data-theme="dark"] .brand-mark,
-html[data-theme="dark-green"] .brand-mark {
+html[data-theme="dark-green"] .brand-mark,
+html[data-theme="dark"] .app-loading-mark,
+html[data-theme="dark-green"] .app-loading-mark {
   background:var(--green);
   color:#14251a;
 }
