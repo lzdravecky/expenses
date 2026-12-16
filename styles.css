@@ -394,6 +394,6 @@
 /* Initial session and household loading — aligned with ETF Alert */
 .app-loading-screen{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:#f4f7f5;text-align:center}
 .app-loading-content{display:flex;flex-direction:column;align-items:center;gap:14px}
-.app-loading-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:var(--green);color:#fff;font-size:12px;font-weight:800}
+.app-loading-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:#fff;font-size:23px;font-weight:800}
 .app-loading-content p{max-width:280px;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .app-loading-content .primary-btn{margin-top:4px}
