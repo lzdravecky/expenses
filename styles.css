@@ -797,3 +797,49 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active::after { backgr
   .bottom-nav .bottom-nav-btn { min-height:52px; }
   main { padding-bottom:96px; }
 }
+
+
+/* Compact bottom navigation with a contained active-state marker. */
+.bottom-nav {
+  padding-top:3px;
+  padding-bottom:calc(3px + env(safe-area-inset-bottom, 0px));
+}
+.bottom-nav .bottom-nav-btn {
+  min-height:44px;
+  padding:3px;
+}
+.bottom-nav .bottom-nav-btn.active {
+  color:var(--green);
+  background:transparent;
+}
+.bottom-nav .bottom-nav-btn.active::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:38px;
+  height:36px;
+  border-radius:11px;
+  background:var(--soft);
+}
+.bottom-nav .bottom-nav-btn.active::after { display:none; }
+.bottom-nav .bottom-nav-btn svg {
+  position:relative;
+  z-index:1;
+  width:20px;
+  height:20px;
+  flex:0 0 20px;
+}
+html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active,
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
+  color:var(--green);
+}
+html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active::before,
+html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active::before {
+  background:var(--soft);
+}
+@media(max-width:720px) {
+  .bottom-nav { padding-top:2px; padding-bottom:calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav .bottom-nav-btn { min-height:42px; }
+  .bottom-nav .bottom-nav-btn.active::before { width:36px; height:34px; }
+  main { padding-bottom:82px; }
+}
