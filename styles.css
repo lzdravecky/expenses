@@ -664,3 +664,48 @@ html[data-theme="dark-green"] footer { color:var(--muted); }
   html[data-theme="dark"] .topbar,
   html[data-theme="dark-green"] .topbar { background:var(--bg); }
 }
+
+
+/* Settings refinements: compact layout, manual theme picker and password disclosure. */
+#addCategoryBtn { color:#14251a; }
+#addCategoryBtn:hover { color:#14251a; }
+.appearance-settings { padding:20px 22px; }
+.theme-setting-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:center; gap:16px; }
+.theme-setting-row>span { display:grid; gap:5px; min-width:0; }
+.theme-setting-row strong { font-size:14px; }
+.theme-setting-row small { color:var(--muted); font-size:12px; line-height:1.4; }
+.theme-setting-row select {
+  width:100%; min-width:0; min-height:42px; padding:9px 34px 9px 12px;
+  border:1px solid var(--line); border-radius:10px; background:var(--soft);
+  color:var(--ink); font:600 13px inherit; cursor:pointer;
+}
+#settingsPage>.settings-card { padding:20px 22px; margin-bottom:12px; }
+#settingsPage>.settings-card:last-child { margin-bottom:0; }
+#settingsPage .settings-card h2 { margin-bottom:10px; }
+#settingsPage .settings-card .hint { margin:8px 0 12px; }
+#settingsPage .household-members-section { margin-top:14px; padding-top:14px; }
+#settingsPage .account-delete { margin-top:10px; padding-top:10px; }
+#settingsPage .account-delete .auth-message { margin:7px 0 0; }
+#settingsPage .settings-actions { margin-top:12px; }
+.settings-password-form { margin-top:12px; }
+.password-toggle-btn { min-height:40px; }
+.password-fields { display:grid; gap:11px; }
+.password-fields label { margin:0; }
+.password-fields .auth-message { min-height:0; }
+html[data-theme="dark"] #addCategoryBtn,
+html[data-theme="dark-green"] #addCategoryBtn {
+  background:var(--green); border-color:var(--green); color:#14251a; box-shadow:none;
+}
+html[data-theme="dark"] #addCategoryBtn:hover,
+html[data-theme="dark-green"] #addCategoryBtn:hover {
+  background:var(--green2); border-color:var(--green2); color:#14251a;
+}
+html[data-theme="dark"] .theme-setting-row select,
+html[data-theme="dark-green"] .theme-setting-row select {
+  background:var(--soft); border-color:var(--line); color:var(--ink);
+}
+@media(max-width:600px) {
+  .theme-setting-row { grid-template-columns:1fr; gap:10px; }
+  .theme-setting-row select { max-width:none; }
+  #settingsPage>.settings-card { padding:17px 18px; }
+}
