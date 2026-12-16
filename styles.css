@@ -942,3 +942,11 @@ html[data-theme="dark"] .bottom-nav .bottom-nav-btn.active,
 html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   background: rgba(0,0,0,.24);
 }
+
+
+/* Keep the five bottom navigation items comfortably readable. */
+.bottom-nav {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  width:min(560px,calc(100% - 44px));
+}
+.bottom-nav .bottom-nav-label { font-size:10px; }
