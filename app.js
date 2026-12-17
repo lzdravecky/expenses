@@ -1074,9 +1074,28 @@ function openSavingTransfer(id) {
 }
 $('#savingTransferBtn').onclick=()=>{if(editingSavingId)openSavingTransfer(editingSavingId);};
 $('#savingContributionBtn').onclick=()=>{
- const field=$('#savingContributionAmount');
- field.focus();
- field.scrollIntoView({behavior:'smooth',block:'center'});
+ const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
+ const input=$('#savingContributionMonth');
+ input.dataset.monthKey=monthKey(currentMonth);
+ input.value=monthName(currentMonth).replace(/^./,letter=>letter.toLocaleUpperCase('sk-SK'));
+ $('#savingContributionSource').textContent='Fond: '+saving.name;
+ $('#savingContributionAmount').value='';
+ $('#savingContributionError').textContent='';
+ showDialog('#savingContributionDialog');
+};
+$('#savingContributionForm').onsubmit=event=>{
+ event.preventDefault();
+ const saving=state.savings.find(row=>row.id===editingSavingId);
+ const month=$('#savingContributionMonth').dataset.monthKey||'';
+ const amount=Math.round((Number($('#savingContributionAmount').value)||0)*100)/100;
+ if(!saving||!/^\\d{4}-\\d{2}$/.test(month)||!Number.isFinite(amount)||amount<=0){
+  $('#savingContributionError').textContent='Vyber mesiac a zadaj platnú sumu vkladu.';
+  return;
+ }
+ saving.contributions ||= [];
+ saving.contributions.push({id:uid(),month,amount,type:'contribution',createdAt:new Date().toISOString()});
+ closeDialogs();
+ save();
 };
 $('#savingTransferDestination').onchange = updateSavingTransferDestination;
 $('#savingWithdrawBtn').onclick=()=>{
@@ -1131,8 +1150,7 @@ function openSaving(id) {
   editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
   $('#savingName').value = item?.name || ''; setMoneyInput($('#savingBalance'), item?.balance); setMoneyInput($('#savingMonthly'), item?.monthly);
-  $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').dataset.monthKey = monthKey(currentMonth); $('#savingContributionMonth').value = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
-  $('#savingContributionAmount').value = '';
+  $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0);
   $('#savingActionGrid').classList.toggle('hidden', !item);
   $('#savingTransferBtn').classList.toggle('hidden', !item);
   $('#savingContributionBtn').classList.toggle('hidden', !item);
@@ -1205,7 +1223,7 @@ $('#regularForm').onsubmit = event => {
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
-  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount, type: 'contribution', createdAt: new Date().toISOString() }); }
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; }
   else state.savings.push({ id: uid(), ...item, contributions: [] });
   editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
