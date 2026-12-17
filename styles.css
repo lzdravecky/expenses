@@ -1046,3 +1046,11 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
  max-width:112px;
  min-width:0;
 }
+
+
+/* Household expense details */
+.transaction-track-clickable{cursor:pointer}
+.transaction-track-clickable:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:8px}
+@media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track{transform:translateX(-116px)}}
+@media(max-width:720px){.transaction-swipe:hover .transaction-track{transform:none}}
+#expenseDetailDialog .saving-entry-detail strong{overflow-wrap:anywhere}
