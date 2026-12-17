@@ -58,7 +58,7 @@ test('main module dialogs open and close without browser errors', async ({ page 
   const errors = await openAuthenticatedApp(page);
 
   const dialogChecks = [
-    { navigate: '.settings-shortcut', open: '#addCategoryBtn', dialog: '#categoryDialog' },
+    { navigate: '.nav-btn[data-page="expenses"]', open: '#addCategoryBtn', dialog: '#categoryDialog' },
     { navigate: '.nav-btn[data-page="expenses"]', open: '#addExpenseBtn', dialog: '#expenseDialog' },
     { navigate: '.nav-btn[data-page="regular"]', open: '#addRegularBtn', dialog: '#regularDialog' },
     { navigate: '.nav-btn[data-page="savings"]', open: '#addSavingBtn', dialog: '#savingDialog' },
