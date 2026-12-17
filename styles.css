@@ -735,12 +735,19 @@ html[data-theme="dark-green"] .theme-picker-trigger { background:var(--soft); bo
 /* Match income-page action buttons to the compact controls used elsewhere. */
 #incomePage .settings-section-heading>.primary-btn {
   box-sizing:border-box;
-  width:116px;
-  height:36px;
-  min-height:36px;
-  padding:0 10px;
-  border-radius:10px;
-  font-size:12px;
+  height:42px;
+  min-height:42px;
+  padding:0 17px;
+  border-radius:11px;
+  font-size:14px;
+  line-height:1;
+}
+@media (max-width: 720px) {
+  #incomePage .settings-section-heading>.primary-btn {
+    height:42px;
+    padding:0 12px;
+    font-size:12px;
+  }
 }
 
 
