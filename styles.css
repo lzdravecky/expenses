@@ -675,11 +675,29 @@ html[data-theme="dark-green"] footer { color:var(--muted); }
 .theme-setting-row>span { display:grid; gap:5px; min-width:0; }
 .theme-setting-row strong { font-size:14px; }
 .theme-setting-row small { color:var(--muted); font-size:12px; line-height:1.4; }
-.theme-setting-row select {
-  width:100%; min-width:0; min-height:42px; padding:9px 34px 9px 12px;
+.theme-picker { position:relative; width:100%; min-width:0; }
+.theme-picker-trigger {
+  position:relative; width:100%; min-height:42px; padding:9px 42px 9px 12px;
   border:1px solid var(--line); border-radius:10px; background:var(--soft);
-  color:var(--ink); font:600 13px inherit; cursor:pointer;
+  color:var(--ink); font:600 13px inherit; text-align:left; cursor:pointer;
 }
+.theme-picker-trigger::after {
+  content:""; position:absolute; right:16px; top:50%; width:8px; height:8px;
+  border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor;
+  transform:translateY(-70%) rotate(45deg);
+}
+.theme-picker-menu {
+  position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0;
+  padding:5px; border:1px solid var(--line); border-radius:11px;
+  background:var(--card); box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+.theme-picker-menu button {
+  display:block; width:100%; padding:10px 11px; border:0; border-radius:7px;
+  background:transparent; color:var(--ink); font:500 13px inherit; text-align:left; cursor:pointer;
+}
+.theme-picker-menu button:hover,
+.theme-picker-menu button[aria-selected="true"] { background:var(--soft); color:var(--green); }
+.theme-select-native { display:none; }
 #settingsPage>.settings-card { padding:20px 22px; margin-bottom:12px; }
 #settingsPage>.settings-card:last-child { margin-bottom:0; }
 #settingsPage .settings-card h2 { margin-bottom:10px; }
@@ -701,13 +719,11 @@ html[data-theme="dark"] #addCategoryBtn:hover,
 html[data-theme="dark-green"] #addCategoryBtn:hover {
   background:var(--green2); border-color:var(--green2); color:#14251a;
 }
-html[data-theme="dark"] .theme-setting-row select,
-html[data-theme="dark-green"] .theme-setting-row select {
-  background:var(--soft); border-color:var(--line); color:var(--ink);
-}
+html[data-theme="dark"] .theme-picker-trigger,
+html[data-theme="dark-green"] .theme-picker-trigger { background:var(--soft); border-color:var(--line); color:var(--ink); }
 @media(max-width:600px) {
   .theme-setting-row { grid-template-columns:1fr; gap:10px; }
-  .theme-setting-row select { max-width:none; }
+  .theme-picker { max-width:none; }
   #settingsPage>.settings-card { padding:17px 18px; }
 }
 
