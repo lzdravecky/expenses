@@ -1205,6 +1205,7 @@ const syncOverviewActionButtonWidths = () => {
 syncOverviewActionButtonWidths();
 window.addEventListener('resize', syncOverviewActionButtonWidths);
 window.addEventListener('load', syncOverviewActionButtonWidths);
+if (document.fonts?.ready) document.fonts.ready.then(syncOverviewActionButtonWidths);
 
 $('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 $('#themeSelect').onchange = event => {
