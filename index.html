@@ -62,7 +62,7 @@
         <button id="acknowledgeOwnerTransferBtn" class="outline-btn" type="button">Rozumiem</button>
       </div>
       <section id="expensesPage" class="page active">
-        <div class="page-heading"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h1>Prehľad výdavkov</h1></div><button class="primary-btn" id="addExpenseBtn">＋ <span>Pridať výdavok</span></button></div>
+        <div class="page-heading"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h1>Prehľad výdavkov</h1></div><button class="primary-btn" id="addExpenseBtn">Pridať výdavok</button></div>
         <section class="overview card">
           <div class="overview-left">
             <div class="segmented" role="group" aria-label="Rozsah prehľadu"><button class="selected" data-scope="life">Život</button><button data-scope="total">Celkom</button></div>
@@ -80,7 +80,7 @@
           <p class="hint">Príjem sa rozdeľuje podľa nastavených budgetov Života, pravidelných platieb a vlastných rozdelení. Zostatok je automatický rozdiel.</p>
         </section>
 
-        <div id="categoriesPanel"><div class="section-heading"><div><p class="eyebrow">VLASTNÉ NASTAVENIA</p><h2>Kategórie a budgety</h2></div><button class="primary-btn" id="addCategoryBtn">＋ Pridať kategóriu</button></div>
+        <div id="categoriesPanel"><div class="section-heading"><div><p class="eyebrow">VLASTNÉ NASTAVENIA</p><h2>Kategórie a budgety</h2></div><button class="primary-btn" id="addCategoryBtn">Pridať kategóriu</button></div>
         <section class="category-grid" id="categoryGrid"></section></div>
 
         <div id="lifeOnlySections">
@@ -98,25 +98,33 @@
       </section>
 
       <section id="regularPage" class="page">
-        <div class="page-heading"><div><h1>Pravidelné platby</h1></div><button class="primary-btn" id="addRegularBtn">＋ Pridať platbu</button></div>
+        <div class="page-heading"><div><h1>Pravidelné platby</h1></div><button class="primary-btn" id="addRegularBtn">Pridať platbu</button></div>
         <div class="summary-strip card"><div><span>Plánované mesačne</span><strong id="regularTotal">0 €</strong></div><div><span>Počet platieb</span><strong id="regularCount">0</strong></div><div><span>Najbližšia platba</span><strong id="nextReminder">—</strong></div></div>
         <div id="regularList" class="simple-list"></div>
         
       </section>
 
-      <section id="remindersPage" class="page"><div class="page-heading"><div><h1>Termíny</h1></div><button class="primary-btn" id="addReminderBtn">＋ Pridať termín</button></div><div class="summary-strip card"><div><span>Termíny</span><strong id="reminderCount">0</strong></div></div><div id="reminderList" class="simple-list"></div></section>
+      <section id="remindersPage" class="page"><div class="page-heading"><div><h1>Termíny</h1></div><button class="primary-btn" id="addReminderBtn">Pridať termín</button></div><div class="summary-strip card"><div><span>Termíny</span><strong id="reminderCount">0</strong></div></div><div id="reminderList" class="simple-list"></div></section>
 
-      <section id="savingsPage" class="page"><div class="page-heading"><div><h1>Sporenie a investície</h1></div><button class="primary-btn" id="addSavingBtn">＋ Pridať fond</button></div><div id="savingsList" class="savings-grid"></div></section>
+      <section id="savingsPage" class="page"><div class="page-heading"><div><h1>Sporenie a investície</h1></div><button class="primary-btn" id="addSavingBtn">Pridať fond</button></div><div id="savingsList" class="savings-grid"></div></section>
 
       <section id="incomePage" class="page">
         <div class="page-heading"><div><p class="eyebrow">MESAČNÉ FINANCIE</p><h1>Príjmy</h1><p class="lead">Spravuj zdroje príjmov a rozdelenie peňazí na jednotlivé oblasti.</p></div></div>
-<section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">＋ Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
-<section class="settings-card card"><div class="settings-section-heading"><div><h2>Vlastné rozdelenia</h2><p>Pridaj si vlastné položky a nastav ich mesačné sumy. Každú môžeš upraviť alebo odstrániť.</p></div><button class="primary-btn" id="addIncomeSavingBtn" type="button">＋ Pridať rozdelenie</button></div><div id="incomeSavingsList" class="income-goals-list"></div></section><section class="settings-card card calculated-allocation-card"><div class="settings-section-heading"><div><h2>Automatické rozdelenie</h2><p>Tieto sumy sa preberajú z príslušných častí aplikácie. Zmeníš ich priamo v danom module.</p></div></div><button type="button" class="income-calculated-row" data-income-page="expenses"><span>Život – budget kategórií</span><strong id="budgetLifePreview">0 €</strong><span class="income-row-arrow">›</span></button><button type="button" class="income-calculated-row" data-income-page="regular"><span>Pravidelné platby</span><strong id="budgetRegularPreview">0 €</strong><span class="income-row-arrow">›</span></button><div class="income-calculated-row income-balance-row"><span>Zostatok</span><strong id="budgetTravelPreview">0 €</strong></div></section>
+<section class="settings-card card income-settings"><div class="settings-section-heading"><div><h2>Príjmy</h2><p>Pridaj zdroje príjmov a každý mesiac uprav ich aktuálnu sumu.</p></div><button class="primary-btn" id="addIncomeBtn">Pridať príjem</button></div><div id="incomeList" class="income-list"></div><div class="income-total-row"><span>Celkový mesačný príjem</span><strong id="incomeTotalSettings">0 €</strong></div></section>
+<section class="settings-card card"><div class="settings-section-heading"><div><h2>Vlastné rozdelenia</h2><p>Pridaj si vlastné položky a nastav ich mesačné sumy. Každú môžeš upraviť alebo odstrániť.</p></div><button class="primary-btn" id="addIncomeSavingBtn" type="button">Pridať rozdelenie</button></div><div id="incomeSavingsList" class="income-goals-list"></div></section><section class="settings-card card calculated-allocation-card"><div class="settings-section-heading"><div><h2>Automatické rozdelenie</h2><p>Tieto sumy sa preberajú z príslušných častí aplikácie. Zmeníš ich priamo v danom module.</p></div></div><button type="button" class="income-calculated-row" data-income-page="expenses"><span>Život – budget kategórií</span><strong id="budgetLifePreview">0 €</strong><span class="income-row-arrow">›</span></button><button type="button" class="income-calculated-row" data-income-page="regular"><span>Pravidelné platby</span><strong id="budgetRegularPreview">0 €</strong><span class="income-row-arrow">›</span></button><div class="income-calculated-row income-balance-row"><span>Zostatok</span><strong id="budgetTravelPreview">0 €</strong></div></section>
       </section>
 
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
-        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Vyber si vzhľad, ktorý ti najviac vyhovuje.</small></span><select id="themeSelect"><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select></label></section>
+        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Vyber si vzhľad, ktorý ti najviac vyhovuje.</small></span><div class="theme-picker" id="themePicker">
+            <button type="button" class="theme-picker-trigger" id="themePickerButton" aria-haspopup="listbox" aria-expanded="false"><span id="themePickerLabel">Svetlý</span></button>
+            <div class="theme-picker-menu hidden" id="themePickerMenu" role="listbox" aria-label="Farebný režim">
+              <button type="button" role="option" data-theme-choice="light">Svetlý</button>
+              <button type="button" role="option" data-theme-choice="dark">Dark</button>
+              <button type="button" role="option" data-theme-choice="dark-green">Dark Green</button>
+            </div>
+            <select id="themeSelect" class="theme-select-native" tabindex="-1" aria-hidden="true"><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select>
+          </div></label></section>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby</strong><small>Hypotéky, energie, predplatné a poistky</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><label class="toggle-row"><span><strong>Termíny</strong><small>Jednorazové finančné udalosti a pripomienky</small></span><input type="checkbox" id="toggleReminders" checked></label><label class="toggle-row"><span><strong>Kreditná karta</strong><small>Súhrn platieb a označenie KK v histórii výdavkov</small></span><input type="checkbox" id="toggleCreditCard" checked></label><div class="settings-actions"><span class="muted">Dáta sa ukladajú do databázy tvojej domácnosti.</span></div></section>
         <section class="settings-card card">
           <h2>Zmena hesla</h2>
