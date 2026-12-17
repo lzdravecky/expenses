@@ -1204,7 +1204,7 @@ $('#themePickerButton').onclick = () => {
   menu.classList.toggle('hidden', !opening);
   $('#themePickerButton').setAttribute('aria-expanded', String(opening));
 };
-$('#themePickerMenu [data-theme-choice]').forEach(option => {
+$$('#themePickerMenu [data-theme-choice]').forEach(option => {
   option.onclick = () => {
     const choice = option.dataset.themeChoice;
     $('#themeSelect').value = choice;
