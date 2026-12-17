@@ -1033,3 +1033,16 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #calendarMonthLabel{grid-column:2;position:static;transform:none;width:100%;min-width:0;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #calendarNext{grid-column:3}
 .calendar-head>.close-btn{grid-column:4}
+
+/* Center the remaining visible bottom navigation items as modules are disabled. */
+.bottom-nav{
+ display:flex;
+ justify-content:center;
+ align-items:stretch;
+}
+.bottom-nav .bottom-nav-btn{
+ flex:1 1 0;
+ width:100%;
+ max-width:112px;
+ min-width:0;
+}
