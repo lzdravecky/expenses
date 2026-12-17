@@ -151,7 +151,7 @@ function showAuthenticatedUser(session) {
     authMode = 'login';
     $('#authScreen').classList.remove('hidden');
     $('#authTitle').textContent = 'Prihlásenie';
-    $('#authDescription').textContent = 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
+    $('#authDescription').textContent = 'Prihlás sa do svojho účtu a maj výdavky svojej domácnosti pod kontrolou.';
     $('#authForm').classList.remove('hidden');
     $('#recoveryForm').classList.add('hidden');
     $('#authToggle').classList.remove('hidden');
@@ -200,7 +200,7 @@ function updateAuthMode() {
     ? 'Zaregistruj sa e-mailom a heslom do Expenses.'
     : forgot
       ? 'Zadaj e-mailovú adresu a pošleme ti odkaz na obnovu hesla.'
-      : 'Prihlás sa do svojho účtu a pokračuj do Expenses.';
+      : 'Prihlás sa do svojho účtu a maj výdavky svojej domácnosti pod kontrolou.';
   $('#authSubmit').textContent = registering ? 'Vytvoriť účet' : forgot ? 'Odoslať odkaz' : 'Prihlásiť sa';
   $('#authPassword').autocomplete = registering ? 'new-password' : 'current-password';
   $('#authPassword').required = !forgot;
