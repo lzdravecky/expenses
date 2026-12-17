@@ -1023,8 +1023,13 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #regularFrequency{
  appearance:none;
  -webkit-appearance:none;
- padding-right:48px;
+ padding-right:34px;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2318a66b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
  background-repeat:no-repeat!important;
- background-position:right 22px center!important;
+ background-position:right 14px center!important;
 }
+.calendar-head{position:relative;grid-template-columns:32px 1fr 32px 30px}
+#calendarPrev{grid-column:1}
+#calendarMonthLabel{grid-column:2;position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 126px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calendarNext{grid-column:3}
+.calendar-head>.close-btn{grid-column:4}
