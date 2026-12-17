@@ -1328,7 +1328,7 @@ function openCalendar(input,monthOnly=false){
 }
 function renderCalendar(){
  const names=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('sk-SK',{month:'long'}).format(new Date(2026,i,1)));
- $('#calendarMonthLabel').textContent=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(calendarViewDate);
+ $('#calendarMonthLabel').textContent=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(calendarViewDate).replace(/^./,letter=>letter.toLocaleUpperCase('sk-SK'));
  $('#calendarYearLabel').textContent=calendarViewDate.getFullYear();
  const showMonthGrid=calendarYearMode||calendarMonthOnly;
  $('#calendarYearPicker').classList.toggle('hidden',!showMonthGrid);
@@ -1454,7 +1454,7 @@ async function requestReminderPermission() {
 }
 let pendingReminderNotifyDate = '';
 function openReminderNotifyDatePicker() {
-  const initialDate = $('#reminderNotifyDate').dataset.date || getDateInput($('#reminderDate')) || localDateISO();
+  const initialDate = $('#reminderNotifyDate').dataset.date || localDateISO();
   const input = {
     dataset: { isoDate: initialDate },
     value: initialDate,
