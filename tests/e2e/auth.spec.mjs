@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { installSupabaseMock } from './helpers/supabase-mock.mjs';
 
-export function installSupabaseMock(page, { session = null, loginError = null } = {}) {
+/*
   return page.route('https://esm.sh/@supabase/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
@@ -68,7 +69,7 @@ export function installSupabaseMock(page, { session = null, loginError = null } 
       }
     `
   }));
-}
+*/
 
 test('login screen loads and displays authentication errors', async ({ page }) => {
   await installSupabaseMock(page, { loginError: 'Invalid login credentials' });
