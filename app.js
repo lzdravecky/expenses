@@ -945,10 +945,11 @@ function renderTotalBreakdown() {
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
   $$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
 }
-function openPage(page) {
+function openPage(page, scrollToTop = false) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
   $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
   requestAnimationFrame(syncOverviewActionButtonWidths);
+  if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
@@ -979,7 +980,7 @@ function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
-  $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage));
+  $('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage, true));
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
