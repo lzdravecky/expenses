@@ -101,6 +101,8 @@ let initializingSessionId = null;
 let householdId = null;
 let currentHouseholdRole = null;
 let currentUser = null;
+let householdMemberCount = 1;
+const householdMemberEmails = new Map();
 let databaseSyncQueue = Promise.resolve();
 let databaseReady = false;
 let lastSyncedState = null;
@@ -151,6 +153,8 @@ function showAuthenticatedUser(session) {
     householdId = null;
     currentHouseholdRole = null;
     currentUser = null;
+    householdMemberCount = 1;
+    householdMemberEmails.clear();
     databaseReady = false;
     passwordRecoveryInProgress = false;
     authMode = 'login';
@@ -490,7 +494,7 @@ async function reloadHouseholdFromDatabase() {
   state = {
     ...structuredClone(emptyState),
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
-    expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+    expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
     savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
     incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
@@ -629,6 +633,12 @@ async function initializeAuthenticatedApp(session) {
       const { error: settingsError } = await supabase.from('household_settings').insert({ household_id: householdId, credit_card_limit: 250, created_by: currentUser.id });
       if (settingsError) throw settingsError;
     }
+    const { data: householdMembers, error: householdMembersError } = await supabase.rpc('list_household_member_identities');
+    if (householdMembersError) throw householdMembersError;
+    householdMemberEmails.clear();
+    (householdMembers || []).forEach(member => householdMemberEmails.set(member.user_id, member.email || 'Používateľ'));
+    if (currentUser?.id && !householdMemberEmails.has(currentUser.id)) householdMemberEmails.set(currentUser.id, currentUser.email || 'Používateľ');
+    householdMemberCount = householdMembers?.length || 1;
     const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
     const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
     for (const result of results) if (result.error) throw result.error;
@@ -640,7 +650,7 @@ async function initializeAuthenticatedApp(session) {
     state = {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
-      expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
+      expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
@@ -802,6 +812,24 @@ function renderCategories() {
   if (state.categories.some(category => category.id === previousCategory)) $('#expenseCategory').value = previousCategory;
   $('#expenseCategory').disabled = state.categories.length === 0;
 }
+function openExpenseDetail(expenseId) {
+  const expense = state.expenses.find(row => row.id === expenseId);
+  if (!expense) return;
+  const category = categoryById(expense.categoryId);
+  const recordedAt = expense.createdAt ? new Date(expense.createdAt) : null;
+  const validRecordedAt = recordedAt && !Number.isNaN(recordedAt.getTime());
+  $('#expenseDetailTitle').textContent = expense.description || 'Detail výdavku';
+  $('#expenseDetailDate').textContent = formatDate(expense.date);
+  $('#expenseDetailTime').textContent = validRecordedAt
+    ? new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(recordedAt)
+    : 'Čas nie je evidovaný';
+  $('#expenseDetailDescription').textContent = expense.description || '—';
+  $('#expenseDetailCategory').textContent = category?.name || 'Bez kategórie';
+  $('#expenseDetailAmount').textContent = money(expense.amount);
+  $('#expenseDetailCreator').textContent = householdMemberEmails.get(expense.createdBy) || 'Neznámy člen';
+  showDialog('#expenseDetailDialog');
+}
+
 function renderTransactions() {
   const transactions = expensesThisMonth().sort((a, b) => {
     const dateOrder = (b.date || '').localeCompare(a.date || '');
@@ -815,12 +843,13 @@ function renderTransactions() {
   $('#showAllTransactions').textContent = showAll ? 'Zobraziť menej' : 'Zobraziť všetky ›';
   $('#transactionList').innerHTML = visibleTransactions.map(expense => {
     const category = categoryById(expense.categoryId);
+    const clickable = householdMemberCount > 1;
     return `<div class="transaction-swipe" data-expense-id="${expense.id}">
       <div class="transaction-actions">
         <button type="button" class="transaction-action-edit" data-edit-expense="${expense.id}" aria-label="Upraviť výdavok">Upraviť</button>
         <button type="button" class="transaction-action-delete" data-delete-expense="${expense.id}" aria-label="Zmazať výdavok">Zmazať</button>
       </div>
-      <div class="transaction-track">
+      <div class="transaction-track${clickable ? ' transaction-track-clickable' : ''}" ${clickable ? 'role="button" tabindex="0" aria-label="Detail výdavku: ' + esc(expense.description) + '"' : ''}>
         <div class="transaction-row">
           <span>${new Intl.DateTimeFormat('sk-SK', { day: 'numeric', month: 'numeric' }).format(new Date(expense.date + 'T12:00:00'))}</span>
           <span class="transaction-description">${esc(expense.description)} ${expense.creditCard && showCreditCard ? '<span class="cc-tag">KK</span>' : ''}</span>
@@ -854,9 +883,16 @@ function renderTransactions() {
         row.classList.remove('is-open');
       }
     });
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      row.querySelector('.transaction-track').addEventListener('click', () => {
-        $$('#transactionList .transaction-swipe.is-open').forEach(item => {
+    const track = row.querySelector('.transaction-track');
+    if (householdMemberCount > 1) {
+      const openDetail = () => openExpenseDetail(row.dataset.expenseId);
+      track.addEventListener('click', openDetail);
+      track.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(); }
+      });
+    } else if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      track.addEventListener('click', () => {
+        $('#transactionList .transaction-swipe.is-open').forEach(item => {
           if (item !== row) item.classList.remove('is-open');
         });
         row.classList.toggle('is-open');
