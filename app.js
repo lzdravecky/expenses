@@ -918,7 +918,7 @@ function renderSavings() {
   const selectedIds = selectedSavingIds().filter(id => state.savings.some(saving => saving.id === id));
   if (selectedIds.length !== selectedSavingIds().length) localStorage.setItem('expenses-selected-investments', JSON.stringify(selectedIds));
   const selectedTotal = state.savings.filter(saving => selectedIds.includes(saving.id)).reduce((sum, saving) => sum + savingTotal(saving), 0);
-  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></button><div class="saving-select-summary"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div><div class="saving-select-actions"><button type="button" class="outline-btn saving-transfer-btn" data-transfer-saving="${saving.id}">Presunúť</button><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div></div>`).join('');
+  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></button><div class="saving-select-summary"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div><div class="saving-select-actions"><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div></div>`).join('');
   const summary = selectedIds.length ? `<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>${money(selectedTotal)}</strong></div>` : '<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>0,00 €</strong></div>';
   $('#savingsList').innerHTML = (items || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>') + summary;
   $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
@@ -1072,6 +1072,12 @@ function openSavingTransfer(id) {
   updateSavingTransferDestination();
   showDialog('#savingTransferDialog');
 }
+$('#savingTransferBtn').onclick=()=>{if(editingSavingId)openSavingTransfer(editingSavingId);};
+$('#savingContributionBtn').onclick=()=>{
+ const field=$('#savingContributionAmount');
+ field.focus();
+ field.scrollIntoView({behavior:'smooth',block:'center'});
+};
 $('#savingTransferDestination').onchange = updateSavingTransferDestination;
 $('#savingWithdrawBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
@@ -1127,6 +1133,9 @@ function openSaving(id) {
   $('#savingName').value = item?.name || ''; setMoneyInput($('#savingBalance'), item?.balance); setMoneyInput($('#savingMonthly'), item?.monthly);
   $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').dataset.monthKey = monthKey(currentMonth); $('#savingContributionMonth').value = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
   $('#savingContributionAmount').value = '';
+  $('#savingActionGrid').classList.toggle('hidden', !item);
+  $('#savingTransferBtn').classList.toggle('hidden', !item);
+  $('#savingContributionBtn').classList.toggle('hidden', !item);
   $('#savingReportBtn').classList.toggle('hidden', !item);
   $('#savingWithdrawBtn').classList.toggle('hidden', !item);
   $('#savingContributionFields').classList.toggle('hidden', !item); $('#deleteSavingBtn').classList.toggle('hidden', !item); showDialog('#savingDialog');
