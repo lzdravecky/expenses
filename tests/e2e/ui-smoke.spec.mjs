@@ -14,6 +14,8 @@ async function openAuthenticatedApp(page) {
 
 test('theme picker applies all supported themes and persists the selection', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
+  await page.locator('.settings-shortcut').click();
+  await expect(page.locator('#settingsPage')).toHaveClass(/active/);
 
   await page.locator('#themePickerButton').click();
   await expect(page.locator('#themePickerMenu')).not.toHaveClass(/hidden/);
@@ -56,16 +58,16 @@ test('main module dialogs open and close without browser errors', async ({ page 
   const errors = await openAuthenticatedApp(page);
 
   const dialogChecks = [
-    { open: '#addCategoryBtn', dialog: '#categoryDialog' },
-    { open: '#addExpenseBtn', dialog: '#expenseDialog' },
-    { open: '.nav-btn[data-page="regular"]', dialog: '#regularDialog', trigger: '#addRegularBtn' },
-    { open: '.nav-btn[data-page="savings"]', dialog: '#savingDialog', trigger: '#addSavingBtn' },
-    { open: '#addIncomeBtn', dialog: '#incomeDialog' }
+    { navigate: '.settings-shortcut', open: '#addCategoryBtn', dialog: '#categoryDialog' },
+    { navigate: '.nav-btn[data-page="expenses"]', open: '#addExpenseBtn', dialog: '#expenseDialog' },
+    { navigate: '.nav-btn[data-page="regular"]', open: '#addRegularBtn', dialog: '#regularDialog' },
+    { navigate: '.nav-btn[data-page="savings"]', open: '#addSavingBtn', dialog: '#savingDialog' },
+    { navigate: '.settings-shortcut', open: '#addIncomeBtn', dialog: '#incomeDialog' }
   ];
 
   for (const item of dialogChecks) {
+    await page.locator(item.navigate).click();
     await page.locator(item.open).click();
-    if (item.trigger) await page.locator(item.trigger).click();
     await expect(page.locator(item.dialog)).toBeVisible();
     await page.locator(item.dialog + ' [data-close]').first().click();
     await expect(page.locator(item.dialog)).not.toBeVisible();
@@ -77,6 +79,11 @@ test('main module dialogs open and close without browser errors', async ({ page 
 test('calendar month picker switches to month selection and returns to day selection', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
 
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await page.locator('#savingsList [data-edit-saving="saving-1"]').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await page.locator('#savingContributionBtn').click();
+  await expect(page.locator('#savingContributionDialog')).toBeVisible();
   await page.locator('#savingContributionMonth').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await page.locator('#calendarMonthLabel').click();
