@@ -25,9 +25,11 @@ test('theme picker applies all supported themes and persists the selection', asy
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark-green');
-  await page.locator('#themeSelect').selectOption('dark');
+  await page.locator('#themePickerButton').click();
+  await page.locator('#themePickerMenu [data-theme-choice="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.locator('#themeSelect').selectOption('light');
+  await page.locator('#themePickerButton').click();
+  await page.locator('#themePickerMenu [data-theme-choice="light"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   expect(errors).toEqual([]);
@@ -58,7 +60,7 @@ test('main module dialogs open and close without browser errors', async ({ page 
   const errors = await openAuthenticatedApp(page);
 
   const dialogChecks = [
-    { navigate: '.nav-btn[data-page="expenses"]', open: '#addCategoryBtn', dialog: '#categoryDialog' },
+    { navigate: '.settings-shortcut', open: '#addCategoryBtn', dialog: '#categoryDialog' },
     { navigate: '.nav-btn[data-page="expenses"]', open: '#addExpenseBtn', dialog: '#expenseDialog' },
     { navigate: '.nav-btn[data-page="regular"]', open: '#addRegularBtn', dialog: '#regularDialog' },
     { navigate: '.nav-btn[data-page="savings"]', open: '#addSavingBtn', dialog: '#savingDialog' },
