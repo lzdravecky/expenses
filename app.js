@@ -1065,6 +1065,7 @@ function openSavingTransfer(id) {
   transferringSavingId = id;
   $('#savingTransferSource').textContent = 'Z fondu ' + source.name + ' · dostupné ' + money(savingTotal(source));
   $('#savingTransferAmount').value = '';
+  $('#savingTransferError').textContent = '';
   $('#savingTransferNewName').value = '';
   $('#savingTransferDestination').innerHTML = state.savings.filter(row => row.id !== id).map(row => '<option value="' + esc(row.id) + '">' + esc(row.name) + '</option>').join('') + '<option value="__new__">＋ Vytvoriť nový fond / cieľ</option>';
   if (!state.savings.some(row => row.id !== id)) $('#savingTransferDestination').value = '__new__';
@@ -1078,7 +1079,8 @@ $('#savingTransferForm').onsubmit = event => {
   const amount = Math.round((Number($('#savingTransferAmount').value) || 0) * 100) / 100;
   const destinationValue = $('#savingTransferDestination').value;
   const newName = $('#savingTransferNewName').value.trim();
-  if (!source || !Number.isFinite(amount) || amount <= 0 || amount > savingTotal(source) + 0.000001) { alert('Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.'); return; }
+  if (!source || !Number.isFinite(amount) || amount <= 0 || amount > savingTotal(source) + 0.000001) { $('#savingTransferError').textContent = 'Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.'; return; }
+  $('#savingTransferError').textContent = '';
   if (destinationValue === '__new__' && !newName) return;
   const destination = destinationValue === '__new__' ? null : state.savings.find(row => row.id === destinationValue);
   if (destinationValue !== '__new__' && !destination) return;
