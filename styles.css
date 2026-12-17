@@ -989,21 +989,25 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #savingContributionMonth{box-sizing:border-box;width:100%;min-width:0;padding-left:9px;padding-right:9px;font-size:14px;letter-spacing:-.2px}
 @media(max-width:380px){#savingContributionFields .form-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}#savingContributionMonth{font-size:13px;padding-left:7px;padding-right:7px}}
 
-/* Unified action button sizing on the Expenses overview */
+/* One fixed size for the main action buttons on Expenses and Income pages. */
 #expensesPage #addExpenseBtn,
-#expensesPage #addCategoryBtn {
+#expensesPage #addCategoryBtn,
+#incomePage #addIncomeBtn,
+#incomePage #addIncomeSavingBtn {
   box-sizing: border-box;
+  width: 116px !important;
   height: 42px;
   min-height: 42px;
-  padding: 0 17px;
-  font-size: 14px;
+  padding: 0 10px;
+  font-size: 12px;
   line-height: 1;
 }
-@media (max-width: 720px) {
+@media (min-width: 721px) {
   #expensesPage #addExpenseBtn,
-  #expensesPage #addCategoryBtn {
+  #expensesPage #addCategoryBtn,
+  #incomePage #addIncomeBtn,
+  #incomePage #addIncomeSavingBtn {
     height: 42px;
-    padding: 0 12px;
-    font-size: 12px;
+    font-size: 14px;
   }
 }
