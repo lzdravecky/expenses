@@ -1028,8 +1028,8 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
  background-repeat:no-repeat!important;
  background-position:right 14px center!important;
 }
-.calendar-head{position:relative;grid-template-columns:32px 1fr 32px 30px}
+.calendar-head{display:grid;grid-template-columns:32px minmax(0,1fr) 32px 30px;align-items:center;gap:8px}
 #calendarPrev{grid-column:1}
-#calendarMonthLabel{grid-column:2;position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 126px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calendarMonthLabel{grid-column:2;position:static;transform:none;width:100%;min-width:0;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #calendarNext{grid-column:3}
 .calendar-head>.close-btn{grid-column:4}
