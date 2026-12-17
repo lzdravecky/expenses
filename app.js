@@ -1194,9 +1194,12 @@ $('#showAllTransactions').onclick = () => {
 };
 const syncOverviewActionButtonWidths = () => {
   const referenceButton = $('#addExpenseBtn');
-  const targetButton = $('#addCategoryBtn');
-  if (!referenceButton || !targetButton || !referenceButton.getClientRects().length) return;
-  targetButton.style.width = `${referenceButton.getBoundingClientRect().width}px`;
+  if (!referenceButton || !referenceButton.getClientRects().length) return;
+  const width = `${referenceButton.getBoundingClientRect().width}px`;
+  ['#addCategoryBtn', '#addIncomeBtn', '#addIncomeSavingBtn'].forEach(selector => {
+    const button = $(selector);
+    if (button) button.style.width = width;
+  });
 };
 syncOverviewActionButtonWidths();
 window.addEventListener('resize', syncOverviewActionButtonWidths);
