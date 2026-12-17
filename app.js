@@ -22,7 +22,7 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
   if (selector && selector.value !== selectedTheme) selector.value = selectedTheme;
   const label = $('#themePickerLabel');
   if (label) label.textContent = selectedTheme === 'dark-green' ? 'Dark Green' : selectedTheme === 'dark' ? 'Dark' : 'Svetlý';
-  $('#themePickerMenu [data-theme-choice]').forEach(option => {
+  $$('#themePickerMenu [data-theme-choice]').forEach(option => {
     option.setAttribute('aria-selected', String(option.dataset.themeChoice === selectedTheme));
   });
 }
