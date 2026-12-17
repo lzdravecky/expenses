@@ -978,3 +978,34 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 .report-current strong{font-size:20px;color:var(--green);white-space:nowrap}
 #savingWithdrawDialog .auth-message:empty{display:none}
 #savingEntryDialog .saving-entry-detail>div.hidden{display:none}
+
+/* Savings modal: compact balance summary and four equal action tiles */
+#savingDialog .saving-current-status{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:18px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;
+ background:var(--soft);color:var(--ink)
+}
+#savingDialog .saving-current-status span{font-size:13px;color:var(--muted)}
+#savingDialog .saving-current-status strong{font-size:21px;color:var(--green);white-space:nowrap}
+#savingDialog .saving-action-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:18px
+}
+#savingDialog .saving-action-btn{
+ min-width:0;min-height:88px;padding:12px 5px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
+ border-radius:14px;background:var(--soft);color:var(--ink);font:600 13px inherit;cursor:pointer
+}
+#savingDialog .saving-action-btn:hover{border-color:var(--green);background:var(--soft)}
+#savingDialog .saving-action-icon{font-size:27px;line-height:1;color:var(--green);font-weight:500}
+#savingDialog .saving-modal-foot{justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#savingDialog .saving-modal-foot .danger-btn{min-width:110px}
+#savingDialog .saving-modal-foot .primary-btn{min-width:110px}
+@media(max-width:390px){
+ #savingDialog .modal form{padding:20px}
+ #savingDialog .saving-action-grid{gap:7px}
+ #savingDialog .saving-action-btn{min-height:80px;font-size:12px;padding:10px 3px}
+ #savingDialog .saving-action-icon{font-size:24px}
+ #savingDialog .saving-current-status{padding:13px}
+ #savingDialog .saving-current-status span{font-size:12px}
+ #savingDialog .saving-current-status strong{font-size:19px}
+}
