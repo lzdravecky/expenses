@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script>
     (() => {
       const choice = localStorage.getItem('expenses-theme') || 'light';
@@ -30,9 +31,8 @@
   <section id="authScreen" class="auth-screen hidden" aria-labelledby="authTitle">
     <div class="auth-card">
       <div class="auth-brand"><span class="brand-mark">€</span><span>Expenses</span></div>
-      <p class="eyebrow">SPOLOČNÁ DOMÁCNOSŤ</p>
       <h1 id="authTitle">Prihlásenie</h1>
-      <p id="authDescription" class="auth-description">Prihlás sa do svojho účtu a pokračuj do Expenses.</p>
+      <p id="authDescription" class="auth-description">Prihlás sa do svojho účtu a maj výdavky svojej domácnosti pod kontrolou.</p>
       <form id="authForm">
         <label for="authEmail">E-mail<input id="authEmail" type="email" autocomplete="email" required></label>
         <label for="authPassword">Heslo<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
