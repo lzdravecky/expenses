@@ -991,20 +991,20 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:18px
 }
 #savingDialog .saving-action-btn{
- min-width:0;min-height:88px;padding:12px 5px;display:flex;flex-direction:column;
- align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
+ min-width:0;min-height:66px;padding:7px 5px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);
  border-radius:14px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer
 }
 #savingDialog .saving-action-btn:hover{border-color:var(--green);background:var(--soft)}
-#savingDialog .saving-action-icon{font-size:27px;line-height:1;color:var(--green);font-weight:500}
+#savingDialog .saving-action-icon{font-size:23px;line-height:1;color:var(--green);font-weight:500}
 #savingDialog .saving-modal-foot{justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #savingDialog .saving-modal-foot .danger-btn{min-width:110px}
 #savingDialog .saving-modal-foot .primary-btn{min-width:110px}
 @media(max-width:390px){
  #savingDialog form{padding:20px}
  #savingDialog .saving-action-grid{gap:7px}
- #savingDialog .saving-action-btn{min-height:80px;font-size:12px;padding:10px 3px}
- #savingDialog .saving-action-icon{font-size:24px}
+ #savingDialog .saving-action-btn{min-height:62px;font-size:12px;padding:7px 3px}
+ #savingDialog .saving-action-icon{font-size:21px}
  #savingDialog .saving-current-status{padding:13px}
  #savingDialog .saving-current-status span{font-size:12px}
  #savingDialog .saving-current-status strong{font-size:19px}
