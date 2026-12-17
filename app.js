@@ -1347,14 +1347,14 @@ $('#savingReportBtn').onclick=()=>{
  let visibleCount=pageSize;
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
  const renderEntries=()=>{
-  const rows=entries.slice(0,visibleCount).map(e=>'<button type="button" class="report-row report-row-button" data-saving-entry="'+esc(e.id)+'"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></button>').join('');
+  const rows=entries.slice(0,visibleCount).map(e=>'<button type="button" class="report-row report-row-button" data-saving-entry="'+esc(e.id)+'"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : e.type === 'withdrawal' ? 'Výber' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></button>').join('');
   const more=visibleCount<entries.length?'<div class="report-more"><button type="button" class="outline-btn" id="savingReportShowMore">Zobraziť ďalšie</button></div>':'';
   $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ nemáš žiadne pohyby.</p>')+more+'<div class="report-total"><span>Počet pohybov: '+entries.length+'</span></div><div class="report-current"><span>Aktuálny stav</span><strong>'+money(savingTotal(saving))+'</strong></div>';
   $$('#savingReportContent [data-saving-entry]').forEach(button=>button.onclick=()=>{
    const entry=entries.find(item=>item.id===button.dataset.savingEntry);if(!entry)return;
    const isTransfer=entry.type==='transfer';
    const isWithdrawal=entry.type==='withdrawal';
-   const related=entry.relatedSavingId?state.savings.find(item=>item.id===entry.relatedSavingId):null;
+   const related=entry.relatedSavingId?state.savings.find(item=>item.id===entry.relatedSavingId):state.savings.find(item=>item.id!==saving.id&&(item.contributions||[]).some(other=>other.type==='transfer'&&other.createdAt&&other.createdAt===entry.createdAt&&Math.abs(Number(other.amount)+Number(entry.amount))<0.000001));
    $('#savingEntryTitle').textContent=isTransfer?'Detail presunu':isWithdrawal?'Detail výberu':'Detail vkladu';
    $('#savingEntryType').textContent=isTransfer?'Presun medzi fondmi':isWithdrawal?'Výber':'Vklad';
    $('#savingEntryAmount').textContent=money(entry.amount);
