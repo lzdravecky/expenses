@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installSupabaseMock } from './auth.spec.mjs';
+import { installSupabaseMock } from './helpers/supabase-mock.mjs';
 
 async function openAuthenticatedApp(page) {
   await installSupabaseMock(page, {
