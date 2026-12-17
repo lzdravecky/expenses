@@ -101,21 +101,23 @@ test('savings can transfer money to another fund or create a new goal', async ({
   });
   await page.locator('.nav-btn[data-page="savings"]').click();
   const savings = page.locator('#savingsList');
-  await savings.locator('[data-transfer-saving="saving-1"]').click();
+  await savings.locator('[data-edit-saving="saving-1"]').click();
+  await page.locator('#savingTransferBtn').click();
   await expect(page.locator('#savingTransferDialog')).toBeVisible();
   await page.locator('#savingTransferDestination').selectOption('saving-2');
   await page.locator('#savingTransferAmount').fill('250');
   await page.locator('#savingTransferForm button[type="submit"]').click();
   await expect(page.locator('#savingTransferDialog')).not.toBeVisible();
-  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('750,00 €');
-  await expect(savings.locator('[data-edit-saving="saving-2"] .right-side strong')).toHaveText('3 050,00 €');
-  await savings.locator('[data-transfer-saving="saving-1"]').click();
+  await expect(savings.locator('.saving-select-row:has([data-edit-saving="saving-1"]) .saving-select-summary strong')).toHaveText('750,00 €');
+  await expect(savings.locator('.saving-select-row:has([data-edit-saving="saving-2"]) .saving-select-summary strong')).toHaveText('3 050,00 €');
+  await savings.locator('[data-edit-saving="saving-1"]').click();
+  await page.locator('#savingTransferBtn').click();
   await page.locator('#savingTransferDestination').selectOption('__new__');
   await page.locator('#savingTransferNewName').fill('Nové auto');
   await page.locator('#savingTransferAmount').fill('100');
   await page.locator('#savingTransferForm button[type="submit"]').click();
   await expect(savings.locator('[data-edit-saving]')).toHaveCount(3);
-  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('650,00 €');
+  await expect(savings.locator('.saving-select-row:has([data-edit-saving="saving-1"]) .saving-select-summary strong')).toHaveText('650,00 €');
   await expect(savings).toContainText('Nové auto');
 });
 test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
@@ -183,4 +185,17 @@ test('authenticated app initializes and savings checkboxes update the total', as
   await expect(page.locator('#expenseDialog')).not.toBeVisible();
 
   expect(pageErrors).toEqual([]);
+});
+
+
+test('password reset screen provides a return to login action', async ({ page }) => {
+  await installSupabaseMock(page);
+  await page.goto('/');
+  await expect(page.locator('#authTitle')).toHaveText('Prihlásenie');
+  await page.locator('#forgotPasswordBtn').click();
+  await expect(page.locator('#authTitle')).toHaveText('Obnova hesla');
+  await expect(page.locator('#authBackToLoginBtn')).toBeVisible();
+  await page.locator('#authBackToLoginBtn').click();
+  await expect(page.locator('#authTitle')).toHaveText('Prihlásenie');
+  await expect(page.locator('#authPassword')).toBeVisible();
 });

@@ -20,6 +20,11 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
   if (themeColor) themeColor.content = selectedTheme === 'dark' ? '#0b0f14' : selectedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
   const selector = $('#themeSelect');
   if (selector && selector.value !== selectedTheme) selector.value = selectedTheme;
+  const label = $('#themePickerLabel');
+  if (label) label.textContent = selectedTheme === 'dark-green' ? 'Dark Green' : selectedTheme === 'dark' ? 'Dark' : 'Svetlý';
+  $$('#themePickerMenu [data-theme-choice]').forEach(option => {
+    option.setAttribute('aria-selected', String(option.dataset.themeChoice === selectedTheme));
+  });
 }
 applyTheme();
 
@@ -207,6 +212,7 @@ function updateAuthMode() {
   $('#authPassword').disabled = forgot;
   $('#authToggle').classList.toggle('hidden', forgot);
   $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
+  $('#authBackToLoginBtn').classList.toggle('hidden', !forgot);
   $('#authToggle').textContent = registering
     ? 'Už máš účet? Prihlás sa'
     : 'Nemáš účet? Zaregistruj sa';
@@ -220,6 +226,11 @@ $('#authToggle').addEventListener('click', () => {
 
 $('#forgotPasswordBtn').addEventListener('click', () => {
   authMode = 'forgot';
+  updateAuthMode();
+});
+
+$('#authBackToLoginBtn').addEventListener('click', () => {
+  authMode = 'login';
   updateAuthMode();
 });
 
@@ -423,7 +434,7 @@ function databaseRowsFromState(source) {
     expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
     regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
-    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution' }))),
+    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined, note: row.note || '', related_saving_id: row.relatedSavingId || null }))),
     incomes: source.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 })),
     allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
   };
@@ -481,7 +492,7 @@ async function reloadHouseholdFromDatabase() {
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution' })) })),
+    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
     incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -631,7 +642,7 @@ async function initializeAuthenticatedApp(session) {
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution' })) })),
+      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -886,7 +897,7 @@ function renderRegular() {
     });
   const upcoming = sortedItems.find(row => row.nextDate);
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
-  $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small>${item.include ? money(Number(item.amount) / (item.frequency === 'Ročne' ? 12 : item.frequency === 'Štvrťročne' ? 3 : 1)) + ' / mesiac v Celkom' : 'Len evidencia'}</small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => `<button type="button" class="simple-item simple-item-button" data-edit-regular="${item.id}"><div><strong>${esc(item.name)}</strong><small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small></div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><small></small></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
 }
 function renderReminders() {
@@ -896,7 +907,6 @@ function renderReminders() {
     if (!b.date) return -1;
     return a.date.localeCompare(b.date);
   });
-  $('#reminderCount').textContent = items.length;
   $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
@@ -914,7 +924,7 @@ function renderSavings() {
   const selectedIds = selectedSavingIds().filter(id => state.savings.some(saving => saving.id === id));
   if (selectedIds.length !== selectedSavingIds().length) localStorage.setItem('expenses-selected-investments', JSON.stringify(selectedIds));
   const selectedTotal = state.savings.filter(saving => selectedIds.includes(saving.id)).reduce((sum, saving) => sum + savingTotal(saving), 0);
-  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><div><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></div><div class="right-side"><strong>${money(savingTotal(saving))}</strong><small>Aktuálny stav</small></div></button><button type="button" class="outline-btn saving-transfer-btn" data-transfer-saving="${saving.id}">Presunúť</button><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div>`).join('');
+  const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></button><div class="saving-select-summary"><strong>${money(savingTotal(saving))}</strong></div><div class="saving-select-actions"><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div></div>`).join('');
   const summary = selectedIds.length ? `<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>${money(selectedTotal)}</strong></div>` : '<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>0,00 €</strong></div>';
   $('#savingsList').innerHTML = (items || '<p class="hint">Zatiaľ nemáš vytvorené fondy.</p>') + summary;
   $$('#savingsList [data-edit-saving]').forEach(button => button.onclick = () => openSaving(button.dataset.editSaving));
@@ -941,9 +951,11 @@ function renderTotalBreakdown() {
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
   $$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage));
 }
-function openPage(page) {
+function openPage(page, scrollToTop = false) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
   $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  requestAnimationFrame(syncOverviewActionButtonWidths);
+  if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
@@ -974,7 +986,7 @@ function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
-  $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage));
+  $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage, true));
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
@@ -1060,30 +1072,83 @@ function openSavingTransfer(id) {
   transferringSavingId = id;
   $('#savingTransferSource').textContent = 'Z fondu ' + source.name + ' · dostupné ' + money(savingTotal(source));
   $('#savingTransferAmount').value = '';
+  $('#savingTransferError').textContent = '';
   $('#savingTransferNewName').value = '';
   $('#savingTransferDestination').innerHTML = state.savings.filter(row => row.id !== id).map(row => '<option value="' + esc(row.id) + '">' + esc(row.name) + '</option>').join('') + '<option value="__new__">＋ Vytvoriť nový fond / cieľ</option>';
   if (!state.savings.some(row => row.id !== id)) $('#savingTransferDestination').value = '__new__';
   updateSavingTransferDestination();
   showDialog('#savingTransferDialog');
 }
+$('#savingTransferBtn').onclick=()=>{if(editingSavingId)openSavingTransfer(editingSavingId);};
+$('#savingContributionBtn').onclick=()=>{
+ const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
+ const input=$('#savingContributionMonth');
+ input.dataset.monthKey=monthKey(currentMonth);
+ input.value=monthName(currentMonth).replace(/^./,letter=>letter.toLocaleUpperCase('sk-SK'));
+ $('#savingContributionSource').textContent='Fond: '+saving.name;
+ $('#savingContributionAmount').value='';
+ $('#savingContributionError').textContent='';
+ showDialog('#savingContributionDialog');
+};
+$('#savingContributionForm').onsubmit=event=>{
+ event.preventDefault();
+ const saving=state.savings.find(row=>row.id===editingSavingId);
+ const month=$('#savingContributionMonth').dataset.monthKey||'';
+ const amount=Math.round((Number($('#savingContributionAmount').value)||0)*100)/100;
+ if(!saving||!/^\d{4}-\d{2}$/.test(month)||!Number.isFinite(amount)||amount<=0){
+  $('#savingContributionError').textContent='Vyber mesiac a zadaj platnú sumu vkladu.';
+  return;
+ }
+ saving.contributions ||= [];
+ saving.contributions.push({id:uid(),month,amount,type:'contribution',createdAt:new Date().toISOString()});
+ closeDialogs();
+ save();
+};
 $('#savingTransferDestination').onchange = updateSavingTransferDestination;
+$('#savingWithdrawBtn').onclick=()=>{
+ const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
+ $('#savingWithdrawSource').textContent='Z fondu '+saving.name+' · dostupné '+money(savingTotal(saving));
+ $('#savingWithdrawAmount').value='';
+ $('#savingWithdrawPurpose').value='';
+ $('#savingWithdrawError').textContent='';
+ showDialog('#savingWithdrawDialog');
+};
+$('#savingWithdrawForm').onsubmit=event=>{
+ event.preventDefault();
+ const saving=state.savings.find(row=>row.id===editingSavingId);
+ const amount=Math.round((Number($('#savingWithdrawAmount').value)||0)*100)/100;
+ const purpose=$('#savingWithdrawPurpose').value.trim();
+ if(!saving||!Number.isFinite(amount)||amount<=0||amount>savingTotal(saving)+0.000001){
+  $('#savingWithdrawError').textContent='Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.';
+  return;
+ }
+ if(!purpose){$('#savingWithdrawError').textContent='Doplň účel výberu.';return;}
+ saving.contributions ||= [];
+ saving.contributions.push({id:uid(),month:monthKey(currentMonth),amount:-amount,type:'withdrawal',note:purpose,createdAt:new Date().toISOString()});
+ $('#savingWithdrawError').textContent='';
+ closeDialogs();
+ save();
+};
+
 $('#savingTransferForm').onsubmit = event => {
   event.preventDefault();
   const source = state.savings.find(row => row.id === transferringSavingId);
   const amount = Math.round((Number($('#savingTransferAmount').value) || 0) * 100) / 100;
   const destinationValue = $('#savingTransferDestination').value;
   const newName = $('#savingTransferNewName').value.trim();
-  if (!source || !Number.isFinite(amount) || amount <= 0 || amount > savingTotal(source) + 0.000001) { alert('Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.'); return; }
+  if (!source || !Number.isFinite(amount) || amount <= 0 || amount > savingTotal(source) + 0.000001) { $('#savingTransferError').textContent = 'Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.'; return; }
+  $('#savingTransferError').textContent = '';
   if (destinationValue === '__new__' && !newName) return;
   const destination = destinationValue === '__new__' ? null : state.savings.find(row => row.id === destinationValue);
   if (destinationValue !== '__new__' && !destination) return;
   const month = monthKey(currentMonth);
   source.contributions ||= [];
-  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer' });
+  const createdAt = new Date().toISOString();
   let target = destination;
   if (!target) { target = { id: uid(), name: newName, balance: 0, monthly: 0, contributions: [] }; state.savings.push(target); }
   target.contributions ||= [];
-  target.contributions.push({ id: uid(), month, amount, type: 'transfer' });
+  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer', createdAt, relatedSavingId: target.id });
+  target.contributions.push({ id: uid(), month, amount, type: 'transfer', createdAt, relatedSavingId: source.id });
   transferringSavingId = null;
   closeDialogs();
   save();
@@ -1092,9 +1157,12 @@ function openSaving(id) {
   editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
   $('#savingName').value = item?.name || ''; setMoneyInput($('#savingBalance'), item?.balance); setMoneyInput($('#savingMonthly'), item?.monthly);
-  $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').dataset.monthKey = monthKey(currentMonth); $('#savingContributionMonth').value = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
-  $('#savingContributionAmount').value = '';
+  $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0);
+  $('#savingActionGrid').classList.toggle('hidden', !item);
+  $('#savingTransferBtn').classList.toggle('hidden', !item);
+  $('#savingContributionBtn').classList.toggle('hidden', !item);
   $('#savingReportBtn').classList.toggle('hidden', !item);
+  $('#savingWithdrawBtn').classList.toggle('hidden', !item);
   $('#savingContributionFields').classList.toggle('hidden', !item); $('#deleteSavingBtn').classList.toggle('hidden', !item); showDialog('#savingDialog');
 }
 $('#addRegularBtn').onclick = () => openRegular();
@@ -1162,7 +1230,7 @@ $('#regularForm').onsubmit = event => {
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
-  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount }); }
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; }
   else state.savings.push({ id: uid(), ...item, contributions: [] });
   editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -1187,12 +1255,48 @@ $('#showAllTransactions').onclick = () => {
   $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
   renderTransactions();
 };
+const syncOverviewActionButtonWidths = () => {
+  const referenceButton = $('#addExpenseBtn');
+  if (!referenceButton || !referenceButton.getClientRects().length) return;
+  const width = `${referenceButton.getBoundingClientRect().width}px`;
+  ['#addCategoryBtn', '#addIncomeBtn', '#addIncomeSavingBtn'].forEach(selector => {
+    const button = $(selector);
+    if (button) button.style.width = width;
+  });
+};
+syncOverviewActionButtonWidths();
+window.addEventListener('resize', syncOverviewActionButtonWidths);
+window.addEventListener('load', syncOverviewActionButtonWidths);
+if (document.fonts?.ready) document.fonts.ready.then(syncOverviewActionButtonWidths);
+
 $('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 $('#themeSelect').onchange = event => {
   const choice = event.target.value;
   localStorage.setItem(THEME_STORAGE_KEY, choice);
   applyTheme(choice);
 };
+$('#themePickerButton').onclick = () => {
+  const menu = $('#themePickerMenu');
+  const opening = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !opening);
+  $('#themePickerButton').setAttribute('aria-expanded', String(opening));
+};
+$$('#themePickerMenu [data-theme-choice]').forEach(option => {
+  option.onclick = () => {
+    const choice = option.dataset.themeChoice;
+    $('#themeSelect').value = choice;
+    localStorage.setItem(THEME_STORAGE_KEY, choice);
+    applyTheme(choice);
+    $('#themePickerMenu').classList.add('hidden');
+    $('#themePickerButton').setAttribute('aria-expanded', 'false');
+  };
+});
+document.addEventListener('click', event => {
+  if (!$('#themePicker')?.contains(event.target)) {
+    $('#themePickerMenu')?.classList.add('hidden');
+    $('#themePickerButton')?.setAttribute('aria-expanded', 'false');
+  }
+});
 
 $('#togglePasswordFields').addEventListener('click', () => {
   const fields = $('#passwordFields');
@@ -1231,7 +1335,7 @@ function openCalendar(input,monthOnly=false){
 }
 function renderCalendar(){
  const names=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('sk-SK',{month:'long'}).format(new Date(2026,i,1)));
- $('#calendarMonthLabel').textContent=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(calendarViewDate);
+ $('#calendarMonthLabel').textContent=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(calendarViewDate).replace(/^./,letter=>letter.toLocaleUpperCase('sk-SK'));
  $('#calendarYearLabel').textContent=calendarViewDate.getFullYear();
  const showMonthGrid=calendarYearMode||calendarMonthOnly;
  $('#calendarYearPicker').classList.toggle('hidden',!showMonthGrid);
@@ -1266,9 +1370,41 @@ function openMonthPicker(){
 }
 $('#savingReportBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
- const entries=[...(saving.contributions||[])].sort((a,b)=>a.month.localeCompare(b.month));
+ const entries=[...(saving.contributions||[])].sort((a,b)=>{
+  const at=Date.parse(a.createdAt||''), bt=Date.parse(b.createdAt||'');
+  if(Number.isFinite(at)&&Number.isFinite(bt)) return bt-at;
+  if(Number.isFinite(at)) return -1;
+  if(Number.isFinite(bt)) return 1;
+  return b.month.localeCompare(a.month);
+ });
+ const pageSize=6;
+ let visibleCount=pageSize;
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
- $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(entries.map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('')||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+ const renderEntries=()=>{
+  const rows=entries.slice(0,visibleCount).map(e=>'<button type="button" class="report-row report-row-button" data-saving-entry="'+esc(e.id)+'"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : e.type === 'withdrawal' ? 'Výber' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></button>').join('');
+  const more=visibleCount<entries.length?'<div class="report-more"><button type="button" class="outline-btn" id="savingReportShowMore">Zobraziť ďalšie</button></div>':'';
+  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ nemáš žiadne pohyby.</p>')+more+'<div class="report-total"><span>Počet pohybov: '+entries.length+'</span></div><div class="report-current"><span>Aktuálny stav</span><strong>'+money(savingTotal(saving))+'</strong></div>';
+  $$('#savingReportContent [data-saving-entry]').forEach(button=>button.onclick=()=>{
+   const entry=entries.find(item=>item.id===button.dataset.savingEntry);if(!entry)return;
+   const isTransfer=entry.type==='transfer';
+   const isWithdrawal=entry.type==='withdrawal';
+   const related=entry.relatedSavingId?state.savings.find(item=>item.id===entry.relatedSavingId):state.savings.find(item=>item.id!==saving.id&&(item.contributions||[]).some(other=>other.type==='transfer'&&other.createdAt&&other.createdAt===entry.createdAt&&Math.abs(Number(other.amount)+Number(entry.amount))<0.000001));
+   $('#savingEntryTitle').textContent=isTransfer?'Detail presunu':isWithdrawal?'Detail výberu':'Detail vkladu';
+   $('#savingEntryType').textContent=isTransfer?'Presun medzi fondmi':isWithdrawal?'Výber':'Vklad';
+   $('#savingEntryAmount').textContent=money(entry.amount);
+   $('#savingEntryDate').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(entry.createdAt)):'Dátum nie je evidovaný';
+   $('#savingEntryTime').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{hour:'2-digit',minute:'2-digit'}).format(new Date(entry.createdAt)):'Čas nie je evidovaný';
+   $('#savingEntryRelatedWrap').classList.toggle('hidden',!isTransfer);
+   $('#savingEntryRelatedLabel').textContent=entry.amount<0?'Presunuté do fondu':'Presunuté z fondu';
+   $('#savingEntryRelated').textContent=related?.name||'Názov fondu nie je dostupný';
+   $('#savingEntryPurposeWrap').classList.toggle('hidden',!isWithdrawal);
+   $('#savingEntryPurpose').textContent=entry.note||'Účel nie je evidovaný';
+   showDialog('#savingEntryDialog');
+  });
+  const showMore=$('#savingReportShowMore');
+  if(showMore) showMore.onclick=()=>{visibleCount=Math.min(visibleCount+pageSize,entries.length);renderEntries();};
+ };
+ renderEntries();
  showDialog('#savingReportDialog');
 };
 $('#addIncomeSavingBtn').onclick=()=>openAllocation();
@@ -1325,7 +1461,7 @@ async function requestReminderPermission() {
 }
 let pendingReminderNotifyDate = '';
 function openReminderNotifyDatePicker() {
-  const initialDate = $('#reminderNotifyDate').dataset.date || getDateInput($('#reminderDate')) || localDateISO();
+  const initialDate = $('#reminderNotifyDate').dataset.date || localDateISO();
   const input = {
     dataset: { isoDate: initialDate },
     value: initialDate,

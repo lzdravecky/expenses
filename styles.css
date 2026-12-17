@@ -131,7 +131,7 @@
 .category-card-clickable:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .category-card-clickable .category-top{margin-bottom:15px}
 
-.date-input{cursor:pointer}.calendar-modal{width:min(360px,calc(100% - 28px));overflow:visible}.calendar-content,.modal-report{padding:20px}.calendar-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}.calendar-head>button:not(.close-btn),.calendar-year-nav button{border:0;background:var(--soft);color:var(--green);border-radius:9px;width:34px;height:34px;font-size:22px;cursor:pointer}.calendar-head .calendar-month-label{flex:1;width:auto;background:transparent;color:var(--ink);font-size:16px;font-weight:800}.calendar-head .close-btn{margin-left:auto;flex:0 0 32px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calendar-weekdays{color:var(--muted);font-size:11px;margin-bottom:8px}.calendar-days button,.calendar-month-grid button{border:0;background:transparent;border-radius:10px;min-height:38px;font:inherit;color:var(--ink);cursor:pointer}.calendar-days button:hover,.calendar-month-grid button:hover{background:var(--soft)}.calendar-days button.selected,.calendar-month-grid button.selected{background:var(--green);color:white;font-weight:800}.calendar-days button.muted-day{color:#b4beb7}.calendar-year-picker{border-top:1px solid var(--line);padding-top:12px}.calendar-year-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.calendar-year-nav button{width:30px;height:30px}.calendar-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.calendar-month-grid button{min-height:42px}.income-goals-list{display:grid;gap:8px;margin:12px 0}.income-goal-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.income-goal-row strong{color:var(--green)}.modal-report{padding:24px}.report-opening{padding:14px;background:var(--soft);border-radius:12px;margin-bottom:14px}.report-opening strong{display:block;font-size:20px;color:var(--green);margin-top:4px}.report-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.report-total{display:flex;justify-content:space-between;padding-top:14px;font-weight:800}
+.date-input{cursor:pointer}.calendar-modal{width:min(360px,calc(100% - 28px));overflow:visible}.calendar-content,.modal-report{padding:20px}.calendar-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}.calendar-head>button:not(.close-btn),.calendar-year-nav button{border:0;background:var(--soft);color:var(--green);border-radius:9px;width:34px;height:34px;font-size:22px;cursor:pointer}.calendar-head .calendar-month-label{flex:1;width:auto;background:transparent;color:var(--ink);font-size:16px;font-weight:800}.calendar-head .close-btn{margin-left:auto;flex:0 0 32px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calendar-weekdays{color:var(--muted);font-size:11px;margin-bottom:8px}.calendar-days button,.calendar-month-grid button{border:0;background:transparent;border-radius:10px;min-height:38px;font:inherit;color:var(--ink);cursor:pointer}.calendar-days button:hover,.calendar-month-grid button:hover{background:var(--soft)}.calendar-days button.selected,.calendar-month-grid button.selected{background:var(--green);color:white;font-weight:800}.calendar-days button.muted-day{color:#b4beb7}.calendar-year-picker{border-top:1px solid var(--line);padding-top:12px}.calendar-year-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.calendar-year-nav button{width:30px;height:30px}.calendar-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.calendar-month-grid button{min-height:42px}.income-goals-list{display:grid;gap:8px;margin:12px 0}.income-goal-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.income-goal-row strong{color:var(--green)}.modal-report{padding:24px}.report-opening{padding:14px;background:var(--soft);border-radius:12px;margin-bottom:14px}.report-opening strong{display:block;font-size:20px;color:var(--green);margin-top:4px}.report-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.report-row>span{display:flex;align-items:baseline;gap:8px;min-width:0}.report-row>span small{font-size:inherit;line-height:inherit}.report-total{display:flex;justify-content:space-between;padding-top:14px;font-weight:800}.report-more{text-align:center;padding:18px 0 12px}.report-more .outline-btn{padding:7px 12px;font-size:12px;line-height:1.2}.report-row-button{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}.report-row-button:hover{background:var(--soft)}.saving-entry-detail{display:grid;gap:14px}.saving-entry-detail>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}.saving-entry-detail span{color:var(--muted);font-size:13px}.saving-entry-detail strong{text-align:right;font-size:14px}
 
 .income-goal-row{display:flex;align-items:center;gap:8px;padding:0;border:1px solid var(--line);border-radius:11px;background:#fff}.income-goal-edit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;padding:13px 14px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.income-goal-edit strong{color:var(--green);white-space:nowrap}.income-goal-row .icon-action{margin-right:8px;flex:0 0 34px}.income-goal-edit span{overflow-wrap:anywhere}
 
@@ -338,58 +338,21 @@
 
 
 /* Private investment selection and total */
-#savingsList .saving-select-row{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 34px;
-  align-items:center;
-  gap:12px;
-  padding:0 18px 12px 20px;
-}
-#savingsList .saving-select-main{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(132px,40%);
-  align-items:center;
-  gap:18px;
-  min-width:0;
-  width:100%;
-  padding:18px 0 6px;
-  border:0;
-  background:transparent;
-  color:inherit;
-  text-align:left;
-  font:inherit;
-  cursor:pointer;
-}
-#savingsList .saving-select-main>div:first-child{min-width:0}
+#savingsList .saving-select-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:start;column-gap:14px;row-gap:8px;padding:14px 16px}
+#savingsList .saving-select-main{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-start;min-width:0;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 #savingsList .saving-select-main strong{line-height:1.35;overflow-wrap:anywhere}
 #savingsList .saving-select-main small{display:block;color:var(--muted);margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
-#savingsList .saving-select-main .right-side{text-align:right;min-width:0}
-#savingsList .saving-select-main .right-side strong{font-size:17px;white-space:nowrap}
+#savingsList .saving-select-summary{grid-column:2;grid-row:1;min-width:0;text-align:right;align-self:start}
+#savingsList .saving-select-summary strong{display:block;font-size:17px;line-height:1.35;white-space:nowrap}
+#savingsList .saving-select-summary small{display:block;color:var(--muted);margin-top:5px;line-height:1.45}
+#savingsList .saving-select-actions{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+#savingsList .saving-transfer-btn{padding:7px 10px;font-size:12px;white-space:nowrap}
 #savingsList .saving-select-control{display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer}
 #savingsList .saving-select-control input{width:22px;height:22px;accent-color:var(--green);cursor:pointer}
-#savingsList .saving-selection-total{
-  grid-column:1/-1;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  margin-top:10px;
-  padding:20px;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:var(--soft);
-  color:var(--ink);
-}
+#savingsList .saving-selection-total{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--ink)}
 #savingsList .saving-selection-total span{font-size:14px;color:var(--muted)}
 #savingsList .saving-selection-total strong{font-size:22px;color:var(--green);white-space:nowrap}
-@media(max-width:520px){
-  #savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) 30px;padding:0 12px 10px 16px;gap:8px}
-  #savingsList .saving-select-main{grid-template-columns:minmax(0,1fr) minmax(112px,38%);gap:12px;padding-top:16px}
-  #savingsList .saving-select-main .right-side strong{font-size:15px}
-  #savingsList .saving-select-control input{width:21px;height:21px}
-  #savingsList .saving-selection-total{padding:16px}
-  #savingsList .saving-selection-total strong{font-size:19px}
-}
+@media(max-width:520px){#savingsList .saving-select-row{column-gap:10px;row-gap:8px;padding:14px 12px}#savingsList .saving-select-summary strong{font-size:15px}#savingsList .saving-transfer-btn{padding:7px 8px;font-size:11px}#savingsList .saving-select-control input{width:21px;height:21px}#savingsList .saving-selection-total{padding:16px}#savingsList .saving-selection-total strong{font-size:19px}}
 
 
 /* Initial session and household loading — aligned with ETF Alert */
@@ -675,11 +638,29 @@ html[data-theme="dark-green"] footer { color:var(--muted); }
 .theme-setting-row>span { display:grid; gap:5px; min-width:0; }
 .theme-setting-row strong { font-size:14px; }
 .theme-setting-row small { color:var(--muted); font-size:12px; line-height:1.4; }
-.theme-setting-row select {
-  width:100%; min-width:0; min-height:42px; padding:9px 34px 9px 12px;
+.theme-picker { position:relative; width:100%; min-width:0; }
+.theme-picker-trigger {
+  position:relative; width:100%; min-height:42px; padding:9px 42px 9px 12px;
   border:1px solid var(--line); border-radius:10px; background:var(--soft);
-  color:var(--ink); font:600 13px inherit; cursor:pointer;
+  color:var(--ink); font:600 13px inherit; text-align:left; cursor:pointer;
 }
+.theme-picker-trigger::after {
+  content:""; position:absolute; right:16px; top:50%; width:8px; height:8px;
+  border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor;
+  transform:translateY(-70%) rotate(45deg);
+}
+.theme-picker-menu {
+  position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0;
+  padding:5px; border:1px solid var(--line); border-radius:11px;
+  background:var(--card); box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+.theme-picker-menu button {
+  display:block; width:100%; padding:10px 11px; border:0; border-radius:7px;
+  background:transparent; color:var(--ink); font:500 13px inherit; text-align:left; cursor:pointer;
+}
+.theme-picker-menu button:hover,
+.theme-picker-menu button[aria-selected="true"] { background:var(--soft); color:var(--green); }
+.theme-select-native { display:none; }
 #settingsPage>.settings-card { padding:20px 22px; margin-bottom:12px; }
 #settingsPage>.settings-card:last-child { margin-bottom:0; }
 #settingsPage .settings-card h2 { margin-bottom:10px; }
@@ -701,13 +682,11 @@ html[data-theme="dark"] #addCategoryBtn:hover,
 html[data-theme="dark-green"] #addCategoryBtn:hover {
   background:var(--green2); border-color:var(--green2); color:#14251a;
 }
-html[data-theme="dark"] .theme-setting-row select,
-html[data-theme="dark-green"] .theme-setting-row select {
-  background:var(--soft); border-color:var(--line); color:var(--ink);
-}
+html[data-theme="dark"] .theme-picker-trigger,
+html[data-theme="dark-green"] .theme-picker-trigger { background:var(--soft); border-color:var(--line); color:var(--ink); }
 @media(max-width:600px) {
   .theme-setting-row { grid-template-columns:1fr; gap:10px; }
-  .theme-setting-row select { max-width:none; }
+  .theme-picker { max-width:none; }
   #settingsPage>.settings-card { padding:17px 18px; }
 }
 
@@ -718,10 +697,20 @@ html[data-theme="dark-green"] .theme-setting-row select {
 
 /* Match income-page action buttons to the compact controls used elsewhere. */
 #incomePage .settings-section-heading>.primary-btn {
-  padding:9px 13px;
-  min-height:36px;
-  border-radius:10px;
-  font-size:12px;
+  box-sizing:border-box;
+  height:42px;
+  min-height:42px;
+  padding:0 17px;
+  border-radius:11px;
+  font-size:14px;
+  line-height:1;
+}
+@media (max-width: 720px) {
+  #incomePage .settings-section-heading>.primary-btn {
+    height:42px;
+    padding:0 12px;
+    font-size:12px;
+  }
 }
 
 
@@ -953,12 +942,107 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 .bottom-nav .bottom-nav-label { font-size:10px; }
 
 
-/* Savings transfers */
-#savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 34px}
-#savingsList .saving-transfer-btn{padding:8px 11px;font-size:12px;white-space:nowrap}
-@media(max-width:520px){#savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 30px;gap:7px;padding-left:12px;padding-right:10px}#savingsList .saving-transfer-btn{padding:7px 8px;font-size:11px}}
+/* Savings transfers: the card uses a two-column layout defined above. */
 
 /* Keep the full month and year visible in the savings contribution month field. */
 #savingContributionFields .form-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 #savingContributionMonth{box-sizing:border-box;width:100%;min-width:0;padding-left:9px;padding-right:9px;font-size:14px;letter-spacing:-.2px}
 @media(max-width:380px){#savingContributionFields .form-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}#savingContributionMonth{font-size:13px;padding-left:7px;padding-right:7px}}
+
+/* One fixed size for the main action buttons on Expenses and Income pages. */
+#expensesPage #addExpenseBtn,
+#expensesPage #addCategoryBtn,
+#incomePage #addIncomeBtn,
+#incomePage #addIncomeSavingBtn {
+  box-sizing: border-box;
+  width: 116px !important;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 1;
+}
+@media (min-width: 721px) {
+  #expensesPage #addExpenseBtn,
+  #expensesPage #addCategoryBtn,
+  #incomePage #addIncomeBtn,
+  #incomePage #addIncomeSavingBtn {
+    height: 42px;
+    font-size: 14px;
+  }
+}
+
+.report-total{padding-top:14px;font-size:12px;font-weight:600;color:var(--muted)}
+.report-current{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.report-current span{font-size:13px;color:var(--muted)}
+.report-current strong{font-size:20px;color:var(--green);white-space:nowrap}
+#savingWithdrawDialog .auth-message:empty{display:none}
+#savingEntryDialog .saving-entry-detail>div.hidden{display:none}
+
+/* Savings modal: compact balance summary and four equal action tiles */
+#savingDialog .saving-current-status{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:18px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;
+ background:var(--soft);color:var(--ink)
+}
+#savingDialog .saving-current-status span{font-size:13px;color:var(--muted)}
+#savingDialog .saving-current-status strong{font-size:21px;color:var(--green);white-space:nowrap}
+#savingDialog .saving-action-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:18px
+}
+#savingDialog .saving-action-btn{
+ min-width:0;min-height:66px;padding:7px 5px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);
+ border-radius:14px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer
+}
+#savingDialog .saving-action-btn:hover{border-color:var(--green);background:var(--soft)}
+#savingDialog .saving-action-icon{font-size:23px;line-height:1;color:var(--green);font-weight:500}
+#savingDialog .saving-modal-foot{justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#savingDialog .saving-modal-foot .danger-btn{min-width:110px}
+#savingDialog .saving-modal-foot .primary-btn{min-width:110px}
+@media(max-width:390px){
+ #savingDialog form{padding:20px}
+ #savingDialog .saving-action-grid{gap:7px}
+ #savingDialog .saving-action-btn{min-height:62px;font-size:12px;padding:7px 3px}
+ #savingDialog .saving-action-icon{font-size:21px}
+ #savingDialog .saving-current-status{padding:13px}
+ #savingDialog .saving-current-status span{font-size:12px}
+ #savingDialog .saving-current-status strong{font-size:19px}
+}
+
+#savingDialog .saving-current-status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#savingDialog .saving-current-label{display:inline-flex;align-items:center;gap:9px}
+#savingDialog .saving-current-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#d8f3e3;color:var(--green);font-size:16px;font-weight:800}
+#savingDialog #deleteSavingBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#savingDialog #deleteSavingBtn span{font-size:15px;line-height:1}
+
+#regularFrequency{padding-right:30px}
+
+/* Refine calendar heading and regular-payment frequency arrow placement */
+.calendar-head .calendar-month-label{font-size:14px;font-weight:600;letter-spacing:0}
+#regularFrequency{
+ appearance:none;
+ -webkit-appearance:none;
+ padding-right:34px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2318a66b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;
+ background-position:right 14px center!important;
+}
+.calendar-head{display:grid;grid-template-columns:32px minmax(0,1fr) 32px 30px;align-items:center;gap:8px}
+#calendarPrev{grid-column:1}
+#calendarMonthLabel{grid-column:2;position:static;transform:none;width:100%;min-width:0;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calendarNext{grid-column:3}
+.calendar-head>.close-btn{grid-column:4}
+
+/* Center the remaining visible bottom navigation items as modules are disabled. */
+.bottom-nav{
+ display:flex;
+ justify-content:center;
+ align-items:stretch;
+}
+.bottom-nav .bottom-nav-btn{
+ flex:1 1 0;
+ width:100%;
+ max-width:112px;
+ min-width:0;
+}
