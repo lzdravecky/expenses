@@ -20,6 +20,11 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
   if (themeColor) themeColor.content = selectedTheme === 'dark' ? '#0b0f14' : selectedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
   const selector = $('#themeSelect');
   if (selector && selector.value !== selectedTheme) selector.value = selectedTheme;
+  const label = $('#themePickerLabel');
+  if (label) label.textContent = selectedTheme === 'dark-green' ? 'Dark Green' : selectedTheme === 'dark' ? 'Dark' : 'Svetlý';
+  $('#themePickerMenu [data-theme-choice]').forEach(option => {
+    option.setAttribute('aria-selected', String(option.dataset.themeChoice === selectedTheme));
+  });
 }
 applyTheme();
 
@@ -1193,6 +1198,28 @@ $('#themeSelect').onchange = event => {
   localStorage.setItem(THEME_STORAGE_KEY, choice);
   applyTheme(choice);
 };
+$('#themePickerButton').onclick = () => {
+  const menu = $('#themePickerMenu');
+  const opening = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !opening);
+  $('#themePickerButton').setAttribute('aria-expanded', String(opening));
+};
+$('#themePickerMenu [data-theme-choice]').forEach(option => {
+  option.onclick = () => {
+    const choice = option.dataset.themeChoice;
+    $('#themeSelect').value = choice;
+    localStorage.setItem(THEME_STORAGE_KEY, choice);
+    applyTheme(choice);
+    $('#themePickerMenu').classList.add('hidden');
+    $('#themePickerButton').setAttribute('aria-expanded', 'false');
+  };
+});
+document.addEventListener('click', event => {
+  if (!$('#themePicker')?.contains(event.target)) {
+    $('#themePickerMenu')?.classList.add('hidden');
+    $('#themePickerButton')?.setAttribute('aria-expanded', 'false');
+  }
+});
 
 $('#togglePasswordFields').addEventListener('click', () => {
   const fields = $('#passwordFields');
