@@ -108,8 +108,8 @@ test('savings can transfer money to another fund or create a new goal', async ({
   await page.locator('#savingTransferAmount').fill('250');
   await page.locator('#savingTransferForm button[type="submit"]').click();
   await expect(page.locator('#savingTransferDialog')).not.toBeVisible();
-  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('750,00 €');
-  await expect(savings.locator('[data-edit-saving="saving-2"] .right-side strong')).toHaveText('3 050,00 €');
+  await expect(savings.locator('[data-edit-saving="saving-1"] .saving-select-summary strong')).toHaveText('750,00 €');
+  await expect(savings.locator('[data-edit-saving="saving-2"] .saving-select-summary strong')).toHaveText('3 050,00 €');
   await savings.locator('[data-edit-saving="saving-1"]').click();
   await page.locator('#savingTransferBtn').click();
   await page.locator('#savingTransferDestination').selectOption('__new__');
@@ -117,7 +117,7 @@ test('savings can transfer money to another fund or create a new goal', async ({
   await page.locator('#savingTransferAmount').fill('100');
   await page.locator('#savingTransferForm button[type="submit"]').click();
   await expect(savings.locator('[data-edit-saving]')).toHaveCount(3);
-  await expect(savings.locator('[data-edit-saving="saving-1"] .right-side strong')).toHaveText('650,00 €');
+  await expect(savings.locator('[data-edit-saving="saving-1"] .saving-select-summary strong')).toHaveText('650,00 €');
   await expect(savings).toContainText('Nové auto');
 });
 test('authenticated app initializes and savings checkboxes update the total', async ({ page }) => {
