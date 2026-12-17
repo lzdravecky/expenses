@@ -971,3 +971,10 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
     font-size: 14px;
   }
 }
+
+.report-total{padding-top:14px;font-size:12px;font-weight:600;color:var(--muted)}
+.report-current{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.report-current span{font-size:13px;color:var(--muted)}
+.report-current strong{font-size:20px;color:var(--green);white-space:nowrap}
+#savingWithdrawDialog .auth-message:empty{display:none}
+#savingEntryDialog .saving-entry-detail>div.hidden{display:none}
