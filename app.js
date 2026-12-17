@@ -1309,7 +1309,7 @@ function openMonthPicker(){
 }
 $('#savingReportBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
- const entries=[...(saving.contributions||[])].sort((a,b)=>a.month.localeCompare(b.month));
+ const entries=[...(saving.contributions||[])].sort((a,b)=>b.month.localeCompare(a.month));
  const pageSize=6;
  let visibleCount=pageSize;
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
