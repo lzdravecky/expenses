@@ -1,0 +1,20 @@
+{
+  "id": "/expenses/",
+  "name": "Expenses",
+  "short_name": "Expenses",
+  "description": "Správa výdavkov a financií domácnosti.",
+  "start_url": "/expenses/",
+  "scope": "/expenses/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101713",
+  "theme_color": "#f6f8f5",
+  "icons": [
+    {
+      "src": "/expenses/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
