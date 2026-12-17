@@ -212,6 +212,7 @@ function updateAuthMode() {
   $('#authPassword').disabled = forgot;
   $('#authToggle').classList.toggle('hidden', forgot);
   $('#forgotPasswordBtn').classList.toggle('hidden', registering || forgot);
+  $('#authBackToLoginBtn').classList.toggle('hidden', !forgot);
   $('#authToggle').textContent = registering
     ? 'Už máš účet? Prihlás sa'
     : 'Nemáš účet? Zaregistruj sa';
@@ -225,6 +226,11 @@ $('#authToggle').addEventListener('click', () => {
 
 $('#forgotPasswordBtn').addEventListener('click', () => {
   authMode = 'forgot';
+  updateAuthMode();
+});
+
+$('#authBackToLoginBtn').addEventListener('click', () => {
+  authMode = 'login';
   updateAuthMode();
 });
 
