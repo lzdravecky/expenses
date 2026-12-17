@@ -1015,3 +1015,5 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #savingDialog .saving-current-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#d8f3e3;color:var(--green);font-size:16px;font-weight:800}
 #savingDialog #deleteSavingBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #savingDialog #deleteSavingBtn span{font-size:15px;line-height:1}
+
+#regularFrequency{padding-right:30px}
