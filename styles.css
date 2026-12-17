@@ -942,10 +942,7 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 .bottom-nav .bottom-nav-label { font-size:10px; }
 
 
-/* Savings transfers */
-#savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 34px}
-#savingsList .saving-transfer-btn{padding:8px 11px;font-size:12px;white-space:nowrap}
-@media(max-width:520px){#savingsList .saving-select-row{grid-template-columns:minmax(0,1fr) auto 30px;gap:7px;padding-left:12px;padding-right:10px}#savingsList .saving-transfer-btn{padding:7px 8px;font-size:11px}}
+/* Savings transfers: the card uses a two-column layout defined above. */
 
 /* Keep the full month and year visible in the savings contribution month field. */
 #savingContributionFields .form-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
