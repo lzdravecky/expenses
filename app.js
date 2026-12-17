@@ -1310,8 +1310,17 @@ function openMonthPicker(){
 $('#savingReportBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
  const entries=[...(saving.contributions||[])].sort((a,b)=>a.month.localeCompare(b.month));
+ const pageSize=6;
+ let visibleCount=pageSize;
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
- $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(entries.map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('')||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+ const renderEntries=()=>{
+  const rows=entries.slice(0,visibleCount).map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('');
+  const more=visibleCount<entries.length?'<div class="report-more"><button type="button" class="outline-btn" id="savingReportShowMore">Zobraziť ďalšie</button></div>':'';
+  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+more+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+  const showMore=$('#savingReportShowMore');
+  if(showMore) showMore.onclick=()=>{visibleCount=Math.min(visibleCount+pageSize,entries.length);renderEntries();};
+ };
+ renderEntries();
  showDialog('#savingReportDialog');
 };
 $('#addIncomeSavingBtn').onclick=()=>openAllocation();
