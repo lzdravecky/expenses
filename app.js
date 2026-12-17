@@ -1088,7 +1088,7 @@ $('#savingContributionForm').onsubmit=event=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);
  const month=$('#savingContributionMonth').dataset.monthKey||'';
  const amount=Math.round((Number($('#savingContributionAmount').value)||0)*100)/100;
- if(!saving||!/^\\d{4}-\\d{2}$/.test(month)||!Number.isFinite(amount)||amount<=0){
+ if(!saving||!/^\d{4}-\d{2}$/.test(month)||!Number.isFinite(amount)||amount<=0){
   $('#savingContributionError').textContent='Vyber mesiac a zadaj platnú sumu vkladu.';
   return;
  }
