@@ -948,7 +948,8 @@ function renderTotalBreakdown() {
 }
 function openPage(page) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  requestAnimationFrame(syncOverviewActionButtonWidths);
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
