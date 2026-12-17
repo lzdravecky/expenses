@@ -428,7 +428,7 @@ function databaseRowsFromState(source) {
     expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
     regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
-    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined }))),
+    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined, note: row.note || '', related_saving_id: row.relatedSavingId || null }))),
     incomes: source.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 })),
     allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
   };
@@ -486,7 +486,7 @@ async function reloadHouseholdFromDatabase() {
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null })) })),
+    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
     incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -636,7 +636,7 @@ async function initializeAuthenticatedApp(session) {
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null })) })),
+      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -1073,6 +1073,31 @@ function openSavingTransfer(id) {
   showDialog('#savingTransferDialog');
 }
 $('#savingTransferDestination').onchange = updateSavingTransferDestination;
+$('#savingWithdrawBtn').onclick=()=>{
+ const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
+ $('#savingWithdrawSource').textContent='Z fondu '+saving.name+' · dostupné '+money(savingTotal(saving));
+ $('#savingWithdrawAmount').value='';
+ $('#savingWithdrawPurpose').value='';
+ $('#savingWithdrawError').textContent='';
+ showDialog('#savingWithdrawDialog');
+};
+$('#savingWithdrawForm').onsubmit=event=>{
+ event.preventDefault();
+ const saving=state.savings.find(row=>row.id===editingSavingId);
+ const amount=Math.round((Number($('#savingWithdrawAmount').value)||0)*100)/100;
+ const purpose=$('#savingWithdrawPurpose').value.trim();
+ if(!saving||!Number.isFinite(amount)||amount<=0||amount>savingTotal(saving)+0.000001){
+  $('#savingWithdrawError').textContent='Zadaj platnú sumu, ktorá nepresahuje aktuálny zostatok fondu.';
+  return;
+ }
+ if(!purpose){$('#savingWithdrawError').textContent='Doplň účel výberu.';return;}
+ saving.contributions ||= [];
+ saving.contributions.push({id:uid(),month:monthKey(currentMonth),amount:-amount,type:'withdrawal',note:purpose,createdAt:new Date().toISOString()});
+ $('#savingWithdrawError').textContent='';
+ closeDialogs();
+ save();
+};
+
 $('#savingTransferForm').onsubmit = event => {
   event.preventDefault();
   const source = state.savings.find(row => row.id === transferringSavingId);
@@ -1087,11 +1112,11 @@ $('#savingTransferForm').onsubmit = event => {
   const month = monthKey(currentMonth);
   source.contributions ||= [];
   const createdAt = new Date().toISOString();
-  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer', createdAt });
   let target = destination;
   if (!target) { target = { id: uid(), name: newName, balance: 0, monthly: 0, contributions: [] }; state.savings.push(target); }
   target.contributions ||= [];
-  target.contributions.push({ id: uid(), month, amount, type: 'transfer', createdAt });
+  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer', createdAt, relatedSavingId: target.id });
+  target.contributions.push({ id: uid(), month, amount, type: 'transfer', createdAt, relatedSavingId: source.id });
   transferringSavingId = null;
   closeDialogs();
   save();
@@ -1103,6 +1128,7 @@ function openSaving(id) {
   $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0); $('#savingContributionMonth').dataset.monthKey = monthKey(currentMonth); $('#savingContributionMonth').value = monthName(currentMonth).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
   $('#savingContributionAmount').value = '';
   $('#savingReportBtn').classList.toggle('hidden', !item);
+  $('#savingWithdrawBtn').classList.toggle('hidden', !item);
   $('#savingContributionFields').classList.toggle('hidden', !item); $('#deleteSavingBtn').classList.toggle('hidden', !item); showDialog('#savingDialog');
 }
 $('#addRegularBtn').onclick = () => openRegular();
@@ -1170,7 +1196,7 @@ $('#regularForm').onsubmit = event => {
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
-  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount, createdAt: new Date().toISOString() }); }
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount, type: 'contribution', createdAt: new Date().toISOString() }); }
   else state.savings.push({ id: uid(), ...item, contributions: [] });
   editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -1323,15 +1349,22 @@ $('#savingReportBtn').onclick=()=>{
  const renderEntries=()=>{
   const rows=entries.slice(0,visibleCount).map(e=>'<button type="button" class="report-row report-row-button" data-saving-entry="'+esc(e.id)+'"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></button>').join('');
   const more=visibleCount<entries.length?'<div class="report-more"><button type="button" class="outline-btn" id="savingReportShowMore">Zobraziť ďalšie</button></div>':'';
-  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ nemáš žiadne pohyby.</p>')+more+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ nemáš žiadne pohyby.</p>')+more+'<div class="report-total"><span>Počet pohybov: '+entries.length+'</span></div><div class="report-current"><span>Aktuálny stav</span><strong>'+money(savingTotal(saving))+'</strong></div>';
   $$('#savingReportContent [data-saving-entry]').forEach(button=>button.onclick=()=>{
    const entry=entries.find(item=>item.id===button.dataset.savingEntry);if(!entry)return;
    const isTransfer=entry.type==='transfer';
-   $('#savingEntryTitle').textContent=isTransfer?'Detail presunu':'Detail vkladu';
-   $('#savingEntryType').textContent=isTransfer?'Presun medzi fondmi':'Vklad';
+   const isWithdrawal=entry.type==='withdrawal';
+   const related=entry.relatedSavingId?state.savings.find(item=>item.id===entry.relatedSavingId):null;
+   $('#savingEntryTitle').textContent=isTransfer?'Detail presunu':isWithdrawal?'Detail výberu':'Detail vkladu';
+   $('#savingEntryType').textContent=isTransfer?'Presun medzi fondmi':isWithdrawal?'Výber':'Vklad';
    $('#savingEntryAmount').textContent=money(entry.amount);
    $('#savingEntryDate').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(entry.createdAt)):'Dátum nie je evidovaný';
    $('#savingEntryTime').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{hour:'2-digit',minute:'2-digit'}).format(new Date(entry.createdAt)):'Čas nie je evidovaný';
+   $('#savingEntryRelatedWrap').classList.toggle('hidden',!isTransfer);
+   $('#savingEntryRelatedLabel').textContent=entry.amount<0?'Presunuté do fondu':'Presunuté z fondu';
+   $('#savingEntryRelated').textContent=related?.name||'Názov fondu nie je dostupný';
+   $('#savingEntryPurposeWrap').classList.toggle('hidden',!isWithdrawal);
+   $('#savingEntryPurpose').textContent=entry.note||'Účel nie je evidovaný';
    showDialog('#savingEntryDialog');
   });
   const showMore=$('#savingReportShowMore');
