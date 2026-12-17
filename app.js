@@ -1192,6 +1192,16 @@ $('#showAllTransactions').onclick = () => {
   $('#showAllTransactions').dataset.expanded = $('#showAllTransactions').dataset.expanded !== 'true' ? 'true' : 'false';
   renderTransactions();
 };
+const syncOverviewActionButtonWidths = () => {
+  const referenceButton = $('#addExpenseBtn');
+  const targetButton = $('#addCategoryBtn');
+  if (!referenceButton || !targetButton || !referenceButton.getClientRects().length) return;
+  targetButton.style.width = `${referenceButton.getBoundingClientRect().width}px`;
+};
+syncOverviewActionButtonWidths();
+window.addEventListener('resize', syncOverviewActionButtonWidths);
+window.addEventListener('load', syncOverviewActionButtonWidths);
+
 $('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 $('#themeSelect').onchange = event => {
   const choice = event.target.value;
