@@ -25,6 +25,7 @@ test('theme picker applies all supported themes and persists the selection', asy
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark-green');
+  await page.locator('.settings-shortcut').click();
   await page.locator('#themePickerButton').click();
   await page.locator('#themePickerMenu [data-theme-choice="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
