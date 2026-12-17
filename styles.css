@@ -982,14 +982,18 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 /* Unified action button sizing on the Expenses overview */
 #expensesPage #addExpenseBtn,
 #expensesPage #addCategoryBtn {
+  box-sizing: border-box;
+  height: 42px;
   min-height: 42px;
-  padding: 12px 17px;
+  padding: 0 17px;
   font-size: 14px;
+  line-height: 1;
 }
 @media (max-width: 720px) {
   #expensesPage #addExpenseBtn,
   #expensesPage #addCategoryBtn {
-    padding: 11px 12px;
+    height: 42px;
+    padding: 0 12px;
     font-size: 12px;
   }
 }
