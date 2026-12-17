@@ -428,7 +428,7 @@ function databaseRowsFromState(source) {
     expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
     regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
-    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution' }))),
+    saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined }))),
     incomes: source.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 })),
     allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
   };
@@ -486,7 +486,7 @@ async function reloadHouseholdFromDatabase() {
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution' })) })),
+    savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null })) })),
     incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -636,7 +636,7 @@ async function initializeAuthenticatedApp(session) {
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
-      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution' })) })),
+      savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null })) })),
       incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
@@ -1086,11 +1086,12 @@ $('#savingTransferForm').onsubmit = event => {
   if (destinationValue !== '__new__' && !destination) return;
   const month = monthKey(currentMonth);
   source.contributions ||= [];
-  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer' });
+  const createdAt = new Date().toISOString();
+  source.contributions.push({ id: uid(), month, amount: -amount, type: 'transfer', createdAt });
   let target = destination;
   if (!target) { target = { id: uid(), name: newName, balance: 0, monthly: 0, contributions: [] }; state.savings.push(target); }
   target.contributions ||= [];
-  target.contributions.push({ id: uid(), month, amount, type: 'transfer' });
+  target.contributions.push({ id: uid(), month, amount, type: 'transfer', createdAt });
   transferringSavingId = null;
   closeDialogs();
   save();
@@ -1169,7 +1170,7 @@ $('#regularForm').onsubmit = event => {
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
-  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount }); }
+  if (editingSavingId) { const saving = state.savings.find(row => row.id === editingSavingId); Object.assign(saving, item); saving.contributions ||= []; const month = $('#savingContributionMonth').dataset.monthKey || ''; const amount = Number($('#savingContributionAmount').value) || 0; if (month && amount > 0) saving.contributions.push({ id: uid(), month, amount, createdAt: new Date().toISOString() }); }
   else state.savings.push({ id: uid(), ...item, contributions: [] });
   editingSavingId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -1309,14 +1310,30 @@ function openMonthPicker(){
 }
 $('#savingReportBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
- const entries=[...(saving.contributions||[])].sort((a,b)=>b.month.localeCompare(a.month));
+ const entries=[...(saving.contributions||[])].sort((a,b)=>{
+  const at=Date.parse(a.createdAt||''), bt=Date.parse(b.createdAt||'');
+  if(Number.isFinite(at)&&Number.isFinite(bt)) return bt-at;
+  if(Number.isFinite(at)) return -1;
+  if(Number.isFinite(bt)) return 1;
+  return b.month.localeCompare(a.month);
+ });
  const pageSize=6;
  let visibleCount=pageSize;
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
  const renderEntries=()=>{
-  const rows=entries.slice(0,visibleCount).map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('');
+  const rows=entries.slice(0,visibleCount).map(e=>'<button type="button" class="report-row report-row-button" data-saving-entry="'+esc(e.id)+'"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></button>').join('');
   const more=visibleCount<entries.length?'<div class="report-more"><button type="button" class="outline-btn" id="savingReportShowMore">Zobraziť ďalšie</button></div>':'';
-  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+more+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+  $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(rows||'<p class="hint">Zatiaľ nemáš žiadne pohyby.</p>')+more+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+  $$('#savingReportContent [data-saving-entry]').forEach(button=>button.onclick=()=>{
+   const entry=entries.find(item=>item.id===button.dataset.savingEntry);if(!entry)return;
+   const isTransfer=entry.type==='transfer';
+   $('#savingEntryTitle').textContent=isTransfer?'Detail presunu':'Detail vkladu';
+   $('#savingEntryType').textContent=isTransfer?'Presun medzi fondmi':'Vklad';
+   $('#savingEntryAmount').textContent=money(entry.amount);
+   $('#savingEntryDate').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(entry.createdAt)):'Dátum nie je evidovaný';
+   $('#savingEntryTime').textContent=entry.createdAt?new Intl.DateTimeFormat('sk-SK',{hour:'2-digit',minute:'2-digit'}).format(new Date(entry.createdAt)):'Čas nie je evidovaný';
+   showDialog('#savingEntryDialog');
+  });
   const showMore=$('#savingReportShowMore');
   if(showMore) showMore.onclick=()=>{visibleCount=Math.min(visibleCount+pageSize,entries.length);renderEntries();};
  };
