@@ -1311,7 +1311,7 @@ $('#savingReportBtn').onclick=()=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);if(!saving)return;
  const entries=[...(saving.contributions||[])].sort((a,b)=>a.month.localeCompare(b.month));
  $('#savingReportTitle').textContent='Výpis – '+saving.name;
- $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(entries.map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('')||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
+ $('#savingReportContent').innerHTML='<div class="report-opening">Počiatočná suma<strong>'+money(saving.balance)+'</strong></div>'+(entries.map(e=>'<div class="report-row"><span>'+new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(e.month+'-01T12:00:00')).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'))+'<small>'+(e.type === 'transfer' ? 'Presun' : 'Vklad')+'</small></span><strong>'+money(e.amount)+'</strong></div>').join('')||'<p class="hint">Zatiaľ neboli zaznamenané žiadne vklady.</p>')+'<div class="report-total"><span>Počet vkladov: '+entries.length+'</span><span>'+money(savingTotal(saving))+'</span></div>';
  showDialog('#savingReportDialog');
 };
 $('#addIncomeSavingBtn').onclick=()=>openAllocation();
