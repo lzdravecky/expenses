@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=warm-champagne-preview-20261218" />
+  <link rel="stylesheet" href="styles.css?v=warm-champagne-photo-background-20261218" />
   <title>Expenses</title>
 </head>
 <body>
@@ -117,7 +117,18 @@
 
       <section id="settingsPage" class="page">
         <div class="page-heading"><div><p class="eyebrow">PRISPÔSOBENIE</p><h1>Nastavenia</h1><p class="lead">Správa modulov aplikácie. Ďalšie nastavenia účtu pribudnú neskôr.</p></div></div>
-        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Vyber si vzhľad, ktorý ti najviac vyhovuje.</small></span><div class="theme-picker" id="themePicker">
+        <section class="settings-card card appearance-settings"><h2>Vzhľad aplikácie</h2>
+          <div class="background-settings">
+            <div class="settings-section-heading"><div><h3>Pozadie aplikácie</h3><p>Vyber si pozadie, ktoré sa zobrazí v aplikácii.</p></div></div>
+            <div class="background-choice-list" role="group" aria-label="Pozadie aplikácie">
+              <button type="button" class="background-choice" data-background-choice="photo" aria-pressed="false"><span class="background-choice-preview photo-preview" id="backgroundPhotoPreview"></span><span>Vlastná fotografia</span><span class="background-choice-check" aria-hidden="true">✓</span></button>
+              <button type="button" class="background-choice" data-background-choice="gradient" aria-pressed="true"><span class="background-choice-preview gradient-preview"></span><span>Jemný gradient</span><span class="background-choice-check" aria-hidden="true">✓</span></button>
+              <button type="button" class="background-choice" data-background-choice="none" aria-pressed="false"><span class="background-choice-preview none-preview">▧</span><span>Bez pozadia</span><span class="background-choice-check" aria-hidden="true">✓</span></button>
+            </div>
+            <input id="backgroundPhotoInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">
+            <div class="background-photo-actions"><button type="button" class="outline-btn" id="uploadBackgroundPhotoBtn">Nahrať fotografiu</button><button type="button" class="text-btn hidden" id="removeBackgroundPhotoBtn">Odstrániť fotografiu</button><span id="backgroundPhotoMessage" class="hint" role="status"></span></div>
+            <div class="background-overlay-setting" id="backgroundOverlaySetting"><label for="backgroundOverlay">Prekrytie pozadia <strong id="backgroundOverlayValue">60 %</strong></label><p class="hint">Nastav intenzitu tmavého prekrytia pre lepšiu čitateľnosť.</p><input id="backgroundOverlay" type="range" min="20" max="85" step="5" value="60"></div>
+          </div><label class="theme-setting-row" for="themeSelect"><span><strong>Farebný režim</strong><small>Vyber si vzhľad, ktorý ti najviac vyhovuje.</small></span><div class="theme-picker" id="themePicker">
             <button type="button" class="theme-picker-trigger" id="themePickerButton" aria-haspopup="listbox" aria-expanded="false"><span id="themePickerLabel">Svetlý</span></button>
             <div class="theme-picker-menu hidden" id="themePickerMenu" role="listbox" aria-label="Farebný režim">
               <button type="button" role="option" data-theme-choice="light">Svetlý</button>
