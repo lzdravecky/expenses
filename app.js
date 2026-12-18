@@ -80,7 +80,7 @@ function setBackgroundMode(mode) {
   const selected = ['photo', 'gradient', 'none'].includes(mode) ? mode : 'gradient';
   localStorage.setItem(BACKGROUND_MODE_KEY, selected);
   document.documentElement.dataset.backgroundMode = selected;
-  $('[data-background-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.backgroundChoice === selected)));
+  $$('[data-background-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.backgroundChoice === selected)));
   $('#backgroundOverlaySetting').classList.toggle('hidden', selected === 'none');
   $('#uploadBackgroundPhotoBtn').disabled = selected !== 'photo';
   $('#removeBackgroundPhotoBtn').classList.toggle('hidden', !hasBackgroundPhoto);
@@ -115,7 +115,7 @@ async function applySavedBackgroundPhoto() {
 setBackgroundOverlay(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 60);
 setBackgroundMode(localStorage.getItem(BACKGROUND_MODE_KEY) || 'gradient');
 void applySavedBackgroundPhoto();
-$('[data-background-choice]').forEach(button => {
+$$('[data-background-choice]').forEach(button => {
   button.addEventListener('click', () => {
     if (button.dataset.backgroundChoice === 'photo' && !hasBackgroundPhoto) {
       $('#backgroundPhotoInput').click();
