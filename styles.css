@@ -1057,9 +1057,9 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 
 
 /* Dusty Rose theme: accessible light palette across the full app. */
-html[data-theme="dusty-rose"]{color-scheme:light;--green:#93445f;--green2:#b96f88;--ink:#38232c;--muted:#765e68;--line:#d9bac5;--bg:#ead5dd;--card:#f5e7ec;--soft:#e4c8d2;--shadow:0 10px 28px rgba(99,55,68,.10)}
-html[data-theme="dusty-rose"] body{background:var(--bg);color:var(--ink)}
-html[data-theme="dusty-rose"] .topbar{background:rgba(245,231,236,.96);border-color:var(--line)}
+html[data-theme="dusty-rose"]{color-scheme:light;--green:#874057;--green2:#ad657e;--ink:#38232c;--muted:#70515d;--line:#cba2b1;--bg:#d9b6c3;--card:#e8ccd6;--soft:#d0a7b7;--shadow:0 10px 28px rgba(99,55,68,.13)}
+html[data-theme="dusty-rose"] body,html[data-theme="dusty-rose"] .app-shell,html[data-theme="dusty-rose"] main{background:var(--bg);color:var(--ink)}
+html[data-theme="dusty-rose"] .topbar{background:rgba(232,204,214,.97);border-color:var(--line)}
 html[data-theme="dusty-rose"] .brand{color:var(--ink)}
 html[data-theme="dusty-rose"] .brand-mark,html[data-theme="dusty-rose"] .app-loading-mark{background:var(--green);color:#fff}
 html[data-theme="dusty-rose"] .nav-btn{color:#62565b}
@@ -1067,7 +1067,7 @@ html[data-theme="dusty-rose"] .nav-btn.active,html[data-theme="dusty-rose"] .pri
 html[data-theme="dusty-rose"] .primary-btn:hover{background:var(--green2);border-color:var(--green2);color:#fff}
 html[data-theme="dusty-rose"] .outline-btn,html[data-theme="dusty-rose"] .close-btn,html[data-theme="dusty-rose"] .account-controls button{background:var(--card);border-color:#d9bac5;color:var(--green)}
 html[data-theme="dusty-rose"] .card,html[data-theme="dusty-rose"] .category-card,html[data-theme="dusty-rose"] .simple-item,html[data-theme="dusty-rose"] .saving-card,html[data-theme="dusty-rose"] .settings-card,html[data-theme="dusty-rose"] .total-breakdown-item,html[data-theme="dusty-rose"] .income-row,html[data-theme="dusty-rose"] .income-goal-row,html[data-theme="dusty-rose"] .allocation-grid>div,html[data-theme="dusty-rose"] .transaction-track,html[data-theme="dusty-rose"] .auth-card,html[data-theme="dusty-rose"] .app-loading-card,html[data-theme="dusty-rose"] .modal{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
-html[data-theme="dusty-rose"] .overview,html[data-theme="dusty-rose"] .transactions,html[data-theme="dusty-rose"] .summary-strip{background:var(--card)}
+html[data-theme="dusty-rose"] .overview,html[data-theme="dusty-rose"] .transactions,html[data-theme="dusty-rose"] .summary-strip{background:var(--card);border-color:var(--line)}
 html[data-theme="dusty-rose"] .total-breakdown-copy strong,html[data-theme="dusty-rose"] .total-breakdown-amount,html[data-theme="dusty-rose"] .income-goal-edit,html[data-theme="dusty-rose"] .income-goal-edit span,html[data-theme="dusty-rose"] .transaction-row,html[data-theme="dusty-rose"] .simple-item strong,html[data-theme="dusty-rose"] .saving-card strong{color:var(--ink)}
 html[data-theme="dusty-rose"] .total-breakdown-copy small,html[data-theme="dusty-rose"] .income-goal-row,html[data-theme="dusty-rose"] .income-row label,html[data-theme="dusty-rose"] .simple-item small{color:var(--muted)}
 html[data-theme="dusty-rose"] .total-breakdown-arrow,html[data-theme="dusty-rose"] .income-goal-edit strong,html[data-theme="dusty-rose"] .income-total-row strong,html[data-theme="dusty-rose"] .credit-card-amount strong,html[data-theme="dusty-rose"] .positive,html[data-theme="dusty-rose"] .text-btn{color:var(--green)}
@@ -1089,7 +1089,7 @@ html[data-theme="dusty-rose"] .main-nav{background:var(--card)}
 html[data-theme="dusty-rose"] .icon-action,html[data-theme="dusty-rose"] .danger-btn{background:#fff0ee;border-color:#f0c7c3;color:#b33b31}
 html[data-theme="dusty-rose"] .cc-tag{background:#fff1d9;color:#96610b}
 html[data-theme="dusty-rose"] .theme-picker-trigger{background:var(--card);border-color:#e6cdd5;color:var(--ink)}
-html[data-theme="dusty-rose"] .bottom-nav{background:rgba(245,231,236,.97);border-color:var(--line);box-shadow:0 8px 26px rgba(65,35,47,.12)}
+html[data-theme="dusty-rose"] .bottom-nav{background:rgba(232,204,214,.98);border-color:var(--line);box-shadow:0 8px 26px rgba(65,35,47,.12)}
 html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn{color:var(--muted)}
 html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn.active{color:var(--green);background:var(--soft)}
 html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn.active::after{background:var(--green)}
