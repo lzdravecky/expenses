@@ -1054,3 +1054,108 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 @media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track{transform:translateX(-116px)}}
 @media(max-width:720px){.transaction-swipe:hover .transaction-track{transform:none}}
 #expenseDetailDialog .saving-entry-detail strong{overflow-wrap:anywhere}
+
+
+/* Dusty Rose theme: accessible light palette across the full app. */
+html[data-theme="dusty-rose"] {
+  color-scheme: light;
+  --green:#a45e75; --green2:#c18498; --ink:#35282d; --muted:#7d7075;
+  --line:#eee2e5; --bg:#fcf8f8; --card:#ffffff; --soft:#f7edef; --shadow:0 10px 28px rgba(99,55,68,.065);
+}
+html[data-theme="dusty-rose"] body { background:var(--bg); color:var(--ink); }
+html[data-theme="dusty-rose"] .topbar { background:rgba(255,255,255,.88); border-color:var(--line); }
+html[data-theme="dusty-rose"] .brand { color:var(--ink); }
+html[data-theme="dusty-rose"] .brand-mark, html[data-theme="dusty-rose"] .app-loading-mark { background:var(--green); color:#fff; }
+html[data-theme="dusty-rose"] .nav-btn { color:#625b68; }
+html[data-theme="dusty-rose"] .nav-btn.active, html[data-theme="dusty-rose"] .primary-btn {
+  background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 5px 12px rgba(40,25,55,.10);
+}
+html[data-theme="dusty-rose"] .primary-btn:hover { background:var(--green2); border-color:var(--green2); color:#fff; }
+html[data-theme="dusty-rose"] .outline-btn, html[data-theme="dusty-rose"] .close-btn,
+html[data-theme="dusty-rose"] .account-controls button {
+  background:var(--card); border-color:var(--borderStrong); color:var(--green);
+}
+html[data-theme="dusty-rose"] .card, html[data-theme="dusty-rose"] .category-card,
+html[data-theme="dusty-rose"] .simple-item, html[data-theme="dusty-rose"] .saving-card,
+html[data-theme="dusty-rose"] .settings-card, html[data-theme="dusty-rose"] .total-breakdown-item,
+html[data-theme="dusty-rose"] .income-row, html[data-theme="dusty-rose"] .income-goal-row,
+html[data-theme="dusty-rose"] .allocation-grid>div, html[data-theme="dusty-rose"] .transaction-track,
+html[data-theme="dusty-rose"] .auth-card, html[data-theme="dusty-rose"] .app-loading-card,
+html[data-theme="dusty-rose"] .modal {
+  background:var(--card); border-color:var(--line); color:var(--ink); box-shadow:var(--shadow);
+}
+html[data-theme="dusty-rose"] .overview, html[data-theme="dusty-rose"] .transactions,
+html[data-theme="dusty-rose"] .summary-strip { background:var(--card); }
+html[data-theme="dusty-rose"] .total-breakdown-copy strong, html[data-theme="dusty-rose"] .total-breakdown-amount,
+html[data-theme="dusty-rose"] .income-goal-edit, html[data-theme="dusty-rose"] .income-goal-edit span,
+html[data-theme="dusty-rose"] .transaction-row, html[data-theme="dusty-rose"] .simple-item strong,
+html[data-theme="dusty-rose"] .saving-card strong { color:var(--ink); }
+html[data-theme="dusty-rose"] .total-breakdown-copy small, html[data-theme="dusty-rose"] .income-goal-row,
+html[data-theme="dusty-rose"] .income-row label, html[data-theme="dusty-rose"] .simple-item small { color:var(--muted); }
+html[data-theme="dusty-rose"] .total-breakdown-arrow, html[data-theme="dusty-rose"] .income-goal-edit strong,
+html[data-theme="dusty-rose"] .income-total-row strong, html[data-theme="dusty-rose"] .credit-card-amount strong,
+html[data-theme="dusty-rose"] .positive, html[data-theme="dusty-rose"] .text-btn { color:var(--green); }
+html[data-theme="dusty-rose"] .segmented, html[data-theme="dusty-rose"] .progress-track,
+html[data-theme="dusty-rose"] .category-icon, html[data-theme="dusty-rose"] .empty-icon,
+html[data-theme="dusty-rose"] .transaction-category, html[data-theme="dusty-rose"] .calendar-head>button:not(.close-btn),
+html[data-theme="dusty-rose"] .calendar-year-nav button {
+  background:var(--soft); border-color:var(--line); color:var(--green);
+}
+html[data-theme="dusty-rose"] .segmented button { color:#625b68; }
+html[data-theme="dusty-rose"] .segmented button.selected { background:var(--green); color:#fff; }
+html[data-theme="dusty-rose"] .progress-fill { background:linear-gradient(90deg,var(--green2),var(--green)); }
+html[data-theme="dusty-rose"] .metric-label, html[data-theme="dusty-rose"] .progress-caption,
+html[data-theme="dusty-rose"] .table-head, html[data-theme="dusty-rose"] .category-foot,
+html[data-theme="dusty-rose"] .category-values span, html[data-theme="dusty-rose"] .muted,
+html[data-theme="dusty-rose"] .hint, html[data-theme="dusty-rose"] .scope-note,
+html[data-theme="dusty-rose"] .chart-y, html[data-theme="dusty-rose"] .chart-x,
+html[data-theme="dusty-rose"] .empty-state, html[data-theme="dusty-rose"] .toggle-row small,
+html[data-theme="dusty-rose"] .saving-card span, html[data-theme="dusty-rose"] .allocation-grid span,
+html[data-theme="dusty-rose"] .eyebrow, html[data-theme="dusty-rose"] footer { color:var(--muted); }
+html[data-theme="dusty-rose"] .eyebrow { color:var(--green); }
+html[data-theme="dusty-rose"] .transaction-row, html[data-theme="dusty-rose"] .toggle-row,
+html[data-theme="dusty-rose"] .summary-strip div, html[data-theme="dusty-rose"] .chart-wrap,
+html[data-theme="dusty-rose"] .chart-grid i { border-color:var(--line); }
+html[data-theme="dusty-rose"] input, html[data-theme="dusty-rose"] select, html[data-theme="dusty-rose"] textarea,
+html[data-theme="dusty-rose"] .modal input, html[data-theme="dusty-rose"] .modal select,
+html[data-theme="dusty-rose"] .settings-password-form input, html[data-theme="dusty-rose"] #inviteUrl,
+html[data-theme="dusty-rose"] .income-row input, html[data-theme="dusty-rose"] .allocation-settings-grid input {
+  background:var(--card)!important; color:var(--ink)!important; border-color:var(--borderStrong)!important;
+}
+html[data-theme="dusty-rose"] input::placeholder, html[data-theme="dusty-rose"] textarea::placeholder { color:#89818e; }
+html[data-theme="dusty-rose"] .usage-ring { background:conic-gradient(var(--green2) 0%,var(--track) 0%); }
+html[data-theme="dusty-rose"] .usage-ring:before { background:var(--card); }
+html[data-theme="dusty-rose"] .modal::backdrop { background:rgba(45,34,52,.42); }
+html[data-theme="dusty-rose"] .auth-screen, html[data-theme="dusty-rose"] .app-loading-screen { background:var(--bg); }
+html[data-theme="dusty-rose"] .auth-brand { color:var(--ink); }
+html[data-theme="dusty-rose"] .main-nav { background:var(--card); }
+html[data-theme="dusty-rose"] .icon-action, html[data-theme="dusty-rose"] .danger-btn {
+  background:#fff0ee; border-color:#f0c7c3; color:#b33b31;
+}
+html[data-theme="dusty-rose"] .cc-tag { background:#fff1d9; color:#96610b; }
+html[data-theme="dusty-rose"] .theme-picker-trigger { background:var(--card); border-color:var(--borderStrong); color:var(--ink); }
+html[data-theme="dusty-rose"] .bottom-nav {
+  background:rgba(255,255,255,.92); border-color:var(--line); box-shadow:0 8px 26px rgba(45,34,52,.10);
+}
+html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn { color:var(--muted); }
+html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn.active {
+  color:var(--green); background:var(--soft);
+}
+html[data-theme="dusty-rose"] .bottom-nav .bottom-nav-btn.active::after { background:var(--green); }
+html[data-theme="dusty-rose"] .simple-item-button:hover { border-color:var(--borderStrong); background:#fdf8fa; }
+html[data-theme="dusty-rose"] .calendar-day.selected, html[data-theme="dusty-rose"] .calendar-day.today {
+  background:var(--green); color:#fff; border-color:var(--green);
+}
+html[data-theme="dusty-rose"] .calendar-day, html[data-theme="dusty-rose"] .calendar-weekday,
+html[data-theme="dusty-rose"] .calendar-month-label { color:var(--ink); }
+html[data-theme="dusty-rose"] .calendar-day:hover { background:var(--soft); color:var(--green); }
+html[data-theme="dusty-rose"] .chart-grid i { border-top-color:var(--line); }
+html[data-theme="dusty-rose"] .category-values div:last-child strong,
+html[data-theme="dusty-rose"] .travel-balance strong { color:var(--green); }
+html[data-theme="dusty-rose"] #addCategoryBtn { background:var(--green); border-color:var(--green); color:#fff; }
+html[data-theme="dusty-rose"] #addCategoryBtn:hover { background:var(--green2); border-color:var(--green2); }
+html[data-theme="dusty-rose"] .allocation-grid .travel-balance { background:var(--accentPale); border-color:var(--borderStrong); }
+html[data-theme="dusty-rose"] .allocation-grid .travel-balance strong { color:var(--positive); }
+html[data-theme="dusty-rose"] .income-total-row strong { color:var(--positive); }
+html[data-theme="dusty-rose"] .settings-section-heading p { color:var(--muted); }
+html[data-theme="dusty-rose"] .app-loading-mark { box-shadow:0 8px 22px rgba(45,34,52,.12); }
