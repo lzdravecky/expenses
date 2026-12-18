@@ -30,7 +30,7 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
   };
   const label = $('#themePickerLabel');
   if (label) label.textContent = labels[selectedTheme] || labels.light;
-  $('#themePickerMenu [data-theme-choice]').forEach(option => {
+  $$('#themePickerMenu [data-theme-choice]').forEach(option => {
     option.setAttribute('aria-selected', String(option.dataset.themeChoice === selectedTheme));
   });
 }
