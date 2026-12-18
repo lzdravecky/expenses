@@ -98,3 +98,15 @@ test('calendar month picker switches to month selection and returns to day selec
 
   expect(errors).toEqual([]);
 });
+
+test('investment deletion action matches regular payment and reminder controls', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await page.locator('#savingsList [data-edit-saving="saving-1"]').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await expect(page.locator('#deleteSavingBtn')).toHaveText('Odstrániť');
+  await expect(page.locator('#deleteSavingBtn span')).toHaveCount(0);
+
+  expect(errors).toEqual([]);
+});
