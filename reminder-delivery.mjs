@@ -22,7 +22,11 @@ export async function deliverReminderToSubscriptions({
       await sendNotification(subscription);
       sent++;
     } catch (error) {
-      await onFailure(subscription, error);
+      try {
+        await onFailure(subscription, error);
+      } catch (cleanupError) {
+        // A cleanup failure for one subscription must not block other devices.
+      }
     }
   }
 
