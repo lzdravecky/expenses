@@ -17,12 +17,20 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
   if (selectedTheme !== choice) localStorage.setItem(THEME_STORAGE_KEY, selectedTheme);
   document.documentElement.dataset.theme = selectedTheme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = selectedTheme === 'dark' ? '#0b0f14' : selectedTheme === 'dark-green' ? '#101713' : '#f6f8f5';
+  const themeColors = {
+    light: '#f6f8f5', dark: '#0b0f14', 'dark-green': '#101713',
+    'soft-lavender': '#faf8fd', 'dusty-rose': '#fcf8f8', 'warm-champagne': '#faf8f2'
+  };
+  if (themeColor) themeColor.content = themeColors[selectedTheme] || themeColors.light;
   const selector = $('#themeSelect');
   if (selector && selector.value !== selectedTheme) selector.value = selectedTheme;
+  const labels = {
+    light: 'Svetlý', dark: 'Dark', 'dark-green': 'Dark Green',
+    'soft-lavender': 'Soft Lavender', 'dusty-rose': 'Dusty Rose', 'warm-champagne': 'Champagne'
+  };
   const label = $('#themePickerLabel');
-  if (label) label.textContent = selectedTheme === 'dark-green' ? 'Dark Green' : selectedTheme === 'dark' ? 'Dark' : 'Svetlý';
-  $$('#themePickerMenu [data-theme-choice]').forEach(option => {
+  if (label) label.textContent = labels[selectedTheme] || labels.light;
+  $('#themePickerMenu [data-theme-choice]').forEach(option => {
     option.setAttribute('aria-selected', String(option.dataset.themeChoice === selectedTheme));
   });
 }
