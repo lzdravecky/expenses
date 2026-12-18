@@ -1054,3 +1054,108 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 @media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track{transform:translateX(-116px)}}
 @media(max-width:720px){.transaction-swipe:hover .transaction-track{transform:none}}
 #expenseDetailDialog .saving-entry-detail strong{overflow-wrap:anywhere}
+
+
+/* Soft Lavender theme: accessible light palette across the full app. */
+html[data-theme="soft-lavender"] {
+  color-scheme: light;
+  --green:#8062b5; --green2:#a78bd5; --ink:#30283b; --muted:#756d80;
+  --line:#e8e1ef; --bg:#faf8fd; --card:#ffffff; --soft:#f1ebf8; --shadow:0 10px 28px rgba(67,48,91,.07);
+}
+html[data-theme="soft-lavender"] body { background:var(--bg); color:var(--ink); }
+html[data-theme="soft-lavender"] .topbar { background:rgba(255,255,255,.88); border-color:var(--line); }
+html[data-theme="soft-lavender"] .brand { color:var(--ink); }
+html[data-theme="soft-lavender"] .brand-mark, html[data-theme="soft-lavender"] .app-loading-mark { background:var(--green); color:#fff; }
+html[data-theme="soft-lavender"] .nav-btn { color:#625b68; }
+html[data-theme="soft-lavender"] .nav-btn.active, html[data-theme="soft-lavender"] .primary-btn {
+  background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 5px 12px rgba(40,25,55,.10);
+}
+html[data-theme="soft-lavender"] .primary-btn:hover { background:var(--green2); border-color:var(--green2); color:#fff; }
+html[data-theme="soft-lavender"] .outline-btn, html[data-theme="soft-lavender"] .close-btn,
+html[data-theme="soft-lavender"] .account-controls button {
+  background:var(--card); border-color:var(--borderStrong); color:var(--green);
+}
+html[data-theme="soft-lavender"] .card, html[data-theme="soft-lavender"] .category-card,
+html[data-theme="soft-lavender"] .simple-item, html[data-theme="soft-lavender"] .saving-card,
+html[data-theme="soft-lavender"] .settings-card, html[data-theme="soft-lavender"] .total-breakdown-item,
+html[data-theme="soft-lavender"] .income-row, html[data-theme="soft-lavender"] .income-goal-row,
+html[data-theme="soft-lavender"] .allocation-grid>div, html[data-theme="soft-lavender"] .transaction-track,
+html[data-theme="soft-lavender"] .auth-card, html[data-theme="soft-lavender"] .app-loading-card,
+html[data-theme="soft-lavender"] .modal {
+  background:var(--card); border-color:var(--line); color:var(--ink); box-shadow:var(--shadow);
+}
+html[data-theme="soft-lavender"] .overview, html[data-theme="soft-lavender"] .transactions,
+html[data-theme="soft-lavender"] .summary-strip { background:var(--card); }
+html[data-theme="soft-lavender"] .total-breakdown-copy strong, html[data-theme="soft-lavender"] .total-breakdown-amount,
+html[data-theme="soft-lavender"] .income-goal-edit, html[data-theme="soft-lavender"] .income-goal-edit span,
+html[data-theme="soft-lavender"] .transaction-row, html[data-theme="soft-lavender"] .simple-item strong,
+html[data-theme="soft-lavender"] .saving-card strong { color:var(--ink); }
+html[data-theme="soft-lavender"] .total-breakdown-copy small, html[data-theme="soft-lavender"] .income-goal-row,
+html[data-theme="soft-lavender"] .income-row label, html[data-theme="soft-lavender"] .simple-item small { color:var(--muted); }
+html[data-theme="soft-lavender"] .total-breakdown-arrow, html[data-theme="soft-lavender"] .income-goal-edit strong,
+html[data-theme="soft-lavender"] .income-total-row strong, html[data-theme="soft-lavender"] .credit-card-amount strong,
+html[data-theme="soft-lavender"] .positive, html[data-theme="soft-lavender"] .text-btn { color:var(--green); }
+html[data-theme="soft-lavender"] .segmented, html[data-theme="soft-lavender"] .progress-track,
+html[data-theme="soft-lavender"] .category-icon, html[data-theme="soft-lavender"] .empty-icon,
+html[data-theme="soft-lavender"] .transaction-category, html[data-theme="soft-lavender"] .calendar-head>button:not(.close-btn),
+html[data-theme="soft-lavender"] .calendar-year-nav button {
+  background:var(--soft); border-color:var(--line); color:var(--green);
+}
+html[data-theme="soft-lavender"] .segmented button { color:#625b68; }
+html[data-theme="soft-lavender"] .segmented button.selected { background:var(--green); color:#fff; }
+html[data-theme="soft-lavender"] .progress-fill { background:linear-gradient(90deg,var(--green2),var(--green)); }
+html[data-theme="soft-lavender"] .metric-label, html[data-theme="soft-lavender"] .progress-caption,
+html[data-theme="soft-lavender"] .table-head, html[data-theme="soft-lavender"] .category-foot,
+html[data-theme="soft-lavender"] .category-values span, html[data-theme="soft-lavender"] .muted,
+html[data-theme="soft-lavender"] .hint, html[data-theme="soft-lavender"] .scope-note,
+html[data-theme="soft-lavender"] .chart-y, html[data-theme="soft-lavender"] .chart-x,
+html[data-theme="soft-lavender"] .empty-state, html[data-theme="soft-lavender"] .toggle-row small,
+html[data-theme="soft-lavender"] .saving-card span, html[data-theme="soft-lavender"] .allocation-grid span,
+html[data-theme="soft-lavender"] .eyebrow, html[data-theme="soft-lavender"] footer { color:var(--muted); }
+html[data-theme="soft-lavender"] .eyebrow { color:var(--green); }
+html[data-theme="soft-lavender"] .transaction-row, html[data-theme="soft-lavender"] .toggle-row,
+html[data-theme="soft-lavender"] .summary-strip div, html[data-theme="soft-lavender"] .chart-wrap,
+html[data-theme="soft-lavender"] .chart-grid i { border-color:var(--line); }
+html[data-theme="soft-lavender"] input, html[data-theme="soft-lavender"] select, html[data-theme="soft-lavender"] textarea,
+html[data-theme="soft-lavender"] .modal input, html[data-theme="soft-lavender"] .modal select,
+html[data-theme="soft-lavender"] .settings-password-form input, html[data-theme="soft-lavender"] #inviteUrl,
+html[data-theme="soft-lavender"] .income-row input, html[data-theme="soft-lavender"] .allocation-settings-grid input {
+  background:var(--card)!important; color:var(--ink)!important; border-color:var(--borderStrong)!important;
+}
+html[data-theme="soft-lavender"] input::placeholder, html[data-theme="soft-lavender"] textarea::placeholder { color:#89818e; }
+html[data-theme="soft-lavender"] .usage-ring { background:conic-gradient(var(--green2) 0%,var(--track) 0%); }
+html[data-theme="soft-lavender"] .usage-ring:before { background:var(--card); }
+html[data-theme="soft-lavender"] .modal::backdrop { background:rgba(45,34,52,.42); }
+html[data-theme="soft-lavender"] .auth-screen, html[data-theme="soft-lavender"] .app-loading-screen { background:var(--bg); }
+html[data-theme="soft-lavender"] .auth-brand { color:var(--ink); }
+html[data-theme="soft-lavender"] .main-nav { background:var(--card); }
+html[data-theme="soft-lavender"] .icon-action, html[data-theme="soft-lavender"] .danger-btn {
+  background:#fff0ee; border-color:#f0c7c3; color:#b33b31;
+}
+html[data-theme="soft-lavender"] .cc-tag { background:#fff1d9; color:#96610b; }
+html[data-theme="soft-lavender"] .theme-picker-trigger { background:var(--card); border-color:var(--borderStrong); color:var(--ink); }
+html[data-theme="soft-lavender"] .bottom-nav {
+  background:rgba(255,255,255,.92); border-color:var(--line); box-shadow:0 8px 26px rgba(45,34,52,.10);
+}
+html[data-theme="soft-lavender"] .bottom-nav .bottom-nav-btn { color:var(--muted); }
+html[data-theme="soft-lavender"] .bottom-nav .bottom-nav-btn.active {
+  color:var(--green); background:var(--soft);
+}
+html[data-theme="soft-lavender"] .bottom-nav .bottom-nav-btn.active::after { background:var(--green); }
+html[data-theme="soft-lavender"] .simple-item-button:hover { border-color:var(--borderStrong); background:#f8f4fc; }
+html[data-theme="soft-lavender"] .calendar-day.selected, html[data-theme="soft-lavender"] .calendar-day.today {
+  background:var(--green); color:#fff; border-color:var(--green);
+}
+html[data-theme="soft-lavender"] .calendar-day, html[data-theme="soft-lavender"] .calendar-weekday,
+html[data-theme="soft-lavender"] .calendar-month-label { color:var(--ink); }
+html[data-theme="soft-lavender"] .calendar-day:hover { background:var(--soft); color:var(--green); }
+html[data-theme="soft-lavender"] .chart-grid i { border-top-color:var(--line); }
+html[data-theme="soft-lavender"] .category-values div:last-child strong,
+html[data-theme="soft-lavender"] .travel-balance strong { color:var(--green); }
+html[data-theme="soft-lavender"] #addCategoryBtn { background:var(--green); border-color:var(--green); color:#fff; }
+html[data-theme="soft-lavender"] #addCategoryBtn:hover { background:var(--green2); border-color:var(--green2); }
+html[data-theme="soft-lavender"] .allocation-grid .travel-balance { background:var(--accentPale); border-color:var(--borderStrong); }
+html[data-theme="soft-lavender"] .allocation-grid .travel-balance strong { color:var(--positive); }
+html[data-theme="soft-lavender"] .income-total-row strong { color:var(--positive); }
+html[data-theme="soft-lavender"] .settings-section-heading p { color:var(--muted); }
+html[data-theme="soft-lavender"] .app-loading-mark { box-shadow:0 8px 22px rgba(45,34,52,.12); }
