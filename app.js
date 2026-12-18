@@ -36,6 +36,146 @@ function applyTheme(choice = localStorage.getItem(THEME_STORAGE_KEY) || 'light')
 }
 applyTheme();
 
+const BACKGROUND_MODE_KEY = 'expenses-background-mode';
+const BACKGROUND_OVERLAY_KEY = 'expenses-background-overlay';
+const BACKGROUND_DB_NAME = 'expenses-appearance';
+const BACKGROUND_DB_STORE = 'settings';
+let backgroundPhotoUrl = null;
+function openBackgroundDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(BACKGROUND_DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(BACKGROUND_DB_STORE);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function saveBackgroundPhoto(blob) {
+  const db = await openBackgroundDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(BACKGROUND_DB_STORE, 'readwrite');
+    tx.objectStore(BACKGROUND_DB_STORE).put(blob, 'photo');
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+async function loadBackgroundPhoto() {
+  const db = await openBackgroundDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(BACKGROUND_DB_STORE, 'readonly');
+    const request = tx.objectStore(BACKGROUND_DB_STORE).get('photo');
+    request.onsuccess = () => { db.close(); resolve(request.result || null); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+async function removeBackgroundPhoto() {
+  const db = await openBackgroundDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(BACKGROUND_DB_STORE, 'readwrite');
+    tx.objectStore(BACKGROUND_DB_STORE).delete('photo');
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+function setBackgroundMode(mode) {
+  const selected = ['photo', 'gradient', 'none'].includes(mode) ? mode : 'gradient';
+  localStorage.setItem(BACKGROUND_MODE_KEY, selected);
+  document.documentElement.dataset.backgroundMode = selected;
+  $('[data-background-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.backgroundChoice === selected)));
+  $('#backgroundOverlaySetting').classList.toggle('hidden', selected === 'none');
+  $('#uploadBackgroundPhotoBtn').disabled = selected !== 'photo';
+  $('#removeBackgroundPhotoBtn').classList.toggle('hidden', !hasBackgroundPhoto);
+}
+let hasBackgroundPhoto = false;
+function setBackgroundOverlay(value) {
+  const opacity = Math.max(20, Math.min(85, Number(value) || 60));
+  localStorage.setItem(BACKGROUND_OVERLAY_KEY, String(opacity));
+  document.documentElement.style.setProperty('--background-overlay', String(opacity / 100));
+  $('#backgroundOverlay').value = String(opacity);
+  $('#backgroundOverlayValue').textContent = opacity + ' %';
+}
+async function applySavedBackgroundPhoto() {
+  try {
+    const photo = await loadBackgroundPhoto();
+    hasBackgroundPhoto = Boolean(photo);
+    if (backgroundPhotoUrl) URL.revokeObjectURL(backgroundPhotoUrl);
+    backgroundPhotoUrl = photo ? URL.createObjectURL(photo) : null;
+    if (backgroundPhotoUrl) {
+      document.documentElement.style.setProperty('--custom-background-image', 'url("' + backgroundPhotoUrl + '")');
+      $('#backgroundPhotoPreview').style.backgroundImage = 'url("' + backgroundPhotoUrl + '")';
+    } else {
+      document.documentElement.style.removeProperty('--custom-background-image');
+      $('#backgroundPhotoPreview').style.backgroundImage = '';
+    }
+    $('#removeBackgroundPhotoBtn').classList.toggle('hidden', !hasBackgroundPhoto);
+    if (localStorage.getItem(BACKGROUND_MODE_KEY) === 'photo' && !hasBackgroundPhoto) setBackgroundMode('gradient');
+  } catch (error) {
+    $('#backgroundPhotoMessage').textContent = 'Fotografiu sa nepodarilo načítať.';
+  }
+}
+setBackgroundOverlay(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 60);
+setBackgroundMode(localStorage.getItem(BACKGROUND_MODE_KEY) || 'gradient');
+void applySavedBackgroundPhoto();
+$('[data-background-choice]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (button.dataset.backgroundChoice === 'photo' && !hasBackgroundPhoto) {
+      $('#backgroundPhotoInput').click();
+      return;
+    }
+    setBackgroundMode(button.dataset.backgroundChoice);
+  });
+});
+$('#uploadBackgroundPhotoBtn').addEventListener('click', () => $('#backgroundPhotoInput').click());
+$('#backgroundPhotoInput').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    $('#backgroundPhotoMessage').textContent = 'Použi JPG, PNG alebo WebP.';
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    $('#backgroundPhotoMessage').textContent = 'Fotografia môže mať najviac 12 MB.';
+    event.target.value = '';
+    return;
+  }
+  const button = $('#uploadBackgroundPhotoBtn');
+  button.disabled = true;
+  $('#backgroundPhotoMessage').textContent = 'Spracúvam fotografiu…';
+  try {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.84));
+    if (!blob) throw new Error('Fotografiu sa nepodarilo spracovať.');
+    await saveBackgroundPhoto(blob);
+    hasBackgroundPhoto = true;
+    await applySavedBackgroundPhoto();
+    setBackgroundMode('photo');
+    $('#backgroundPhotoMessage').textContent = 'Fotografia bola uložená v tomto zariadení.';
+  } catch (error) {
+    $('#backgroundPhotoMessage').textContent = error.message || 'Fotografiu sa nepodarilo uložiť.';
+  } finally {
+    button.disabled = false;
+    event.target.value = '';
+  }
+});
+$('#removeBackgroundPhotoBtn').addEventListener('click', async () => {
+  try {
+    await removeBackgroundPhoto();
+    hasBackgroundPhoto = false;
+    await applySavedBackgroundPhoto();
+    setBackgroundMode('gradient');
+    $('#backgroundPhotoMessage').textContent = 'Fotografia bola odstránená.';
+  } catch {
+    $('#backgroundPhotoMessage').textContent = 'Fotografiu sa nepodarilo odstrániť.';
+  }
+});
+$('#backgroundOverlay').addEventListener('input', event => setBackgroundOverlay(event.target.value));
+
 
 // ============================================================
 // EXPENSES_SUPABASE_AUTH
