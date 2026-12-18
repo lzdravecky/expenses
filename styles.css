@@ -1057,105 +1057,48 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 
 
 /* Champagne theme: accessible light palette across the full app. */
-html[data-theme="warm-champagne"] {
-  color-scheme: light;
-  --green:#92764d; --green2:#b99b6d; --ink:#332f27; --muted:#797367;
-  --line:#e9e3d7; --bg:#faf8f2; --card:#fffefa; --soft:#f2eee4; --shadow:0 10px 28px rgba(83,68,43,.065);
-}
-html[data-theme="warm-champagne"] body { background:var(--bg); color:var(--ink); }
-html[data-theme="warm-champagne"] .topbar { background:rgba(255,255,255,.88); border-color:var(--line); }
-html[data-theme="warm-champagne"] .brand { color:var(--ink); }
-html[data-theme="warm-champagne"] .brand-mark, html[data-theme="warm-champagne"] .app-loading-mark { background:var(--green); color:#fff; }
-html[data-theme="warm-champagne"] .nav-btn { color:#625b68; }
-html[data-theme="warm-champagne"] .nav-btn.active, html[data-theme="warm-champagne"] .primary-btn {
-  background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 5px 12px rgba(40,25,55,.10);
-}
-html[data-theme="warm-champagne"] .primary-btn:hover { background:var(--green2); border-color:var(--green2); color:#fff; }
-html[data-theme="warm-champagne"] .outline-btn, html[data-theme="warm-champagne"] .close-btn,
-html[data-theme="warm-champagne"] .account-controls button {
-  background:var(--card); border-color:var(--borderStrong); color:var(--green);
-}
-html[data-theme="warm-champagne"] .card, html[data-theme="warm-champagne"] .category-card,
-html[data-theme="warm-champagne"] .simple-item, html[data-theme="warm-champagne"] .saving-card,
-html[data-theme="warm-champagne"] .settings-card, html[data-theme="warm-champagne"] .total-breakdown-item,
-html[data-theme="warm-champagne"] .income-row, html[data-theme="warm-champagne"] .income-goal-row,
-html[data-theme="warm-champagne"] .allocation-grid>div, html[data-theme="warm-champagne"] .transaction-track,
-html[data-theme="warm-champagne"] .auth-card, html[data-theme="warm-champagne"] .app-loading-card,
-html[data-theme="warm-champagne"] .modal {
-  background:var(--card); border-color:var(--line); color:var(--ink); box-shadow:var(--shadow);
-}
-html[data-theme="warm-champagne"] .overview, html[data-theme="warm-champagne"] .transactions,
-html[data-theme="warm-champagne"] .summary-strip { background:var(--card); }
-html[data-theme="warm-champagne"] .total-breakdown-copy strong, html[data-theme="warm-champagne"] .total-breakdown-amount,
-html[data-theme="warm-champagne"] .income-goal-edit, html[data-theme="warm-champagne"] .income-goal-edit span,
-html[data-theme="warm-champagne"] .transaction-row, html[data-theme="warm-champagne"] .simple-item strong,
-html[data-theme="warm-champagne"] .saving-card strong { color:var(--ink); }
-html[data-theme="warm-champagne"] .total-breakdown-copy small, html[data-theme="warm-champagne"] .income-goal-row,
-html[data-theme="warm-champagne"] .income-row label, html[data-theme="warm-champagne"] .simple-item small { color:var(--muted); }
-html[data-theme="warm-champagne"] .total-breakdown-arrow, html[data-theme="warm-champagne"] .income-goal-edit strong,
-html[data-theme="warm-champagne"] .income-total-row strong, html[data-theme="warm-champagne"] .credit-card-amount strong,
-html[data-theme="warm-champagne"] .positive, html[data-theme="warm-champagne"] .text-btn { color:var(--green); }
-html[data-theme="warm-champagne"] .segmented, html[data-theme="warm-champagne"] .progress-track,
-html[data-theme="warm-champagne"] .category-icon, html[data-theme="warm-champagne"] .empty-icon,
-html[data-theme="warm-champagne"] .transaction-category, html[data-theme="warm-champagne"] .calendar-head>button:not(.close-btn),
-html[data-theme="warm-champagne"] .calendar-year-nav button {
-  background:var(--soft); border-color:var(--line); color:var(--green);
-}
-html[data-theme="warm-champagne"] .segmented button { color:#625b68; }
-html[data-theme="warm-champagne"] .segmented button.selected { background:var(--green); color:#fff; }
-html[data-theme="warm-champagne"] .progress-fill { background:linear-gradient(90deg,var(--green2),var(--green)); }
-html[data-theme="warm-champagne"] .metric-label, html[data-theme="warm-champagne"] .progress-caption,
-html[data-theme="warm-champagne"] .table-head, html[data-theme="warm-champagne"] .category-foot,
-html[data-theme="warm-champagne"] .category-values span, html[data-theme="warm-champagne"] .muted,
-html[data-theme="warm-champagne"] .hint, html[data-theme="warm-champagne"] .scope-note,
-html[data-theme="warm-champagne"] .chart-y, html[data-theme="warm-champagne"] .chart-x,
-html[data-theme="warm-champagne"] .empty-state, html[data-theme="warm-champagne"] .toggle-row small,
-html[data-theme="warm-champagne"] .saving-card span, html[data-theme="warm-champagne"] .allocation-grid span,
-html[data-theme="warm-champagne"] .eyebrow, html[data-theme="warm-champagne"] footer { color:var(--muted); }
-html[data-theme="warm-champagne"] .eyebrow { color:var(--green); }
-html[data-theme="warm-champagne"] .transaction-row, html[data-theme="warm-champagne"] .toggle-row,
-html[data-theme="warm-champagne"] .summary-strip div, html[data-theme="warm-champagne"] .chart-wrap,
-html[data-theme="warm-champagne"] .chart-grid i { border-color:var(--line); }
-html[data-theme="warm-champagne"] input, html[data-theme="warm-champagne"] select, html[data-theme="warm-champagne"] textarea,
-html[data-theme="warm-champagne"] .modal input, html[data-theme="warm-champagne"] .modal select,
-html[data-theme="warm-champagne"] .settings-password-form input, html[data-theme="warm-champagne"] #inviteUrl,
-html[data-theme="warm-champagne"] .income-row input, html[data-theme="warm-champagne"] .allocation-settings-grid input {
-  background:var(--card)!important; color:var(--ink)!important; border-color:var(--borderStrong)!important;
-}
-html[data-theme="warm-champagne"] input::placeholder, html[data-theme="warm-champagne"] textarea::placeholder { color:#89818e; }
-html[data-theme="warm-champagne"] .usage-ring { background:conic-gradient(var(--green2) 0%,var(--track) 0%); }
-html[data-theme="warm-champagne"] .usage-ring:before { background:var(--card); }
-html[data-theme="warm-champagne"] .modal::backdrop { background:rgba(45,34,52,.42); }
-html[data-theme="warm-champagne"] .auth-screen, html[data-theme="warm-champagne"] .app-loading-screen { background:var(--bg); }
-html[data-theme="warm-champagne"] .auth-brand { color:var(--ink); }
-html[data-theme="warm-champagne"] .main-nav { background:var(--card); }
-html[data-theme="warm-champagne"] .icon-action, html[data-theme="warm-champagne"] .danger-btn {
-  background:#fff0ee; border-color:#f0c7c3; color:#b33b31;
-}
-html[data-theme="warm-champagne"] .cc-tag { background:#fff1d9; color:#96610b; }
-html[data-theme="warm-champagne"] .theme-picker-trigger { background:var(--card); border-color:var(--borderStrong); color:var(--ink); }
-html[data-theme="warm-champagne"] .bottom-nav {
-  background:rgba(255,255,255,.92); border-color:var(--line); box-shadow:0 8px 26px rgba(45,34,52,.10);
-}
-html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn { color:var(--muted); }
-html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn.active {
-  color:var(--green); background:var(--soft);
-}
-html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn.active::after { background:var(--green); }
-html[data-theme="warm-champagne"] .simple-item-button:hover { border-color:var(--borderStrong); background:#fdfbf6; }
-html[data-theme="warm-champagne"] .calendar-day.selected, html[data-theme="warm-champagne"] .calendar-day.today {
-  background:var(--green); color:#fff; border-color:var(--green);
-}
-html[data-theme="warm-champagne"] .calendar-day, html[data-theme="warm-champagne"] .calendar-weekday,
-html[data-theme="warm-champagne"] .calendar-month-label { color:var(--ink); }
-html[data-theme="warm-champagne"] .calendar-day:hover { background:var(--soft); color:var(--green); }
-html[data-theme="warm-champagne"] .chart-grid i { border-top-color:var(--line); }
-html[data-theme="warm-champagne"] .category-values div:last-child strong,
-html[data-theme="warm-champagne"] .travel-balance strong { color:var(--green); }
-html[data-theme="warm-champagne"] #addCategoryBtn { background:var(--green); border-color:var(--green); color:#fff; }
-html[data-theme="warm-champagne"] #addCategoryBtn:hover { background:var(--green2); border-color:var(--green2); }
-html[data-theme="warm-champagne"] .allocation-grid .travel-balance { background:var(--accentPale); border-color:var(--borderStrong); }
-html[data-theme="warm-champagne"] .allocation-grid .travel-balance strong { color:var(--positive); }
-html[data-theme="warm-champagne"] .income-total-row strong { color:var(--positive); }
-html[data-theme="warm-champagne"] .settings-section-heading p { color:var(--muted); }
-html[data-theme="warm-champagne"] .app-loading-mark { box-shadow:0 8px 22px rgba(45,34,52,.12); }
+html[data-theme="warm-champagne"]{color-scheme:light;--green:#92764d;--green2:#b99b6d;--ink:#332f27;--muted:#797367;--line:#e9e3d7;--bg:#faf8f2;--card:#fffefa;--soft:#f2eee4;--shadow:0 10px 28px rgba(83,68,43,.065)}
+html[data-theme="warm-champagne"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="warm-champagne"] .topbar{background:rgba(255,254,250,.92);border-color:var(--line)}
+html[data-theme="warm-champagne"] .brand{color:var(--ink)}
+html[data-theme="warm-champagne"] .brand-mark,html[data-theme="warm-champagne"] .app-loading-mark{background:var(--green);color:#fff}
+html[data-theme="warm-champagne"] .nav-btn{color:#625c50}
+html[data-theme="warm-champagne"] .nav-btn.active,html[data-theme="warm-champagne"] .primary-btn{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 5px 12px rgba(83,68,43,.1)}
+html[data-theme="warm-champagne"] .primary-btn:hover{background:var(--green2);border-color:var(--green2);color:#fff}
+html[data-theme="warm-champagne"] .outline-btn,html[data-theme="warm-champagne"] .close-btn,html[data-theme="warm-champagne"] .account-controls button{background:var(--card);border-color:#ddd2bc;color:var(--green)}
+html[data-theme="warm-champagne"] .card,html[data-theme="warm-champagne"] .category-card,html[data-theme="warm-champagne"] .simple-item,html[data-theme="warm-champagne"] .saving-card,html[data-theme="warm-champagne"] .settings-card,html[data-theme="warm-champagne"] .total-breakdown-item,html[data-theme="warm-champagne"] .income-row,html[data-theme="warm-champagne"] .income-goal-row,html[data-theme="warm-champagne"] .allocation-grid>div,html[data-theme="warm-champagne"] .transaction-track,html[data-theme="warm-champagne"] .auth-card,html[data-theme="warm-champagne"] .app-loading-card,html[data-theme="warm-champagne"] .modal{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
+html[data-theme="warm-champagne"] .overview,html[data-theme="warm-champagne"] .transactions,html[data-theme="warm-champagne"] .summary-strip{background:var(--card)}
+html[data-theme="warm-champagne"] .total-breakdown-copy strong,html[data-theme="warm-champagne"] .total-breakdown-amount,html[data-theme="warm-champagne"] .income-goal-edit,html[data-theme="warm-champagne"] .income-goal-edit span,html[data-theme="warm-champagne"] .transaction-row,html[data-theme="warm-champagne"] .simple-item strong,html[data-theme="warm-champagne"] .saving-card strong{color:var(--ink)}
+html[data-theme="warm-champagne"] .total-breakdown-copy small,html[data-theme="warm-champagne"] .income-goal-row,html[data-theme="warm-champagne"] .income-row label,html[data-theme="warm-champagne"] .simple-item small{color:var(--muted)}
+html[data-theme="warm-champagne"] .total-breakdown-arrow,html[data-theme="warm-champagne"] .income-goal-edit strong,html[data-theme="warm-champagne"] .income-total-row strong,html[data-theme="warm-champagne"] .credit-card-amount strong,html[data-theme="warm-champagne"] .positive,html[data-theme="warm-champagne"] .text-btn{color:var(--green)}
+html[data-theme="warm-champagne"] .segmented,html[data-theme="warm-champagne"] .progress-track,html[data-theme="warm-champagne"] .category-icon,html[data-theme="warm-champagne"] .empty-icon,html[data-theme="warm-champagne"] .transaction-category,html[data-theme="warm-champagne"] .calendar-head>button:not(.close-btn),html[data-theme="warm-champagne"] .calendar-year-nav button{background:var(--soft);border-color:var(--line);color:var(--green)}
+html[data-theme="warm-champagne"] .segmented button{color:#625c50}
+html[data-theme="warm-champagne"] .segmented button.selected{background:var(--green);color:#fff}
+html[data-theme="warm-champagne"] .progress-fill{background:linear-gradient(90deg,var(--green2),var(--green))}
+html[data-theme="warm-champagne"] .metric-label,html[data-theme="warm-champagne"] .progress-caption,html[data-theme="warm-champagne"] .table-head,html[data-theme="warm-champagne"] .category-foot,html[data-theme="warm-champagne"] .category-values span,html[data-theme="warm-champagne"] .muted,html[data-theme="warm-champagne"] .hint,html[data-theme="warm-champagne"] .scope-note,html[data-theme="warm-champagne"] .chart-y,html[data-theme="warm-champagne"] .chart-x,html[data-theme="warm-champagne"] .empty-state,html[data-theme="warm-champagne"] .toggle-row small,html[data-theme="warm-champagne"] .saving-card span,html[data-theme="warm-champagne"] .allocation-grid span,html[data-theme="warm-champagne"] footer{color:var(--muted)}
+html[data-theme="warm-champagne"] .eyebrow{color:var(--green)}
+html[data-theme="warm-champagne"] .transaction-row,html[data-theme="warm-champagne"] .toggle-row,html[data-theme="warm-champagne"] .summary-strip div,html[data-theme="warm-champagne"] .chart-wrap,html[data-theme="warm-champagne"] .chart-grid i{border-color:var(--line)}
+html[data-theme="warm-champagne"] input,html[data-theme="warm-champagne"] select,html[data-theme="warm-champagne"] textarea,html[data-theme="warm-champagne"] .modal input,html[data-theme="warm-champagne"] .modal select,html[data-theme="warm-champagne"] .settings-password-form input,html[data-theme="warm-champagne"] #inviteUrl,html[data-theme="warm-champagne"] .income-row input,html[data-theme="warm-champagne"] .allocation-settings-grid input{background:var(--card)!important;color:var(--ink)!important;border-color:#ddd2bc!important}
+html[data-theme="warm-champagne"] input::placeholder,html[data-theme="warm-champagne"] textarea::placeholder{color:#898274}
+html[data-theme="warm-champagne"] .usage-ring{background:conic-gradient(var(--green2) 0%,#eee9dd 0%)}
+html[data-theme="warm-champagne"] .usage-ring:before{background:var(--card)}
+html[data-theme="warm-champagne"] .modal::backdrop{background:rgba(52,44,31,.38)}
+html[data-theme="warm-champagne"] .auth-screen,html[data-theme="warm-champagne"] .app-loading-screen{background:var(--bg)}
+html[data-theme="warm-champagne"] .auth-brand{color:var(--ink)}
+html[data-theme="warm-champagne"] .main-nav{background:var(--card)}
+html[data-theme="warm-champagne"] .icon-action,html[data-theme="warm-champagne"] .danger-btn{background:#fff0ee;border-color:#f0c7c3;color:#b33b31}
+html[data-theme="warm-champagne"] .cc-tag{background:#fff1d9;color:#96610b}
+html[data-theme="warm-champagne"] .theme-picker-trigger{background:var(--card);border-color:#ddd2bc;color:var(--ink)}
+html[data-theme="warm-champagne"] .bottom-nav{background:rgba(255,254,250,.95);border-color:var(--line);box-shadow:0 8px 26px rgba(83,68,43,.1)}
+html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn{color:var(--muted)}
+html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn.active{color:var(--green);background:var(--soft)}
+html[data-theme="warm-champagne"] .bottom-nav .bottom-nav-btn.active::after{background:var(--green)}
+html[data-theme="warm-champagne"] .simple-item-button:hover{border-color:#ddd2bc;background:#fdfbf6}
+html[data-theme="warm-champagne"] .calendar-day.selected,html[data-theme="warm-champagne"] .calendar-day.today{background:var(--green);color:#fff;border-color:var(--green)}
+html[data-theme="warm-champagne"] .calendar-day,html[data-theme="warm-champagne"] .calendar-weekday,html[data-theme="warm-champagne"] .calendar-month-label{color:var(--ink)}
+html[data-theme="warm-champagne"] .calendar-day:hover{background:var(--soft);color:var(--green)}
+html[data-theme="warm-champagne"] .category-values div:last-child strong,html[data-theme="warm-champagne"] .travel-balance strong{color:var(--green)}
+html[data-theme="warm-champagne"] #addCategoryBtn{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme="warm-champagne"] #addCategoryBtn:hover{background:var(--green2);border-color:var(--green2)}
+html[data-theme="warm-champagne"] .allocation-grid .travel-balance{background:#f2ead9;border-color:#ddd2bc}
+html[data-theme="warm-champagne"] .allocation-grid .travel-balance strong,html[data-theme="warm-champagne"] .income-total-row strong{color:#80643c}
