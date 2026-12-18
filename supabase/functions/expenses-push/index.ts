@@ -1,3 +1,4 @@
+import { deliverReminderToSubscriptions } from "../../../reminder-delivery.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -98,12 +99,13 @@ Deno.serve(async (req: Request) => {
         if (membersError) continue;
         for (const member of members || []) {
           const { data: subscriptions } = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", member.user_id).eq("household_id", reminder.household_id);
-          for (const subscription of subscriptions || []) {
-            const { error: reserveError } = await admin.from("push_notification_log").insert({
-              reminder_id: reminder.id, user_id: member.user_id, reminder_date: today
-            });
-            if (reserveError) continue;
-            try {
+          const delivery = await deliverReminderToSubscriptions({
+            admin,
+            reminderId: reminder.id,
+            userId: member.user_id,
+            reminderDate: today,
+            subscriptions: subscriptions || [],
+            sendNotification: async subscription => {
               webpush.setVapidDetails("https://lzdravecky.github.io/expenses/", config.public_key, config.private_key);
               const pushResponse = await webpush.sendNotification({
                 endpoint: subscription.endpoint,
@@ -114,7 +116,6 @@ Deno.serve(async (req: Request) => {
                 url: "https://lzdravecky.github.io/expenses/?reminder=" + encodeURIComponent(reminder.id),
                 tag: "expenses-" + reminder.id
               }), { TTL: 86400, urgency: "high" });
-              sent++;
               console.info("Reminder push accepted by push service", {
                 reminderId: reminder.id,
                 subscriptionId: subscription.id,
@@ -122,13 +123,14 @@ Deno.serve(async (req: Request) => {
                 statusCode: pushResponse.statusCode,
                 sentAt: new Date().toISOString()
               });
-            } catch (pushError) {
-              await admin.from("push_notification_log").delete().eq("reminder_id", reminder.id).eq("user_id", member.user_id).eq("reminder_date", today);
+            },
+            onFailure: async (subscription, pushError) => {
               const status = (pushError as { statusCode?: number }).statusCode;
               console.error("Push delivery failed", { reminderId: reminder.id, subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
               if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", subscription.id);
             }
-          }
+          });
+          sent += delivery.sent;
         }
       }
       console.info("Reminder push batch completed", { date: today, remindersChecked: (reminders || []).length, sent });
