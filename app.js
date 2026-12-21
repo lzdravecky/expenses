@@ -1504,7 +1504,8 @@ async function requestReminderPermission() {
   try {
     await subscribeToPush();
     $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
-    $('#pushSettingsButton').textContent = 'Upozornenia sú zapnuté';
+    pushNotificationsEnabled = true;
+    $('#pushSettingsButton').textContent = 'Vypnúť upozornenia';
     if (pendingReminderDraft) {
       const draft = pendingReminderDraft; pendingReminderDraft = null;
       openPage('reminders', true); openReminder(draft.id);
@@ -1522,8 +1523,31 @@ async function requestReminderPermission() {
     return false;
   }
 }
+let pushNotificationsEnabled = false;
+async function disablePushNotifications() {
+  const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
+  button.disabled = true;
+  try {
+    const registration = await registerPushWorker();
+    const subscription = await registration.pushManager.getSubscription();
+    if (subscription) {
+      const { error } = await supabase.from('push_subscriptions')
+        .delete().eq('endpoint', subscription.endpoint).eq('user_id', currentUser.id);
+      if (error) throw error;
+      await subscription.unsubscribe();
+    }
+    pushNotificationsEnabled = false;
+    button.textContent = 'Zapnúť upozornenia';
+    message.textContent = 'Upozornenia sú vypnuté na tomto zariadení.';
+  } catch (error) {
+    message.textContent = 'Upozornenia sa nepodarilo vypnúť. ' + (error.message || 'Skús to znova.');
+  } finally {
+    button.disabled = false;
+  }
+}
 async function refreshPushNotificationUI() {
   const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
+  pushNotificationsEnabled = false;
   if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
     button.textContent = 'Nepodporované zariadenie'; button.disabled = true;
     message.textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return;
@@ -1540,7 +1564,7 @@ async function refreshPushNotificationUI() {
   try {
     const registration = await registerPushWorker();
     if (await registration.pushManager.getSubscription()) {
-      await subscribeToPush(); button.textContent = 'Upozornenia sú zapnuté';
+      await subscribeToPush(); pushNotificationsEnabled = true; button.textContent = 'Vypnúť upozornenia';
       message.textContent = 'Upozornenia sú aktívne na tomto zariadení.';
     } else {
       button.textContent = 'Aktivovať na tomto zariadení';
@@ -1548,7 +1572,10 @@ async function refreshPushNotificationUI() {
     }
   } catch (error) { button.textContent = 'Aktivovať upozornenia'; message.textContent = error.message || 'Stav upozornení sa nepodarilo overiť.'; }
 }
-$('#pushSettingsButton').onclick = () => { void requestReminderPermission(); };
+$('#pushSettingsButton').onclick = () => {
+  if (pushNotificationsEnabled) void disablePushNotifications();
+  else void requestReminderPermission();
+};
 let pendingReminderNotifyDate = '';
 function openReminderNotifyDatePicker() {
   const initialDate = $('#reminderNotifyDate').dataset.date || localDateISO();
