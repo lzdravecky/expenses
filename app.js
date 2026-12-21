@@ -769,10 +769,9 @@ function render() {
   $('#creditCardSettled').checked = Boolean(state.creditCardSettled[monthKey(currentMonth)]);
 
   const lifeBudget = categories.reduce((sum, category) => sum + Number(category.budget || 0), 0);
-  const usage = lifeBudget > 0 ? Math.min(100, lifeSpent / lifeBudget * 100) : 0;
   $('#expensesPage').classList.toggle('total-scope', scope === 'total');
-  $('#usageRing').style.background = `conic-gradient(var(--green2) ${usage}%, #e8eeea ${usage}% 100%)`;
-  $('#usageRingValue').textContent = `${Math.round(usage)} %`;
+  $('#lifeInsights').classList.toggle('hidden', scope === 'total');
+  renderLifeInsights();
   renderCategories();
   renderTransactions();
   renderRegular();
@@ -791,6 +790,157 @@ function render() {
   $('.nav-btn[data-page="savings"]').classList.toggle('hidden', !$('#toggleSavings').checked);
   $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !$('#toggleReminders').checked);
 }
+
+function expensesForMonth(key) {
+  return state.expenses.filter(expense => expense.date?.slice(0, 7) === key);
+}
+function monthParts(key) {
+  const [year, month] = key.split('-').map(Number);
+  return { year, month, date: new Date(year, month - 1, 1), days: new Date(year, month, 0).getDate() };
+}
+function monthLabelFromKey(key) {
+  return monthName(monthParts(key).date).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
+}
+function monthOffsetKey(key, offset) {
+  const { year, month } = monthParts(key);
+  return monthKey(new Date(year, month - 1 + offset, 1));
+}
+function expenseTotalForMonth(key) {
+  return expensesForMonth(key).reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+}
+function forecastForMonth(key) {
+  const { year, month, days } = monthParts(key);
+  const spent = expenseTotalForMonth(key);
+  const isCurrent = key === monthKey(today);
+  const isFuture = new Date(year, month - 1, 1) > new Date(today.getFullYear(), today.getMonth(), 1);
+  const elapsedDays = isFuture ? 0 : isCurrent ? today.getDate() : days;
+  const forecast = elapsedDays > 0 ? (isCurrent ? spent / elapsedDays * days : spent) : 0;
+  const remainingBudget = lifeBudgetTotal() - spent;
+  const daysLeft = isCurrent ? Math.max(0, days - elapsedDays) : 0;
+  return {
+    spent, forecast, remaining: lifeBudgetTotal() - forecast,
+    dailyLimit: daysLeft > 0 ? remainingBudget / daysLeft : null,
+    elapsedDays, days, daysLeft, isCurrent, isFuture
+  };
+}
+function comparisonData(keyA, keyB) {
+  const totalA = expenseTotalForMonth(keyA);
+  const totalB = expenseTotalForMonth(keyB);
+  const categoryRows = state.categories.map(category => {
+    const amountA = expensesForMonth(keyA).filter(expense => expense.categoryId === category.id)
+      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    const amountB = expensesForMonth(keyB).filter(expense => expense.categoryId === category.id)
+      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    return { name: category.name, amountA, amountB, total: amountA + amountB };
+  }).filter(row => row.total > 0).sort((a, b) => b.total - a.total);
+  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows };
+}
+function changeLabel(change) {
+  if (change == null) return 'Bez porovnania';
+  const rounded = Math.round(Math.abs(change));
+  return change < 0 ? `▼ −${rounded} %` : change > 0 ? `▲ +${rounded} %` : '0 %';
+}
+function renderLifeInsights() {
+  const keyA = monthKey(currentMonth);
+  const keyB = monthOffsetKey(keyA, -1);
+  const forecast = forecastForMonth(keyA);
+  const comparison = comparisonData(keyA, keyB);
+  $('#forecastPreviewAmount').textContent = money(forecast.forecast);
+  $('#forecastPreviewStatus').textContent = forecast.remaining >= 0 ? 'Odhadovaný zostatok ' + money(forecast.remaining) : 'Odhad nad budgetom';
+  $('#comparisonPreviewLabel').textContent = monthLabelFromKey(keyA) + ' vs. ' + monthLabelFromKey(keyB);
+  $('#comparisonPreviewAmount').textContent = money(comparison.totalA);
+  $('#comparisonPreviewChange').textContent = comparison.change == null ? 'Zatiaľ bez porovnania' : changeLabel(comparison.change) + ' oproti minulému mesiacu';
+}
+function buildForecastChart(key, forecast) {
+  const expenses = expensesForMonth(key);
+  const daily = Array(forecast.days + 1).fill(0);
+  expenses.forEach(expense => {
+    const day = Number(expense.date?.slice(8, 10));
+    if (day > 0 && day <= forecast.days) daily[day] += Number(expense.amount || 0);
+  });
+  const cumulative = [];
+  let running = 0;
+  for (let day = 0; day <= forecast.days; day++) {
+    running += daily[day];
+    cumulative.push(running);
+  }
+  const lastActualDay = Math.max(1, forecast.elapsedDays || forecast.days);
+  const actualMax = Math.max(...cumulative.slice(0, lastActualDay + 1), 1);
+  const maxValue = Math.max(forecast.forecast, actualMax, lifeBudgetTotal(), 1) * 1.08;
+  const x = day => 34 + (day / forecast.days) * 540;
+  const y = value => 170 - (value / maxValue) * 140;
+  const actualPoints = cumulative.slice(1, lastActualDay + 1).map((value, index) => `${x(index + 1).toFixed(1)},${y(value).toFixed(1)}`).join(' ');
+  const actualStart = `34,${y(0).toFixed(1)}`;
+  const forecastPath = forecast.isCurrent && forecast.elapsedDays > 0
+    ? `${x(forecast.elapsedDays).toFixed(1)},${y(forecast.spent).toFixed(1)} ${x(forecast.days).toFixed(1)},${y(forecast.forecast).toFixed(1)}`
+    : '';
+  const tick = maxValue / 4;
+  return `<svg viewBox="0 0 600 205" role="img" aria-label="Graf skutočných výdavkov a prognózy">
+    <g class="forecast-grid">${[0,1,2,3,4].map(n => { const val=tick*(4-n); const yy=y(val); return `<line x1="34" y1="${yy}" x2="574" y2="${yy}"></line><text x="27" y="${yy+4}" text-anchor="end">${Math.round(val)} €</text>`; }).join('')}</g>
+    <polyline class="forecast-actual-line" points="${actualStart} ${actualPoints}"></polyline>
+    ${forecastPath ? `<polyline class="forecast-projection-line" points="${forecastPath}"></polyline>` : ''}
+    <text class="forecast-axis-label" x="34" y="196">1.</text><text class="forecast-axis-label" x="304" y="196" text-anchor="middle">15.</text><text class="forecast-axis-label" x="574" y="196" text-anchor="end">${forecast.days}.</text>
+    <circle class="forecast-current-dot" cx="${x(lastActualDay)}" cy="${y(cumulative[lastActualDay])}" r="4"></circle>
+    <text class="forecast-end-label" x="574" y="${Math.max(14,y(forecast.forecast)-9)}" text-anchor="end">${Math.round(forecast.forecast)} €</text>
+  </svg>`;
+}
+function renderForecastDetail() {
+  const key = monthKey(currentMonth);
+  const forecast = forecastForMonth(key);
+  $('#forecastDetailTotal').textContent = money(forecast.forecast);
+  $('#forecastDetailRemaining').textContent = money(forecast.remaining);
+  $('#forecastDetailRemaining').classList.toggle('negative', forecast.remaining < 0);
+  $('#forecastDetailDaily').textContent = forecast.dailyLimit == null ? '—' : money(forecast.dailyLimit);
+  $('#forecastChartPeriod').textContent = monthLabelFromKey(key);
+  $('#forecastChart').innerHTML = buildForecastChart(key, forecast);
+  $('#forecastExplanation').textContent = forecast.isFuture
+    ? 'Pre toto obdobie zatiaľ nie sú dostupné výdavky.'
+    : forecast.isCurrent
+      ? 'Prognóza vychádza z priemerného denného čerpania od začiatku mesiaca. Skutočné výdavky sa priebežne aktualizujú.'
+      : 'Ukončené obdobie – zobrazuje sa skutočná suma výdavkov, nie odhad.';
+}
+function renderComparisonDetail() {
+  const keyA = $('#comparisonMonthA').value;
+  const keyB = $('#comparisonMonthB').value;
+  if (!keyA || !keyB) return;
+  const result = comparisonData(keyA, keyB);
+  $('#comparisonNameA').textContent = monthLabelFromKey(keyA);
+  $('#comparisonNameB').textContent = monthLabelFromKey(keyB);
+  $('#comparisonTotalA').textContent = money(result.totalA);
+  $('#comparisonTotalB').textContent = money(result.totalB);
+  $('#comparisonTotalChange').textContent = result.change == null
+    ? 'Nie sú dostupné údaje na porovnanie'
+    : changeLabel(result.change) + ' oproti ' + monthLabelFromKey(keyB);
+  $('#comparisonTotalChange').classList.toggle('positive', result.change != null && result.change <= 0);
+  const max = Math.max(...result.categoryRows.flatMap(row => [row.amountA, row.amountB]), 1);
+  $('#comparisonCategoryRows').innerHTML = result.categoryRows.length
+    ? result.categoryRows.map(row => {
+      const change = row.amountB > 0 ? (row.amountA - row.amountB) / row.amountB * 100 : null;
+      return `<div class="comparison-category-row">
+        <strong>${esc(row.name)}</strong>
+        <div class="comparison-bars"><span style="width:${row.amountA / max * 100}%"></span><span style="width:${row.amountB / max * 100}%"></span></div>
+        <div class="comparison-category-values"><b>${money(row.amountA)}</b><small>${money(row.amountB)}</small></div>
+        <span class="comparison-category-change ${change != null && change <= 0 ? 'positive' : 'negative'}">${change == null ? '—' : changeLabel(change)}</span>
+      </div>`;
+    }).join('')
+    : '<p class="hint">V zvolených obdobiach zatiaľ nie sú výdavky v kategóriách.</p>';
+}
+function openForecastDetail() {
+  renderForecastDetail();
+  showDialog('#forecastDetailDialog');
+}
+function openComparisonDetail() {
+  const keyA = monthKey(currentMonth);
+  $('#comparisonMonthA').value = keyA;
+  $('#comparisonMonthB').value = monthOffsetKey(keyA, -1);
+  renderComparisonDetail();
+  showDialog('#comparisonDetailDialog');
+}
+$('#openForecastInsight').addEventListener('click', openForecastDetail);
+$('#openComparisonInsight').addEventListener('click', openComparisonDetail);
+$('#comparisonMonthA').addEventListener('change', renderComparisonDetail);
+$('#comparisonMonthB').addEventListener('change', renderComparisonDetail);
+
 function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
     const spent = amountForCategory(category);
