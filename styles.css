@@ -1515,3 +1515,93 @@ button.outline-btn:active,
  .comparison-category-values{grid-column:2;grid-row:2;display:flex;justify-content:space-between}
  .comparison-bars{grid-column:1/3;grid-row:2}
 }
+
+/* Life insight cards: larger, clearer presentation based on the selected reference. */
+.life-insights{display:grid;grid-template-columns:1fr;gap:16px;margin:18px 0 24px}
+.insight-card{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:22px 24px;text-align:left;color:var(--ink);cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);font:inherit;transition:border-color .15s,transform .15s}
+.insight-card:hover{border-color:var(--green);transform:translateY(-1px)}
+.insight-card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.insight-card-heading>strong,.insight-comparison-title{font-size:18px;font-weight:800;line-height:1.3}
+.insight-status{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--green);border-radius:999px;color:var(--green);font-size:13px;font-weight:700;white-space:nowrap}
+.insight-main-value{display:block;margin-top:12px;color:var(--green);font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.08;letter-spacing:-1.5px}
+.insight-description{margin-top:7px;color:var(--muted);font-size:14px;line-height:1.45}
+.insight-divider{display:block;height:1px;width:100%;margin:16px 0 10px;background:var(--line)}
+.insight-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0;font-size:14px}
+.insight-row>span{color:var(--muted)}
+.insight-row>strong{font-size:17px;font-weight:800;white-space:nowrap}
+.insight-row:last-child>strong{color:var(--green)}
+.insight-row>strong.negative{color:#d66b61}
+.insight-comparison-main{display:flex;align-items:center;gap:16px;margin-top:14px}
+.insight-comparison-icon{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:16px;background:var(--soft);color:var(--green);font-size:32px;font-weight:800}
+.insight-comparison-main>strong{font-size:clamp(36px,5vw,54px);line-height:1;color:var(--green);font-weight:800;letter-spacing:-1.5px}
+.insight-comparison-periods{display:block;margin-top:10px;color:var(--muted);font-size:14px;line-height:1.45}
+.insight-comparison-message{color:var(--green);font-size:17px;font-weight:800;line-height:1.4}
+.insight-modal{width:min(680px,calc(100% - 32px));max-width:680px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+.insight-modal .modal-report{padding:24px}
+.insight-modal .modal-head{align-items:center;margin-bottom:12px}
+.insight-modal .modal-head h2{font-size:22px}
+.insight-detail-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.insight-detail-stats>div{display:grid;gap:6px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.insight-detail-stats span{font-size:12px;color:var(--muted)}
+.insight-detail-stats strong{font-size:clamp(14px,2.5vw,19px);color:var(--green);white-space:normal;overflow-wrap:anywhere}
+.insight-chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.insight-chart-head span{font-size:11px;color:var(--muted)}
+.forecast-chart{width:100%;padding:10px 8px 0;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--card) 90%,var(--soft))}
+.forecast-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.forecast-grid line{stroke:var(--line);stroke-width:1}
+.forecast-grid text,.forecast-axis-label{fill:var(--muted);font-size:11px}
+.forecast-actual-line{fill:none;stroke:var(--green2);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.forecast-projection-line{fill:none;stroke:var(--green);stroke-width:3;stroke-dasharray:8 7;stroke-linecap:round}
+.forecast-current-dot{fill:var(--green2);stroke:var(--card);stroke-width:2}
+.forecast-end-label{fill:var(--green);font-size:13px;font-weight:700}
+.insight-footnote{margin:12px 0 0}
+.comparison-month-pickers{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;margin:16px 0}
+.comparison-month-pickers label{display:grid;gap:6px;min-width:0;font-size:11px;color:var(--muted)}
+.comparison-month-pickers input{width:100%;min-width:0;max-width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.comparison-month-pickers>span{padding-bottom:11px;color:var(--muted);font-size:12px}
+.comparison-total{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.comparison-total>div{display:grid;gap:5px;min-width:0}
+.comparison-total span{font-size:11px;color:var(--muted)}
+.comparison-total span b{font-weight:600;color:var(--ink)}
+.comparison-total>div strong{font-size:18px;white-space:nowrap}
+.comparison-change{grid-column:1/-1;font-size:13px;color:var(--green);white-space:normal;line-height:1.4}
+.comparison-category-heading{margin:20px 0 8px;font-size:14px;font-weight:800}
+.comparison-category-rows{display:grid;gap:0}
+.comparison-category-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.comparison-category-row>strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comparison-bars{grid-column:1/-1;display:grid;gap:5px;min-width:0}
+.comparison-bars span{display:block;height:8px;min-width:2px;border-radius:99px;background:var(--green2)}
+.comparison-bars span+span{background:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.comparison-category-values{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.comparison-category-values b{font-size:11px}
+.comparison-category-values small{font-size:10px;color:var(--muted)}
+.comparison-category-change{font-size:11px;font-weight:700;white-space:nowrap}
+.comparison-category-change.negative{color:#c65c52}
+.comparison-category-change.positive{color:var(--green)}
+#appLoadingRetry[hidden],#appLoadingRetry[style*="display: none"]{display:none!important}
+@media(max-width:720px){
+ .life-insights{gap:12px;margin:14px 0 20px}
+ .insight-card{padding:17px 16px;border-radius:17px}
+ .insight-card-heading>strong,.insight-comparison-title{font-size:16px}
+ .insight-status{padding:6px 10px;font-size:11px}
+ .insight-main-value{font-size:38px;margin-top:10px}
+ .insight-description,.insight-comparison-periods{font-size:12px}
+ .insight-row{font-size:13px;padding:6px 0}
+ .insight-row>strong{font-size:15px}
+ .insight-comparison-icon{flex-basis:48px;width:48px;height:48px;font-size:27px;border-radius:13px}
+ .insight-comparison-main>strong{font-size:40px}
+ .insight-comparison-message{font-size:15px}
+ .insight-modal{width:calc(100% - 24px);max-width:520px;max-height:88dvh;margin:auto;padding:0}
+ .insight-modal .modal-report{padding:17px}
+ .insight-modal .modal-head h2{font-size:19px}
+ .insight-detail-stats{gap:7px}
+ .insight-detail-stats>div{padding:10px 8px}
+ .insight-detail-stats span{font-size:10px}
+ .insight-detail-stats strong{font-size:13px}
+ .comparison-month-pickers{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+ .comparison-month-pickers input{padding:8px 5px;font-size:12px}
+ .comparison-total{gap:8px;padding:11px}
+ .comparison-total>div strong{font-size:16px}
+ .comparison-category-row{gap:7px 9px;padding:11px 0}
+ .comparison-category-row>strong{font-size:12px}
+}
