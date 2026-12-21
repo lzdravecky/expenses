@@ -974,7 +974,7 @@ function renderMonthPicker(id) {
     `<button type="button" class="month-picker-option ${year === comparisonMonthPickerYears[id] && month === index + 1 ? 'active' : ''}" data-month-index="${index + 1}">${name}</button>`
   ).join('');
 }
-function openMonthPicker(id) {
+function openComparisonMonthPicker(id) {
   const panel = $(`#${id}Panel`);
   const willOpen = panel.classList.contains('hidden');
   document.querySelectorAll('.month-picker-panel').forEach(item => item.classList.add('hidden'));
@@ -995,7 +995,7 @@ function selectComparisonMonth(id, month) {
   renderComparisonDetail();
 }
 ['comparisonMonthA', 'comparisonMonthB'].forEach(id => {
-  $(`#${id}Trigger`).addEventListener('click', () => openMonthPicker(id));
+  $(`#${id}Trigger`).addEventListener('click', () => openComparisonMonthPicker(id));
   $(`#${id}Panel`).addEventListener('click', event => {
     const step = event.target.closest('[data-year-step]');
     if (step) {
