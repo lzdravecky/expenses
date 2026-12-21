@@ -1286,3 +1286,42 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #expensesPage .life-category-remaining>strong{font-size:11px}
   #expensesPage .life-category-chevron{font-size:20px}
 }
+
+/* Refine category row: remove duplicate budget, arrow and move remaining right. */
+#expensesPage #categoryGrid>.life-category-reference{
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr) minmax(105px,.9fr);
+  gap:15px;
+}
+#expensesPage .life-category-main{gap:9px}
+#expensesPage .life-category-title-separator{
+  flex:0 0 auto;color:var(--muted);font-size:21px;font-weight:400;line-height:1;
+  margin-left:1px;
+}
+#expensesPage .life-category-name strong{font-size:15px}
+#expensesPage .life-category-progress{gap:7px}
+#expensesPage .life-category-remaining{padding-left:6px}
+#expensesPage .life-category-chevron{display:none!important}
+@media(max-width:600px){
+  #expensesPage #categoryGrid>.life-category-reference{
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr) minmax(82px,.85fr);
+    gap:10px;padding:10px 11px;
+  }
+  #expensesPage .life-category-main{gap:6px}
+  #expensesPage .life-category-reference .category-icon{flex:0 0 30px;width:30px;height:30px}
+  #expensesPage .life-category-name strong{font-size:11px}
+  #expensesPage .life-category-title-separator{font-size:18px}
+  #expensesPage .life-category-progress{display:grid;grid-template-columns:1fr;gap:5px;min-width:0}
+  #expensesPage .life-category-progress .progress-track{height:8px}
+  #expensesPage .life-category-progress>strong{font-size:9px}
+  #expensesPage .life-category-remaining{align-items:flex-end;padding-left:0;gap:2px}
+  #expensesPage .life-category-remaining>span{font-size:9px}
+  #expensesPage .life-category-remaining>strong{font-size:11px}
+}
+@media(max-width:380px){
+  #expensesPage #categoryGrid>.life-category-reference{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(76px,.8fr);gap:7px;padding:9px 8px}
+  #expensesPage .life-category-main{gap:4px}
+  #expensesPage .life-category-reference .category-icon{flex-basis:27px;width:27px;height:27px}
+  #expensesPage .life-category-name strong{font-size:10px}
+  #expensesPage .life-category-progress>strong{font-size:8px}
+  #expensesPage .life-category-remaining>strong{font-size:10px}
+}
