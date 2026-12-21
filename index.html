@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=insight-cards-refine-20261221-4" />
+  <link rel="stylesheet" href="styles.css?v=insight-actions-dialogs-20261221-5" />
   <title>Expenses</title>
 </head>
 <body>
@@ -75,22 +75,12 @@
 
         </section>
 
-        <section id="lifeInsights" class="life-insights">
-          <button type="button" class="insight-card insight-forecast-card card" id="openForecastInsight">
-            <span class="insight-card-heading"><strong>Prognóza do konca mesiaca</strong><span class="insight-status" id="forecastPreviewStatus">V limite</span></span>
-            <strong class="insight-main-value" id="forecastPreviewAmount">—</strong>
-            <span class="insight-description">Odhadované celkové minutie pri aktuálnom tempe.</span>
-            <span class="insight-divider"></span>
-            <span class="insight-row"><span>Mesačný budget</span><strong id="forecastPreviewBudget">—</strong></span>
-            <span class="insight-row"><span>Odhadovaný zostatok</span><strong id="forecastPreviewRemaining">—</strong></span>
-          </button>
-          <button type="button" class="insight-card insight-comparison-card card" id="openComparisonInsight">
-            <strong class="insight-comparison-title">Výdavky oproti minulému mesiacu</strong>
-            <span class="insight-comparison-main"><span class="insight-comparison-icon" aria-hidden="true">↘</span><strong id="comparisonPreviewChange">—</strong></span>
-            <span class="insight-comparison-periods"><span id="comparisonPreviewLabel">Minulý mesiac — · Tento mesiac —</span></span>
-            <span class="insight-divider"></span>
-            <strong class="insight-comparison-message" id="comparisonPreviewMessage">Porovnanie výdavkov podľa mesiacov.</strong>
-          </button>
+        <section id="lifeInsights" class="insight-actions hidden" aria-label="Finančné prehľady">
+          <div class="insight-actions-divider" aria-hidden="true"></div>
+          <div class="insight-action-buttons">
+            <button type="button" class="outline-btn insight-action-button" id="openForecastInsight">Prognóza <span aria-hidden="true">›</span></button>
+            <button type="button" class="outline-btn insight-action-button" id="openComparisonInsight">Výdavky <span aria-hidden="true">›</span></button>
+          </div>
         </section>
 
         <section class="allocation-panel card hidden" id="allocationPanel">
@@ -231,6 +221,33 @@
         <button type="button" class="outline-btn" data-close>Zavrieť</button>
         <button type="button" id="createCategoryFromNotice" class="primary-btn">Pridať kategóriu</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="forecastSummaryDialog" class="modal insight-modal insight-summary-modal">
+    <div class="modal-report">
+      <div class="modal-head"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h2>Prognóza do konca mesiaca</h2></div></div>
+      <div class="insight-summary-content">
+        <div class="insight-card-heading"><strong>Prognóza do konca mesiaca</strong><span class="insight-status" id="forecastPreviewStatus">V limite</span></div>
+        <strong class="insight-main-value" id="forecastPreviewAmount">—</strong>
+        <p class="insight-description">Odhadované celkové minutie pri aktuálnom tempe.</p>
+        <span class="insight-divider"></span>
+        <div class="insight-row"><span>Mesačný budget</span><strong id="forecastPreviewBudget">—</strong></div>
+        <div class="insight-row"><span>Odhadovaný zostatok</span><strong id="forecastPreviewRemaining">—</strong></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="outline-btn" data-close>Späť</button><button type="button" class="primary-btn" id="openForecastDetailFromSummary">Zobraziť detail</button></div>
+    </div>
+  </dialog>
+  <dialog id="comparisonSummaryDialog" class="modal insight-modal insight-summary-modal">
+    <div class="modal-report">
+      <div class="modal-head"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h2>Výdavky oproti minulému mesiacu</h2></div></div>
+      <div class="insight-summary-content">
+        <strong class="insight-comparison-title">Výdavky oproti minulému mesiacu</strong>
+        <div class="insight-comparison-main"><span class="insight-comparison-icon" aria-hidden="true">↘</span><strong id="comparisonPreviewChange">—</strong></div>
+        <p class="insight-comparison-periods" id="comparisonPreviewLabel">Minulý mesiac — · Tento mesiac —</p>
+        <span class="insight-divider"></span>
+        <strong class="insight-comparison-message" id="comparisonPreviewMessage">Porovnanie výdavkov podľa mesiacov.</strong>
+      </div>
+      <div class="modal-foot"><button type="button" class="outline-btn" data-close>Späť</button><button type="button" class="primary-btn" id="openComparisonDetailFromSummary">Zobraziť detail</button></div>
     </div>
   </dialog>
   <dialog id="forecastDetailDialog" class="modal insight-modal">
