@@ -790,6 +790,11 @@ function render() {
   $('#toggleReminders').checked = localStorage.getItem('expenses-show-reminders') !== 'false';
   const creditCardEnabled = localStorage.getItem('expenses-show-credit-card') !== 'false';
   $('#toggleCreditCard').checked = creditCardEnabled;
+  $('#toggleForecast').checked = localStorage.getItem('expenses-show-forecast') !== 'false';
+  $('#toggleComparison').checked = localStorage.getItem('expenses-show-comparison') !== 'false';
+  $('#openForecastInsight').classList.toggle('hidden', !$('#toggleForecast').checked);
+  $('#openComparisonInsight').classList.toggle('hidden', !$('#toggleComparison').checked);
+  $('#lifeInsights').classList.toggle('hidden', !$('#toggleForecast').checked && !$('#toggleComparison').checked);
   $('#creditCardSummary').classList.toggle('hidden', !creditCardEnabled);
   $('#creditCardExpenseOption').classList.toggle('hidden', !creditCardEnabled);
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !$('#toggleRegular').checked);
@@ -876,7 +881,8 @@ function renderLifeInsights() {
   $('#comparisonPreviewLabel').textContent = 'Minulý mesiac ' + money(comparison.totalB) + '  ·  Tento mesiac ' + money(comparison.totalA);
   $('#comparisonPreviewChange').textContent = comparison.change == null
     ? '—'
-    : changeLabel(comparison.change).replace('▼ ', '−').replace('▲ ', '+');
+    : comparison.change < 0 ? '−' + Math.round(Math.abs(comparison.change)) + ' %'
+      : comparison.change > 0 ? '+' + Math.round(comparison.change) + ' %' : '0 %';
   $('#comparisonPreviewMessage').textContent = comparison.change == null
     ? 'Zatiaľ nie sú dostupné údaje na porovnanie.'
     : comparison.change < 0 ? 'Míňate menej ako minulý mesiac.' : comparison.change > 0 ? 'Výdavky sú vyššie ako minulý mesiac.' : 'Výdavky sú rovnaké ako minulý mesiac.';
@@ -943,7 +949,7 @@ function renderComparisonDetail() {
   $('#comparisonTotalB').textContent = money(result.totalB);
   $('#comparisonTotalChange').textContent = result.change == null
     ? 'Nie sú dostupné údaje na porovnanie'
-    : changeLabel(result.change) + ' oproti ' + monthLabelFromKey(keyB);
+    : (result.change < 0 ? '−' : result.change > 0 ? '+' : '') + Math.round(Math.abs(result.change)) + ' % oproti ' + monthLabelFromKey(keyB);
   $('#comparisonTotalChange').classList.toggle('positive', result.change != null && result.change <= 0);
   const max = Math.max(...result.categoryRows.flatMap(row => [row.amountA, row.amountB]), 1);
   $('#comparisonCategoryRows').innerHTML = result.categoryRows.length
@@ -953,7 +959,7 @@ function renderComparisonDetail() {
         <strong>${esc(row.name)}</strong>
         <div class="comparison-bars"><span style="width:${row.amountA / max * 100}%"></span><span style="width:${row.amountB / max * 100}%"></span></div>
         <div class="comparison-category-values"><b>${money(row.amountA)}</b><small>${money(row.amountB)}</small></div>
-        <span class="comparison-category-change ${change != null && change <= 0 ? 'positive' : 'negative'}">${change == null ? '—' : changeLabel(change)}</span>
+        <span class="comparison-category-change ${change != null && change <= 0 ? 'positive' : 'negative'}">${change == null ? '—' : (change < 0 ? '−' : change > 0 ? '+' : '') + Math.round(Math.abs(change)) + ' %'}</span>
       </div>`;
     }).join('')
     : '<p class="hint">V zvolených obdobiach zatiaľ nie sú výdavky v kategóriách.</p>';
@@ -968,7 +974,7 @@ const comparisonMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Máj', 'Jún', 'Júl'
 function renderMonthPicker(id) {
   const key = comparisonMonthSelection[id.endsWith('A') ? 'A' : 'B'];
   const [year, month] = key.split('-').map(Number);
-  $(`#${id}Label`).textContent = monthName(new Date(year, month - 1, 1));
+  $(`#${id}Label`).textContent = monthName(new Date(year, month - 1, 1)).replace(/^./, letter => letter.toLocaleUpperCase('sk-SK'));
   $(`#${id}Year`).textContent = comparisonMonthPickerYears[id];
   $(`#${id}Months`).innerHTML = comparisonMonthNames.map((name, index) =>
     `<button type="button" class="month-picker-option ${year === comparisonMonthPickerYears[id] && month === index + 1 ? 'active' : ''}" data-month-index="${index + 1}">${name}</button>`
@@ -1670,6 +1676,8 @@ $('#toggleCreditCard').onchange = event => {
   localStorage.setItem('expenses-show-credit-card', event.target.checked);
   render();
 };
+$('#toggleForecast').onchange = event => { localStorage.setItem('expenses-show-forecast', event.target.checked); render(); };
+$('#toggleComparison').onchange = event => { localStorage.setItem('expenses-show-comparison', event.target.checked); render(); };
 
 let calendarTarget=null;
 let calendarViewDate=new Date(today.getFullYear(),today.getMonth(),1);
