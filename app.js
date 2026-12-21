@@ -798,7 +798,8 @@ function renderCategories() {
     const percent = budget ? spent / budget * 100 : 0;
     const progressPercent = Math.min(100, Math.max(0, percent));
     return `<article class="category-card category-card-clickable life-category-reference" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
-      <div class="life-category-main"><div class="category-icon">▣</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div><span class="life-category-title-separator" aria-hidden="true">|</span></div>
+      <div class="life-category-main"><div class="category-icon">▣</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div></div>
+      <span class="life-category-divider" aria-hidden="true"></span>
       <div class="life-category-progress"><div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div><strong>${money(spent)} <span>/ ${money(budget)}</span></strong></div>
       <div class="life-category-remaining"><span>Zostáva</span><strong>${money(budget - spent)}</strong></div>
     </article>`;
