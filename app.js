@@ -1025,8 +1025,10 @@ function openComparisonDetail() {
   renderComparisonDetail();
   showDialog('#comparisonDetailDialog');
 }
-$('#openForecastInsight').addEventListener('click', openForecastDetail);
-$('#openComparisonInsight').addEventListener('click', openComparisonDetail);
+$('#openForecastInsight').addEventListener('click', () => { renderLifeInsights(); showDialog('#forecastSummaryDialog'); });
+$('#openComparisonInsight').addEventListener('click', () => { renderLifeInsights(); showDialog('#comparisonSummaryDialog'); });
+$('#openForecastDetailFromSummary').addEventListener('click', () => { $('#forecastSummaryDialog').close(); openForecastDetail(); });
+$('#openComparisonDetailFromSummary').addEventListener('click', () => { $('#comparisonSummaryDialog').close(); openComparisonDetail(); });
 
 function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
