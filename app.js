@@ -671,6 +671,7 @@ async function initializeAuthenticatedApp(session) {
     $('#accountControls').classList.add('visible');
     $('#accountEmail').textContent = currentUser.email || '';
     await renderHouseholdMembers();
+    await refreshPushNotificationUI();
     $('#appLoadingScreen').classList.add('hidden');
     $('.app-shell').classList.remove('hidden');
     const reminderIdFromNotification = new URLSearchParams(window.location.search).get('reminder');
@@ -1610,32 +1611,48 @@ async function disablePushNotifications() {
     button.disabled = false;
   }
 }
+let pushNotificationStatusLoaded = false;
 async function refreshPushNotificationUI() {
   const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
-  pushNotificationsEnabled = false;
-  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-    button.textContent = 'Nepodporované zariadenie'; button.disabled = true;
-    message.textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return;
-  }
-  button.disabled = false;
-  if (Notification.permission === 'denied') {
-    button.textContent = 'Povoliť v nastaveniach prehliadača';
-    message.textContent = 'Upozornenia sú zablokované. Zmeň oprávnenie pre túto stránku v nastaveniach prehliadača a potom sa sem vráť.'; return;
-  }
-  if (Notification.permission !== 'granted') {
-    button.textContent = 'Zapnúť upozornenia';
-    message.textContent = 'Upozornenia zatiaľ nie sú povolené na tomto zariadení.'; return;
+  button.disabled = true;
+  if (!pushNotificationStatusLoaded) {
+    button.textContent = 'Overujem stav…';
+    message.textContent = 'Kontrolujem stav upozornení na tomto zariadení.';
   }
   try {
+    pushNotificationsEnabled = false;
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      button.textContent = 'Nepodporované zariadenie';
+      message.textContent = 'Tento prehliadač nepodporuje push upozornenia.';
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      button.textContent = 'Povoliť v nastaveniach prehliadača';
+      message.textContent = 'Upozornenia sú zablokované. Zmeň oprávnenie pre túto stránku v nastaveniach prehliadača a potom sa sem vráť.';
+      return;
+    }
+    if (Notification.permission !== 'granted') {
+      button.textContent = 'Zapnúť upozornenia';
+      message.textContent = 'Upozornenia zatiaľ nie sú povolené na tomto zariadení.';
+      return;
+    }
     const registration = await registerPushWorker();
     if (await registration.pushManager.getSubscription()) {
-      await subscribeToPush(); pushNotificationsEnabled = true; button.textContent = 'Vypnúť upozornenia';
+      await subscribeToPush();
+      pushNotificationsEnabled = true;
+      button.textContent = 'Vypnúť upozornenia';
       message.textContent = 'Upozornenia sú aktívne na tomto zariadení.';
     } else {
       button.textContent = 'Aktivovať na tomto zariadení';
       message.textContent = 'Povolenie prehliadača je udelené, ale zariadenie ešte nie je zaregistrované.';
     }
-  } catch (error) { button.textContent = 'Aktivovať upozornenia'; message.textContent = error.message || 'Stav upozornení sa nepodarilo overiť.'; }
+  } catch (error) {
+    button.textContent = Notification.permission === 'granted' ? 'Aktivovať upozornenia' : 'Zapnúť upozornenia';
+    message.textContent = error.message || 'Stav upozornení sa nepodarilo overiť.';
+  } finally {
+    pushNotificationStatusLoaded = true;
+    button.disabled = false;
+  }
 }
 $('#pushSettingsButton').onclick = () => {
   if (pushNotificationsEnabled) void disablePushNotifications();
