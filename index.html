@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=insight-actions-dialogs-20261221-5" />
+  <link rel="stylesheet" href="styles.css?v=insight-actions-inside-overview-20261221-6" />
   <title>Expenses</title>
 </head>
 <body>
@@ -71,15 +71,13 @@
             <div class="progress-track"><div class="progress-fill" id="overallProgress"></div></div>
             <div class="progress-caption"><span id="spentPercent">0 % minuté</span><span id="budgetCaption"></span></div>
             <p class="scope-note" id="scopeNote"></p>
-          </div>
-
-        </section>
-
-        <section id="lifeInsights" class="insight-actions hidden" aria-label="Finančné prehľady">
-          <div class="insight-actions-divider" aria-hidden="true"></div>
-          <div class="insight-action-buttons">
-            <button type="button" class="outline-btn insight-action-button" id="openForecastInsight">Prognóza <span aria-hidden="true">›</span></button>
-            <button type="button" class="outline-btn insight-action-button" id="openComparisonInsight">Výdavky <span aria-hidden="true">›</span></button>
+            <section id="lifeInsights" class="insight-actions hidden" aria-label="Finančné prehľady">
+              <div class="insight-actions-divider" aria-hidden="true"></div>
+              <div class="insight-action-buttons">
+                <button type="button" class="insight-action-button" id="openForecastInsight">Prognóza</button>
+                <button type="button" class="insight-action-button" id="openComparisonInsight">Výdavky</button>
+              </div>
+            </section>
           </div>
         </section>
 
@@ -225,7 +223,6 @@
   </dialog>
   <dialog id="forecastSummaryDialog" class="modal insight-modal insight-summary-modal">
     <div class="modal-report">
-      <div class="modal-head"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h2>Prognóza do konca mesiaca</h2></div></div>
       <div class="insight-summary-content">
         <div class="insight-card-heading"><strong>Prognóza do konca mesiaca</strong><span class="insight-status" id="forecastPreviewStatus">V limite</span></div>
         <strong class="insight-main-value" id="forecastPreviewAmount">—</strong>
@@ -239,7 +236,6 @@
   </dialog>
   <dialog id="comparisonSummaryDialog" class="modal insight-modal insight-summary-modal">
     <div class="modal-report">
-      <div class="modal-head"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h2>Výdavky oproti minulému mesiacu</h2></div></div>
       <div class="insight-summary-content">
         <strong class="insight-comparison-title">Výdavky oproti minulému mesiacu</strong>
         <div class="insight-comparison-main"><span class="insight-comparison-icon" aria-hidden="true">↘</span><strong id="comparisonPreviewChange">—</strong></div>
