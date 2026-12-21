@@ -1199,3 +1199,33 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #expensesPage #categoryGrid>.category-card .category-values strong{font-size:12px}
   #expensesPage #categoryGrid>.category-card .progress-track{height:7px}
 }
+
+/* Life category action button – match supplied outlined reference. */
+#expensesPage #addCategoryBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:38px;
+  height:38px;
+  padding:0 16px;
+  border:1.5px solid var(--green);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 13%,var(--card));
+  color:var(--green);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 12%,transparent);
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  white-space:nowrap;
+}
+#expensesPage #addCategoryBtn::before{content:none!important;display:none!important}
+#expensesPage #addCategoryBtn:hover{
+  background:color-mix(in srgb,var(--green) 19%,var(--card));
+}
+@media(max-width:600px){
+  #expensesPage #addCategoryBtn{
+    min-height:38px;height:38px;padding:0 14px;
+    border-radius:14px;font-size:11px;
+  }
+}
