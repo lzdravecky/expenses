@@ -1775,3 +1775,19 @@ button.outline-btn:active,
   .overview .progress-currency-mark{flex-basis:28px;width:28px;height:28px;font-size:14px}
   .overview #spentPercent{font-size:12px}
 }
+
+
+/* Keep the spent percentage on the same line as the progress meter. */
+.overview .progress-meter-row{display:flex;align-items:center;gap:12px;margin-top:1px}
+.overview .progress-meter-row .progress-track{flex:1;min-width:0;height:10px}
+.overview .progress-meter-row #spentPercent{
+  flex:0 0 auto;white-space:nowrap;font-size:12px;font-weight:750;
+  color:var(--green);letter-spacing:.1px
+}
+.overview .progress-currency-mark{display:none!important}
+.overview .progress-caption{display:none!important}
+@media(max-width:720px){
+  .overview .progress-meter-row{gap:12px}
+  .overview .progress-meter-row .progress-track{height:9px}
+  .overview .progress-meter-row #spentPercent{font-size:12px}
+}
