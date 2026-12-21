@@ -113,6 +113,8 @@ function showAppLoading(message = 'Načítavam tvoju domácnosť') {
   $('#appLoadingTitle').textContent = message;
   $('#appLoadingMessage').textContent = '';
   $('#appLoadingRetry').classList.add('hidden');
+  $('#appLoadingRetry').hidden = true;
+  $('#appLoadingRetry').style.display = 'none';
   $('#appLoadingScreen').classList.remove('hidden');
   $('.app-shell').classList.add('hidden');
   $('#authScreen').classList.add('hidden');
@@ -121,12 +123,16 @@ function showAppLoadingError(error) {
   $('#appLoadingTitle').textContent = 'Nepodarilo sa načítať domácnosť';
   $('#appLoadingMessage').textContent = error?.message || 'Skontroluj pripojenie a skús to znova.';
   $('#appLoadingRetry').classList.remove('hidden');
+  $('#appLoadingRetry').hidden = false;
+  $('#appLoadingRetry').style.display = '';
   $('#appLoadingScreen').classList.remove('hidden');
   $('.app-shell').classList.add('hidden');
   $('#authScreen').classList.add('hidden');
 }
 $('#appLoadingRetry').addEventListener('click', async () => {
   $('#appLoadingRetry').classList.add('hidden');
+  $('#appLoadingRetry').hidden = true;
+  $('#appLoadingRetry').style.display = 'none';
   showAppLoading();
   const { data, error } = await supabase.auth.getSession();
   if (error) { showAppLoadingError(error); return; }
@@ -846,10 +852,17 @@ function renderLifeInsights() {
   const forecast = forecastForMonth(keyA);
   const comparison = comparisonData(keyA, keyB);
   $('#forecastPreviewAmount').textContent = money(forecast.forecast);
-  $('#forecastPreviewStatus').textContent = forecast.remaining >= 0 ? 'Odhadovaný zostatok ' + money(forecast.remaining) : 'Odhad nad budgetom';
-  $('#comparisonPreviewLabel').textContent = monthLabelFromKey(keyA) + ' vs. ' + monthLabelFromKey(keyB);
-  $('#comparisonPreviewAmount').textContent = money(comparison.totalA);
-  $('#comparisonPreviewChange').textContent = comparison.change == null ? 'Zatiaľ bez porovnania' : changeLabel(comparison.change) + ' oproti minulému mesiacu';
+  $('#forecastPreviewStatus').textContent = forecast.remaining >= 0 ? '✓ V limite' : 'Nad budgetom';
+  $('#forecastPreviewBudget').textContent = money(lifeBudgetTotal());
+  $('#forecastPreviewRemaining').textContent = money(forecast.remaining);
+  $('#forecastPreviewRemaining').classList.toggle('negative', forecast.remaining < 0);
+  $('#comparisonPreviewLabel').textContent = 'Minulý mesiac ' + money(comparison.totalB) + '  ·  Tento mesiac ' + money(comparison.totalA);
+  $('#comparisonPreviewChange').textContent = comparison.change == null
+    ? '—'
+    : changeLabel(comparison.change).replace('▼ ', '−').replace('▲ ', '+');
+  $('#comparisonPreviewMessage').textContent = comparison.change == null
+    ? 'Zatiaľ nie sú dostupné údaje na porovnanie.'
+    : comparison.change < 0 ? 'Míňate menej ako minulý mesiac.' : comparison.change > 0 ? 'Výdavky sú vyššie ako minulý mesiac.' : 'Výdavky sú rovnaké ako minulý mesiac.';
 }
 function buildForecastChart(key, forecast) {
   const expenses = expensesForMonth(key);
