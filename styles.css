@@ -1723,3 +1723,12 @@ button.outline-btn:active,
  .overview .insight-action-buttons{gap:7px}
  .overview .insight-action-button{min-height:30px;padding:6px 11px;font-size:11px}
 }
+
+
+/* Center and slightly enlarge the two insight shortcuts inside the overview card. */
+.overview .insight-action-buttons{justify-content:center;gap:10px}
+.overview .insight-action-button{min-width:116px;min-height:36px;padding:8px 17px;font-size:12px}
+@media(max-width:720px){
+ .overview .insight-action-buttons{gap:9px}
+ .overview .insight-action-button{min-width:116px;min-height:36px;padding:8px 16px;font-size:12px}
+}
