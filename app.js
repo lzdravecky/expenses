@@ -1250,14 +1250,22 @@ $('#pushPromptEnableBtn').onclick = async () => {
   const button = $('#pushPromptEnableBtn');
   button.disabled = true;
   try {
-    const activated = await requestReminderPermission();
-    if (!activated) {
-      $('#pushPromptMessage').textContent = 'Upozornenia sa nepodarilo aktivovať. Skús to znova alebo zvoľ Neskôr.';
-      return;
+    if (!('Notification' in window)) throw new Error('Tento prehliadač nepodporuje push upozornenia.');
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Povolenie upozornení nebolo udelené.');
+    } else if (Notification.permission !== 'granted') {
+      throw new Error('Upozornenia sú v nastaveniach prehliadača zablokované.');
     }
+    await subscribeToPush();
+    pushNotificationsEnabled = true;
+    $('#pushSettingsButton').textContent = 'Vypnúť upozornenia';
+    $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
     const draft = pendingReminderDraft;
     pendingReminderDraft = null;
     if (draft) saveReminderDraft(draft, true);
+  } catch (error) {
+    $('#pushPromptMessage').textContent = (error.message || 'Upozornenia sa nepodarilo aktivovať.') + ' Skús to znova alebo zvoľ Neskôr.';
   } finally {
     button.disabled = false;
   }
