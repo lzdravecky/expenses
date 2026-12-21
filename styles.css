@@ -1124,3 +1124,78 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #pushPromptDialog .push-prompt-actions{display:grid;grid-template-columns:1fr 1.35fr}
   #pushPromptDialog .push-prompt-actions button{padding:10px 12px;font-size:13px}
 }
+
+/* Life page: compact grouped category cards based on the supplied reference. */
+#expensesPage #categoriesPanel{
+  padding:16px 16px 14px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:color-mix(in srgb,var(--card) 88%,var(--bg));
+  box-shadow:var(--shadow);
+}
+#expensesPage #categoriesPanel>.section-heading{
+  margin:0 2px 14px;
+  align-items:center;
+}
+#expensesPage #categoriesPanel>.section-heading h2{font-size:19px}
+#expensesPage #addCategoryBtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:40px;height:40px;padding:0 17px;
+  border:1px solid var(--green);border-radius:18px;
+  background:var(--green);color:#fff;
+  box-shadow:0 5px 12px rgba(8,118,79,.12);
+  font-size:12px;font-weight:700;white-space:nowrap;
+}
+#expensesPage #addCategoryBtn::before{content:none!important;display:none!important}
+#expensesPage #addCategoryBtn:hover{background:#056541}
+#expensesPage #categoryGrid{
+  display:grid;grid-template-columns:1fr;gap:10px;
+}
+#expensesPage #categoryGrid>.category-card{
+  position:relative;display:block;
+  padding:12px 14px 11px;
+  border:1px solid var(--line);border-radius:17px;
+  background:color-mix(in srgb,var(--card) 94%,var(--soft));
+  box-shadow:none;
+}
+#expensesPage #categoryGrid>.category-card .category-top{
+  gap:10px;margin-bottom:10px;padding-right:20px;
+}
+#expensesPage #categoryGrid>.category-card .category-icon{
+  flex:0 0 34px;width:34px;height:34px;border-radius:11px;
+}
+#expensesPage #categoryGrid>.category-card .category-name{font-size:14px}
+#expensesPage #categoryGrid>.category-card .category-top::after{
+  content:"›";position:absolute;right:13px;top:11px;
+  color:var(--muted);font-size:23px;line-height:1;
+}
+#expensesPage #categoryGrid>.category-card .category-values{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;margin:0 0 10px;
+}
+#expensesPage #categoryGrid>.category-card .category-values span{
+  font-size:10px;margin-bottom:3px;
+}
+#expensesPage #categoryGrid>.category-card .category-values strong{
+  font-size:14px;letter-spacing:-.2px;
+}
+#expensesPage #categoryGrid>.category-card .progress-track{
+  height:8px;border-radius:99px;overflow:hidden;
+}
+#expensesPage #categoryGrid>.category-card .progress-fill{border-radius:99px}
+#expensesPage #categoryGrid>.category-card .category-foot{display:none}
+@media(max-width:600px){
+  #expensesPage #categoriesPanel{padding:13px 11px 11px;border-radius:19px}
+  #expensesPage #categoriesPanel>.section-heading{gap:8px;margin:0 1px 11px}
+  #expensesPage #categoriesPanel>.section-heading h2{font-size:17px}
+  #expensesPage #addCategoryBtn{height:38px;min-height:38px;padding:0 13px;border-radius:19px;font-size:11px}
+  #expensesPage #categoryGrid{gap:8px}
+  #expensesPage #categoryGrid>.category-card{padding:10px 11px 9px;border-radius:15px}
+  #expensesPage #categoryGrid>.category-card .category-top{margin-bottom:8px}
+  #expensesPage #categoryGrid>.category-card .category-icon{flex-basis:31px;width:31px;height:31px}
+  #expensesPage #categoryGrid>.category-card .category-name{font-size:13px}
+  #expensesPage #categoryGrid>.category-card .category-values{gap:5px;margin-bottom:8px}
+  #expensesPage #categoryGrid>.category-card .category-values span{font-size:9px}
+  #expensesPage #categoryGrid>.category-card .category-values strong{font-size:12px}
+  #expensesPage #categoryGrid>.category-card .progress-track{height:7px}
+}
