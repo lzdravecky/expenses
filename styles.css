@@ -1523,7 +1523,7 @@ button.outline-btn:active,
 .insight-card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .insight-card-heading>strong,.insight-comparison-title{font-size:18px;font-weight:800;line-height:1.3}
 .insight-status{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--green);border-radius:999px;color:var(--green);font-size:13px;font-weight:700;white-space:nowrap}
-.insight-main-value{display:block;margin-top:12px;color:var(--green);font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.08;letter-spacing:-1.5px}
+.insight-main-value{display:block;margin-top:12px;color:var(--green);font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.08;letter-spacing:-1.2px}
 .insight-description{margin-top:7px;color:var(--muted);font-size:14px;line-height:1.45}
 .insight-divider{display:block;height:1px;width:100%;margin:16px 0 10px;background:var(--line)}
 .insight-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0;font-size:14px}
@@ -1533,9 +1533,9 @@ button.outline-btn:active,
 .insight-row>strong.negative{color:#d66b61}
 .insight-comparison-main{display:flex;align-items:center;gap:16px;margin-top:14px}
 .insight-comparison-icon{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:16px;background:var(--soft);color:var(--green);font-size:32px;font-weight:800}
-.insight-comparison-main>strong{font-size:clamp(36px,5vw,54px);line-height:1;color:var(--green);font-weight:800;letter-spacing:-1.5px}
+.insight-comparison-main>strong{font-size:clamp(32px,4vw,42px);line-height:1;color:var(--green);font-weight:800;letter-spacing:-1.2px}
 .insight-comparison-periods{display:block;margin-top:10px;color:var(--muted);font-size:14px;line-height:1.45}
-.insight-comparison-message{color:var(--green);font-size:17px;font-weight:800;line-height:1.4}
+.insight-comparison-message{color:var(--green);font-size:14px;font-weight:800;line-height:1.4}
 .insight-modal{width:min(680px,calc(100% - 32px));max-width:680px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 .insight-modal .modal-report{padding:24px}
 .insight-modal .modal-head{align-items:center;margin-bottom:12px}
@@ -1584,13 +1584,13 @@ button.outline-btn:active,
  .insight-card{padding:17px 16px;border-radius:17px}
  .insight-card-heading>strong,.insight-comparison-title{font-size:16px}
  .insight-status{padding:6px 10px;font-size:11px}
- .insight-main-value{font-size:38px;margin-top:10px}
+ .insight-main-value{font-size:32px;margin-top:10px}
  .insight-description,.insight-comparison-periods{font-size:12px}
  .insight-row{font-size:13px;padding:6px 0}
  .insight-row>strong{font-size:15px}
  .insight-comparison-icon{flex-basis:48px;width:48px;height:48px;font-size:27px;border-radius:13px}
- .insight-comparison-main>strong{font-size:40px}
- .insight-comparison-message{font-size:15px}
+ .insight-comparison-main>strong{font-size:34px}
+ .insight-comparison-message{font-size:13px}
  .insight-modal{width:calc(100% - 24px);max-width:520px;max-height:88dvh;margin:auto;padding:0}
  .insight-modal .modal-report{padding:17px}
  .insight-modal .modal-head h2{font-size:19px}
