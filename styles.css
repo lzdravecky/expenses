@@ -1815,3 +1815,18 @@ button.outline-btn:active,
   .overview .progress-meter-caption #spentPercent{font-size:13px}
   .overview .progress-meter-row .progress-track{height:9px}
 }
+
+
+/* Restore a clearly visible progress track in the overview (all themes). */
+.overview .progress-meter-row>.progress-track{
+  display:block!important;position:relative;flex:0 0 auto;width:100%!important;
+  min-width:100%;height:9px!important;min-height:9px;
+  background:color-mix(in srgb,var(--muted) 24%,var(--card))!important;
+  border:1px solid color-mix(in srgb,var(--muted) 20%,transparent);
+  border-radius:999px;overflow:hidden;visibility:visible!important;opacity:1!important;
+}
+.overview .progress-meter-row>.progress-track>.progress-fill{
+  display:block!important;height:100%!important;min-height:7px;
+  background:linear-gradient(90deg,#56c66e,#19a66b)!important;
+  border-radius:999px;visibility:visible!important;opacity:1!important;
+}
