@@ -1269,20 +1269,20 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 @media(max-width:600px){
   #expensesPage #categoryGrid{gap:8px}
   #expensesPage #categoryGrid>.life-category-reference{
-    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) auto 9px;
-    grid-template-areas:"main remaining chevron chevron" "progress progress progress progress";
-    gap:8px 10px;padding:10px 11px;border-radius:15px;
+    grid-template-columns:minmax(76px,.95fr) minmax(88px,1.15fr) minmax(66px,.8fr) 9px;
+    gap:7px;padding:10px 9px;border-radius:15px;
   }
-  #expensesPage .life-category-main{grid-area:main;gap:8px}
-  #expensesPage .life-category-reference .category-icon{flex-basis:36px;width:36px;height:36px;border-radius:11px;font-size:17px}
-  #expensesPage .life-category-name strong{font-size:13px}
-  #expensesPage .life-category-name>span{font-size:11px}
+  #expensesPage .life-category-main{gap:6px}
+  #expensesPage .life-category-reference .category-icon{flex:0 0 30px;width:30px;height:30px;border-radius:10px;font-size:15px}
+  #expensesPage .life-category-name{gap:2px}
+  #expensesPage .life-category-name strong{font-size:11px}
+  #expensesPage .life-category-name>span{font-size:10px}
   #expensesPage .life-category-divider{display:none}
-  #expensesPage .life-category-progress{grid-area:progress;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px}
+  #expensesPage .life-category-progress{display:grid;grid-template-columns:1fr;align-items:center;gap:5px}
   #expensesPage .life-category-progress .progress-track{height:8px}
-  #expensesPage .life-category-progress>strong{font-size:10px}
-  #expensesPage .life-category-remaining{grid-area:remaining;align-items:flex-end;gap:2px}
+  #expensesPage .life-category-progress>strong{font-size:9px}
+  #expensesPage .life-category-remaining{align-items:flex-start;gap:2px}
   #expensesPage .life-category-remaining>span{font-size:9px}
-  #expensesPage .life-category-remaining>strong{font-size:13px}
-  #expensesPage .life-category-chevron{grid-area:chevron;font-size:22px}
+  #expensesPage .life-category-remaining>strong{font-size:11px}
+  #expensesPage .life-category-chevron{font-size:20px}
 }
