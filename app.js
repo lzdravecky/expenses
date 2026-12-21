@@ -832,20 +832,26 @@ function forecastForMonth(key) {
 function comparisonData(keyA, keyB) {
   const expensesA = expensesForMonth(keyA);
   const expensesB = expensesForMonth(keyB);
-  const demoNovember = keyB === '2026-11' && expensesB.length === 0;
+  const demoNovemberA = keyA === '2026-11' && expensesA.length === 0;
+  const demoNovemberB = keyB === '2026-11' && expensesB.length === 0;
+  const demoNovember = demoNovemberA || demoNovemberB;
   const demoAmounts = [125, 77, 92.90];
-  const totalA = expensesA.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-  const totalB = demoNovember ? 294.90 : expensesB.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-  const categoryRows = state.categories.map((category, index) => {
-    const amountA = expensesA.filter(expense => expense.categoryId === category.id)
-      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const demoCategoryAmount = (category, index) => {
     const normalizedName = category.name.toLocaleLowerCase('sk-SK');
-    const demoAmount = normalizedName.includes('extra') ? 125
+    return normalizedName.includes('extra') ? 125
       : normalizedName.includes('rezerv') ? 77
       : normalizedName.includes('výdaj') || normalizedName.includes('vydaj') ? 92.90
       : (demoAmounts[index] || 0);
-    const amountB = demoNovember
-      ? demoAmount
+  };
+  const totalA = demoNovemberA ? 294.90 : expensesA.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const totalB = demoNovemberB ? 294.90 : expensesB.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const categoryRows = state.categories.map((category, index) => {
+    const amountA = demoNovemberA
+      ? demoCategoryAmount(category, index)
+      : expensesA.filter(expense => expense.categoryId === category.id)
+          .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    const amountB = demoNovemberB
+      ? demoCategoryAmount(category, index)
       : expensesB.filter(expense => expense.categoryId === category.id)
           .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
     return { name: category.name, amountA, amountB, total: amountA + amountB };
