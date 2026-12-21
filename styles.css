@@ -1172,3 +1172,45 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #expensesPage .category-row-progress>strong{font-size:8px}
   #expensesPage .category-row-remaining>strong{font-size:11px}
 }
+
+/* Final responsive Life category layout: compact without squeezed columns. */
+#expensesPage .category-row-card{
+  grid-template-columns:minmax(125px,1fr) 1px minmax(145px,1.15fr) minmax(100px,.8fr) auto 10px;
+  gap:12px;padding:10px 12px;border-radius:16px;
+}
+#expensesPage .category-row-main{min-width:0}
+#expensesPage .category-row-title{min-width:0}
+#expensesPage .category-row-title .category-name{font-size:14px}
+#expensesPage .category-row-progress>strong{font-size:11px}
+#expensesPage #addCategoryBtn{
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  min-height:initial;height:auto;padding:10px 16px;
+  border:1px solid var(--green);border-radius:10px;
+  background:var(--green);color:#fff;box-shadow:0 5px 12px rgba(8,118,79,.12);
+  font-size:13px;font-weight:600;
+}
+#expensesPage #addCategoryBtn::before{content:none!important;display:none!important}
+#expensesPage #addCategoryBtn:hover{background:#056541}
+@media(max-width:720px){
+  #expensesPage .category-grid-grouped{padding:9px;gap:8px;border-radius:19px}
+  #expensesPage .category-row-card{
+    grid-template-columns:minmax(0,1fr) auto auto 10px;
+    grid-template-areas:"main remaining percent chevron" "progress progress progress progress";
+    align-items:center;gap:7px 9px;padding:10px 11px;border-radius:15px;
+  }
+  #expensesPage .category-row-main{grid-area:main;gap:8px}
+  #expensesPage .category-row-card .category-icon{display:grid;flex:0 0 34px;width:34px;height:34px;border-radius:11px;font-size:16px}
+  #expensesPage .category-row-title{gap:2px}
+  #expensesPage .category-row-title .category-name{font-size:13px}
+  #expensesPage .category-row-title>span{font-size:10px}
+  #expensesPage .category-row-divider{display:none}
+  #expensesPage .category-row-progress{grid-area:progress;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px}
+  #expensesPage .category-row-progress .progress-track{height:8px}
+  #expensesPage .category-row-progress>strong{font-size:10px}
+  #expensesPage .category-row-remaining{grid-area:remaining;align-items:flex-end;gap:2px}
+  #expensesPage .category-row-remaining>span{font-size:9px}
+  #expensesPage .category-row-remaining>strong{font-size:12px}
+  #expensesPage .category-row-percent{grid-area:percent;padding:4px 7px;font-size:10px}
+  #expensesPage .category-row-chevron{grid-area:chevron;display:block;font-size:19px}
+  #expensesPage #addCategoryBtn{min-height:initial;height:auto;padding:10px 13px;border-radius:10px;font-size:12px}
+}
