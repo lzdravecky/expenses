@@ -1246,8 +1246,17 @@ $('#reminderForm').onsubmit = async event => {
   }
   saveReminderDraft(draft, false);
 };
+let pushPromptActivated = false;
 $('#pushPromptEnableBtn').onclick = async () => {
   const button = $('#pushPromptEnableBtn');
+  if (pushPromptActivated) {
+    const draft = pendingReminderDraft;
+    pendingReminderDraft = null;
+    pushPromptActivated = false;
+    if (draft) saveReminderDraft(draft, true);
+    else closeDialogs();
+    return;
+  }
   button.disabled = true;
   try {
     if (!('Notification' in window)) throw new Error('Tento prehliadač nepodporuje push upozornenia.');
@@ -1261,9 +1270,11 @@ $('#pushPromptEnableBtn').onclick = async () => {
     pushNotificationsEnabled = true;
     $('#pushSettingsButton').textContent = 'Vypnúť upozornenia';
     $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
-    const draft = pendingReminderDraft;
-    pendingReminderDraft = null;
-    if (draft) saveReminderDraft(draft, true);
+    pushPromptActivated = true;
+    $('#pushPromptDialog h2').textContent = 'Upozornenia sú zapnuté';
+    $('#pushPromptMessage').textContent = 'Hotovo! Push upozornenia sú úspešne aktivované. Termín teraz uložíš aj s upozornením.';
+    button.textContent = 'Uložiť termín';
+    $('#pushPromptLaterBtn').classList.add('hidden');
   } catch (error) {
     $('#pushPromptMessage').textContent = (error.message || 'Upozornenia sa nepodarilo aktivovať.') + ' Skús to znova alebo zvoľ Neskôr.';
   } finally {
