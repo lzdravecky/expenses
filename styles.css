@@ -1325,3 +1325,67 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #expensesPage .life-category-progress>strong{font-size:8px}
   #expensesPage .life-category-remaining>strong{font-size:10px}
 }
+
+/* Unified action button design across Expenses. */
+.primary-btn,.outline-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:38px;
+  padding:9px 16px;
+  border:1.5px solid var(--green);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 13%,var(--card));
+  color:var(--green);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 10%,transparent);
+  font:600 13px inherit;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.primary-btn:hover,.outline-btn:hover{
+  background:color-mix(in srgb,var(--green) 20%,var(--card));
+  border-color:var(--green);
+}
+.primary-btn:active,.outline-btn:active{transform:translateY(1px)}
+/* Keep destructive actions visually distinct from ordinary actions. */
+.danger-btn{border-radius:14px}
+#expensesPage #categoryGrid>.life-category-reference{
+  grid-template-columns:minmax(105px,.85fr) 1px minmax(0,1.35fr) minmax(100px,.8fr);
+  gap:13px;
+}
+#expensesPage .life-category-main{grid-column:1;min-width:0;gap:9px}
+#expensesPage .life-category-divider{
+  grid-column:2;display:block;width:1px;height:40px;
+  justify-self:center;background:var(--line);
+}
+#expensesPage .life-category-progress{grid-column:3;min-width:0}
+#expensesPage .life-category-remaining{grid-column:4;min-width:0;padding-left:8px}
+#expensesPage .life-category-title-separator{display:none!important}
+#expensesPage .life-category-chevron{display:none!important}
+@media(max-width:600px){
+  #expensesPage #categoryGrid>.life-category-reference{
+    grid-template-columns:minmax(78px,.85fr) 1px minmax(0,1.25fr) minmax(78px,.8fr);
+    gap:8px;padding:10px 9px;
+  }
+  #expensesPage .life-category-main{grid-column:1;gap:5px}
+  #expensesPage .life-category-reference .category-icon{flex:0 0 29px;width:29px;height:29px}
+  #expensesPage .life-category-name strong{font-size:11px}
+  #expensesPage .life-category-divider{grid-column:2;height:34px}
+  #expensesPage .life-category-progress{grid-column:3;display:grid;grid-template-columns:1fr;gap:5px}
+  #expensesPage .life-category-progress>strong{font-size:9px}
+  #expensesPage .life-category-remaining{grid-column:4;align-items:flex-end;padding-left:3px}
+  #expensesPage .life-category-remaining>span{font-size:9px}
+  #expensesPage .life-category-remaining>strong{font-size:11px}
+}
+@media(max-width:380px){
+  #expensesPage #categoryGrid>.life-category-reference{
+    grid-template-columns:minmax(70px,.8fr) 1px minmax(0,1.2fr) minmax(70px,.75fr);
+    gap:6px;padding:9px 7px;
+  }
+  #expensesPage .life-category-reference .category-icon{flex-basis:26px;width:26px;height:26px}
+  #expensesPage .life-category-name strong{font-size:10px}
+  #expensesPage .life-category-progress>strong{font-size:8px}
+  #expensesPage .life-category-remaining>strong{font-size:10px}
+}
