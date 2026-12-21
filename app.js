@@ -830,16 +830,22 @@ function forecastForMonth(key) {
   };
 }
 function comparisonData(keyA, keyB) {
-  const totalA = expenseTotalForMonth(keyA);
-  const totalB = expenseTotalForMonth(keyB);
-  const categoryRows = state.categories.map(category => {
-    const amountA = expensesForMonth(keyA).filter(expense => expense.categoryId === category.id)
+  const expensesA = expensesForMonth(keyA);
+  const expensesB = expensesForMonth(keyB);
+  const demoNovember = keyB === '2026-11' && expensesB.length === 0;
+  const demoAmounts = [125, 77, 92.90];
+  const totalA = expensesA.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const totalB = demoNovember ? 294.90 : expensesB.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const categoryRows = state.categories.map((category, index) => {
+    const amountA = expensesA.filter(expense => expense.categoryId === category.id)
       .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-    const amountB = expensesForMonth(keyB).filter(expense => expense.categoryId === category.id)
-      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    const amountB = demoNovember
+      ? (demoAmounts[index] || 0)
+      : expensesB.filter(expense => expense.categoryId === category.id)
+          .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
     return { name: category.name, amountA, amountB, total: amountA + amountB };
   }).filter(row => row.total > 0).sort((a, b) => b.total - a.total);
-  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows };
+  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows, demoNovember };
 }
 function changeLabel(change) {
   if (change == null) return 'Bez porovnania';
@@ -913,10 +919,13 @@ function renderForecastDetail() {
       : 'Ukončené obdobie – zobrazuje sa skutočná suma výdavkov, nie odhad.';
 }
 function renderComparisonDetail() {
-  const keyA = $('#comparisonMonthA').value;
-  const keyB = $('#comparisonMonthB').value;
+  const keyA = comparisonMonthSelection.A;
+  const keyB = comparisonMonthSelection.B;
   if (!keyA || !keyB) return;
   const result = comparisonData(keyA, keyB);
+  renderMonthPicker('comparisonMonthA');
+  renderMonthPicker('comparisonMonthB');
+  $('#comparisonDemoLabel').classList.toggle('hidden', !result.demoNovember);
   $('#comparisonNameA').textContent = monthLabelFromKey(keyA);
   $('#comparisonNameB').textContent = monthLabelFromKey(keyB);
   $('#comparisonTotalA').textContent = money(result.totalA);
@@ -942,17 +951,65 @@ function openForecastDetail() {
   renderForecastDetail();
   showDialog('#forecastDetailDialog');
 }
+const comparisonMonthSelection = { A: monthKey(currentMonth), B: monthOffsetKey(monthKey(currentMonth), -1) };
+const comparisonMonthPickerYears = { comparisonMonthA: 2026, comparisonMonthB: 2026 };
+const comparisonMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Máj', 'Jún', 'Júl', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
+function renderMonthPicker(id) {
+  const key = comparisonMonthSelection[id.endsWith('A') ? 'A' : 'B'];
+  const [year, month] = key.split('-').map(Number);
+  $(`#${id}Label`).textContent = monthName(new Date(year, month - 1, 1));
+  $(`#${id}Year`).textContent = comparisonMonthPickerYears[id];
+  $(`#${id}Months`).innerHTML = comparisonMonthNames.map((name, index) =>
+    `<button type="button" class="month-picker-option ${year === comparisonMonthPickerYears[id] && month === index + 1 ? 'active' : ''}" data-month-index="${index + 1}">${name}</button>`
+  ).join('');
+}
+function openMonthPicker(id) {
+  const panel = $(`#${id}Panel`);
+  const willOpen = panel.classList.contains('hidden');
+  document.querySelectorAll('.month-picker-panel').forEach(item => item.classList.add('hidden'));
+  document.querySelectorAll('.month-picker-trigger').forEach(item => item.setAttribute('aria-expanded', 'false'));
+  if (willOpen) {
+    panel.classList.remove('hidden');
+    $(`#${id}Trigger`).setAttribute('aria-expanded', 'true');
+    const key = comparisonMonthSelection[id.endsWith('A') ? 'A' : 'B'];
+    comparisonMonthPickerYears[id] = Number(key.slice(0, 4));
+    renderMonthPicker(id);
+  }
+}
+function selectComparisonMonth(id, month) {
+  const year = comparisonMonthPickerYears[id];
+  comparisonMonthSelection[id.endsWith('A') ? 'A' : 'B'] = `${year}-${String(month).padStart(2, '0')}`;
+  $(`#${id}Panel`).classList.add('hidden');
+  $(`#${id}Trigger`).setAttribute('aria-expanded', 'false');
+  renderComparisonDetail();
+}
+['comparisonMonthA', 'comparisonMonthB'].forEach(id => {
+  $(`#${id}Trigger`).addEventListener('click', () => openMonthPicker(id));
+  $(`#${id}Panel`).addEventListener('click', event => {
+    const step = event.target.closest('[data-year-step]');
+    if (step) {
+      comparisonMonthPickerYears[id] += Number(step.dataset.yearStep);
+      renderMonthPicker(id);
+      return;
+    }
+    const month = event.target.closest('[data-month-index]');
+    if (month) selectComparisonMonth(id, Number(month.dataset.monthIndex));
+  });
+});
+document.addEventListener('click', event => {
+  if (event.target.closest('.app-month-picker')) return;
+  document.querySelectorAll('.month-picker-panel').forEach(item => item.classList.add('hidden'));
+  document.querySelectorAll('.month-picker-trigger').forEach(item => item.setAttribute('aria-expanded', 'false'));
+});
 function openComparisonDetail() {
   const keyA = monthKey(currentMonth);
-  $('#comparisonMonthA').value = keyA;
-  $('#comparisonMonthB').value = monthOffsetKey(keyA, -1);
+  comparisonMonthSelection.A = keyA;
+  comparisonMonthSelection.B = monthOffsetKey(keyA, -1);
   renderComparisonDetail();
   showDialog('#comparisonDetailDialog');
 }
 $('#openForecastInsight').addEventListener('click', openForecastDetail);
 $('#openComparisonInsight').addEventListener('click', openComparisonDetail);
-$('#comparisonMonthA').addEventListener('change', renderComparisonDetail);
-$('#comparisonMonthB').addEventListener('change', renderComparisonDetail);
 
 function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.map(category => {
