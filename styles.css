@@ -1791,3 +1791,27 @@ button.outline-btn:active,
   .overview .progress-meter-row .progress-track{height:9px}
   .overview .progress-meter-row #spentPercent{font-size:12px}
 }
+
+
+/* Variant A: percentage above the full-width progress bar. */
+.overview .progress-meter-row{
+  display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-top:1px
+}
+.overview .progress-meter-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.overview .progress-meter-caption>span{
+  color:var(--muted);font-size:10px;font-weight:500
+}
+.overview .progress-meter-caption #spentPercent{
+  flex:0 0 auto;white-space:nowrap;font-size:13px;font-weight:800;
+  color:var(--green);letter-spacing:.1px
+}
+.overview .progress-meter-row .progress-track{
+  width:100%;height:9px;min-width:0
+}
+@media(max-width:720px){
+  .overview .progress-meter-row{gap:7px}
+  .overview .progress-meter-caption #spentPercent{font-size:13px}
+  .overview .progress-meter-row .progress-track{height:9px}
+}
