@@ -794,7 +794,7 @@ function render() {
   $('#toggleComparison').checked = localStorage.getItem('expenses-show-comparison') !== 'false';
   $('#openForecastInsight').classList.toggle('hidden', !$('#toggleForecast').checked);
   $('#openComparisonInsight').classList.toggle('hidden', !$('#toggleComparison').checked);
-  $('#lifeInsights').classList.toggle('hidden', !$('#toggleForecast').checked && !$('#toggleComparison').checked);
+  $('#lifeInsights').classList.toggle('hidden', scope === 'total' || (!$('#toggleForecast').checked && !$('#toggleComparison').checked));
   $('#creditCardSummary').classList.toggle('hidden', !creditCardEnabled);
   $('#creditCardExpenseOption').classList.toggle('hidden', !creditCardEnabled);
   $('.nav-btn[data-page="regular"]').classList.toggle('hidden', !$('#toggleRegular').checked);
