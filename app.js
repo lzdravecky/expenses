@@ -1204,25 +1204,70 @@ function openSaving(id) {
 }
 $('#addRegularBtn').onclick = () => openRegular();
 $('#addReminderBtn').onclick = () => openReminder();
+function saveReminderDraft(draft, withNotification) {
+  const item = {
+    name: draft.name, amount: Number(draft.amount) || 0, frequency: 'Jednorazovo',
+    date: draft.date, kind: 'reminder', include: false, note: draft.note,
+    notify: Boolean(withNotification && draft.notifyDate),
+    notifyDate: withNotification ? (draft.notifyDate || '') : '',
+    notifyTime: withNotification ? (draft.notifyTime || '09:00') : '09:00'
+  };
+  if (draft.id) Object.assign(state.regular.find(row => row.id === draft.id), item);
+  else state.regular.push({ id: uid(), ...item });
+  editingRegularId = null;
+  $('#reminderForm').reset();
+  closeDialogs();
+  save();
+}
 $('#reminderForm').onsubmit = async event => {
   event.preventDefault();
-  if ($('#reminderNotify').checked) {
+  const draft = {
+    id: editingRegularId,
+    name: $('#reminderName').value.trim(),
+    amount: $('#reminderAmount').value,
+    date: getDateInput($('#reminderDate')),
+    note: $('#reminderNote').value.trim(),
+    notifyDate: $('#reminderNotifyDate').dataset.date || '',
+    notifyTime: $('#reminderNotifyDate').dataset.time || '09:00'
+  };
+  if ($('#reminderNotify').checked && draft.notifyDate) {
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') throw new Error('Push upozornenia nie sú povolené.');
       const registration = await registerPushWorker();
       if (!await registration.pushManager.getSubscription()) throw new Error('Toto zariadenie ešte nemá aktívnu registráciu.');
       await subscribeToPush();
+      saveReminderDraft(draft, true);
     } catch {
-      pendingReminderDraft = { id: editingRegularId, name: $('#reminderName').value.trim(), amount: $('#reminderAmount').value, date: getDateInput($('#reminderDate')), note: $('#reminderNote').value.trim(), notifyDate: $('#reminderNotifyDate').dataset.date || '', notifyTime: $('#reminderNotifyDate').dataset.time || '09:00' };
-      closeDialogs();
-      $('#pushSettingsMessage').textContent = 'Pred uložením pripomienky povoľ upozornenia na tomto zariadení. Po aktivácii sa vrátiš k rozpracovanému termínu.';
-      openPage('settings', true);
+      pendingReminderDraft = draft;
+      $('#pushPromptMessage').textContent = 'Upozornenia sú vypnuté. Ak ich zapneš, budeme ti môcť poslať pripomienku v nastavenom čase.';
+      showDialog('#pushPromptDialog');
+    }
+    return;
+  }
+  saveReminderDraft(draft, false);
+};
+$('#pushPromptEnableBtn').onclick = async () => {
+  const button = $('#pushPromptEnableBtn');
+  button.disabled = true;
+  try {
+    const activated = await requestReminderPermission();
+    if (!activated) {
+      $('#pushPromptMessage').textContent = 'Upozornenia sa nepodarilo aktivovať. Skús to znova alebo zvoľ Neskôr.';
       return;
     }
+    const draft = pendingReminderDraft;
+    pendingReminderDraft = null;
+    if (draft) saveReminderDraft(draft, true);
+  } finally {
+    button.disabled = false;
   }
-  const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked && Boolean($('#reminderNotifyDate').dataset.date), notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || '') : '', notifyTime: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.time || '09:00') : '09:00' };
-  if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
-  editingRegularId = null; event.target.reset(); closeDialogs(); save();
+};
+$('#pushPromptLaterBtn').onclick = () => {
+  const draft = pendingReminderDraft;
+  pendingReminderDraft = null;
+  $('#reminderNotify').checked = false;
+  if (draft) saveReminderDraft(draft, false);
+  else closeDialogs();
 };
 $('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
