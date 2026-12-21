@@ -72,7 +72,22 @@
             <div class="progress-caption"><span id="spentPercent">0 % minuté</span><span id="budgetCaption"></span></div>
             <p class="scope-note" id="scopeNote"></p>
           </div>
-          <div class="usage-wrap"><div><div class="chart-title">Čerpanie mesačného budgetu</div><p class="hint">Podiel minutých peňazí z nastavených kategórií.</p></div><div class="usage-ring" id="usageRing"><strong id="usageRingValue">0 %</strong><span>minuté</span></div></div>
+
+        </section>
+
+        <section id="lifeInsights" class="life-insights">
+          <button type="button" class="insight-card card" id="openForecastInsight">
+            <span class="insight-icon" aria-hidden="true">↗</span>
+            <span class="insight-copy"><strong>Prognóza do konca mesiaca</strong><small>Odhadované výdavky a zostatok</small></span>
+            <span class="insight-value"><strong id="forecastPreviewAmount">—</strong><small id="forecastPreviewStatus">Na základe aktuálneho tempa</small></span>
+            <span class="insight-chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="insight-card card" id="openComparisonInsight">
+            <span class="insight-icon" aria-hidden="true">▥</span>
+            <span class="insight-copy"><strong>Porovnanie období</strong><small id="comparisonPreviewLabel">Tento mesiac vs. minulý mesiac</small></span>
+            <span class="insight-value"><strong id="comparisonPreviewAmount">—</strong><small id="comparisonPreviewChange">Rozdiel vo výdavkoch</small></span>
+            <span class="insight-chevron" aria-hidden="true">›</span>
+          </button>
         </section>
 
         <section class="allocation-panel card hidden" id="allocationPanel">
@@ -213,6 +228,38 @@
         <button type="button" class="outline-btn" data-close>Zavrieť</button>
         <button type="button" id="createCategoryFromNotice" class="primary-btn">Pridať kategóriu</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="forecastDetailDialog" class="modal insight-modal">
+    <div class="modal-report">
+      <div class="modal-head"><div><p class="eyebrow">MESAČNÝ PREHĽAD</p><h2>Prognóza do konca mesiaca</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <div class="insight-detail-stats">
+        <div><span>Odhad výdavkov</span><strong id="forecastDetailTotal">—</strong></div>
+        <div><span>Odhadovaný zostatok</span><strong id="forecastDetailRemaining">—</strong></div>
+        <div><span>Denný limit (zostáva)</span><strong id="forecastDetailDaily">—</strong></div>
+      </div>
+      <div class="insight-chart-head"><strong>Skutočné výdavky a prognóza</strong><span id="forecastChartPeriod"></span></div>
+      <div id="forecastChart" class="forecast-chart"></div>
+      <p class="hint insight-footnote" id="forecastExplanation"></p>
+      <div class="modal-foot"><button type="button" class="outline-btn" data-close>Zavrieť</button></div>
+    </div>
+  </dialog>
+  <dialog id="comparisonDetailDialog" class="modal insight-modal">
+    <div class="modal-report">
+      <div class="modal-head"><div><p class="eyebrow">VÝDAVKY</p><h2>Porovnanie období</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <div class="comparison-month-pickers">
+        <label>Aktuálne obdobie<input type="month" id="comparisonMonthA"></label>
+        <span>vs.</span>
+        <label>Porovnať s<input type="month" id="comparisonMonthB"></label>
+      </div>
+      <div class="comparison-total">
+        <div><span>Výdavky – <b id="comparisonNameA"></b></span><strong id="comparisonTotalA">—</strong></div>
+        <div><span>Výdavky – <b id="comparisonNameB"></b></span><strong id="comparisonTotalB">—</strong></div>
+        <strong class="comparison-change" id="comparisonTotalChange">—</strong>
+      </div>
+      <div class="comparison-category-heading">Zmena podľa kategórií</div>
+      <div id="comparisonCategoryRows" class="comparison-category-rows"></div>
+      <div class="modal-foot"><button type="button" class="outline-btn" data-close>Zavrieť</button></div>
     </div>
   </dialog>
 </body>
