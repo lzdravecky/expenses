@@ -839,8 +839,13 @@ function comparisonData(keyA, keyB) {
   const categoryRows = state.categories.map((category, index) => {
     const amountA = expensesA.filter(expense => expense.categoryId === category.id)
       .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    const normalizedName = category.name.toLocaleLowerCase('sk-SK');
+    const demoAmount = normalizedName.includes('extra') ? 125
+      : normalizedName.includes('rezerv') ? 77
+      : normalizedName.includes('výdaj') || normalizedName.includes('vydaj') ? 92.90
+      : (demoAmounts[index] || 0);
     const amountB = demoNovember
-      ? (demoAmounts[index] || 0)
+      ? demoAmount
       : expensesB.filter(expense => expense.categoryId === category.id)
           .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
     return { name: category.name, amountA, amountB, total: amountA + amountB };
