@@ -799,6 +799,7 @@ function renderCategories() {
     const progressPercent = Math.min(100, Math.max(0, percent));
     return `<article class="category-card category-row-card category-card-clickable" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
       <div class="category-row-main"><div class="category-icon">▣</div><div class="category-row-title"><strong class="category-name">${esc(category.name)}</strong><span>${money(budget)}</span></div></div>
+      <span class="category-row-divider" aria-hidden="true"></span>
       <div class="category-row-progress"><div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div><strong>${money(spent)} <span>/ ${money(budget)}</span></strong></div>
       <div class="category-row-remaining"><span>Zostáva</span><strong>${money(budget - spent)}</strong></div>
       <span class="category-row-percent">${Math.round(percent)} %</span><span class="category-row-chevron" aria-hidden="true">›</span>
