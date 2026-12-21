@@ -792,19 +792,23 @@ function render() {
   $('.nav-btn[data-page="reminders"]').classList.toggle('hidden', !$('#toggleReminders').checked);
 }
 function renderCategories() {
-  $('#categoryGrid').innerHTML = state.categories.map(category => {
+  const categoryCards = state.categories.map(category => {
     const spent = amountForCategory(category);
     const budget = Number(category.budget) || 0;
     const percent = budget ? spent / budget * 100 : 0;
     const progressPercent = Math.min(100, Math.max(0, percent));
-    return `<article class="category-card category-card-clickable" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
-      <div class="category-top"><div class="category-icon">▣</div><div class="category-name">${esc(category.name)}</div></div>
-      <div class="category-values"><div><span>Budget</span><strong>${money(budget)}</strong></div><div><span>Minuté</span><strong>${money(spent)}</strong></div><div><span>Zostáva</span><strong>${money(budget - spent)}</strong></div></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div>
-      <div class="category-foot"><span>${Math.round(percent)} % minuté</span><span>${budget ? money(budget - spent) : 'Bez budgetu'}</span></div>
+    return `<article class="category-card category-row-card category-card-clickable" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
+      <div class="category-row-main"><div class="category-icon">▣</div><div class="category-row-title"><strong class="category-name">${esc(category.name)}</strong><span>${money(budget)}</span></div></div>
+      <div class="category-row-progress"><div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div><strong>${money(spent)} <span>/ ${money(budget)}</span></strong></div>
+      <div class="category-row-remaining"><span>Zostáva</span><strong>${money(budget - spent)}</strong></div>
+      <span class="category-row-percent">${Math.round(percent)} %</span><span class="category-row-chevron" aria-hidden="true">›</span>
     </article>`;
-  }).join('') || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
-  $$('#categoryGrid [data-edit-category]').forEach(card => {
+  }).join('');
+  const categoryContent = categoryCards || '<p class="hint">Zatiaľ nemáš vytvorené kategórie.</p>';
+  $('#categoryGrid').innerHTML = state.categories.length > 1
+    ? `<div class="category-grid-grouped">${categoryContent}</div>`
+    : categoryContent;
+  $('#categoryGrid [data-edit-category]').forEach(card => {
     card.onclick = () => openCategory(card.dataset.editCategory);
     card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
   });
