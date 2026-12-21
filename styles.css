@@ -1389,3 +1389,55 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   #expensesPage .life-category-progress>strong{font-size:8px}
   #expensesPage .life-category-remaining>strong{font-size:10px}
 }
+
+/* GLOBAL ACTION BUTTON SYSTEM — same outlined mint style on every page and modal. */
+button.primary-btn,
+button.outline-btn,
+#expensesPage #addCategoryBtn,
+.modal button.primary-btn,
+.modal button.outline-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  min-height:38px!important;
+  height:auto!important;
+  padding:9px 16px!important;
+  border:1.5px solid var(--green)!important;
+  border-radius:14px!important;
+  background:color-mix(in srgb,var(--green) 13%,var(--card))!important;
+  color:var(--green)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 10%,transparent)!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  cursor:pointer;
+  white-space:nowrap;
+}
+button.primary-btn:hover,
+button.outline-btn:hover,
+#expensesPage #addCategoryBtn:hover,
+.modal button.primary-btn:hover,
+.modal button.outline-btn:hover{
+  background:color-mix(in srgb,var(--green) 20%,var(--card))!important;
+  border-color:var(--green)!important;
+  color:var(--green)!important;
+}
+button.primary-btn:active,
+button.outline-btn:active,
+#expensesPage #addCategoryBtn:active{
+  transform:translateY(1px);
+}
+@media(max-width:600px){
+  button.primary-btn,
+  button.outline-btn,
+  #expensesPage #addCategoryBtn,
+  .modal button.primary-btn,
+  .modal button.outline-btn{
+    min-height:38px!important;
+    padding:9px 13px!important;
+    border-radius:14px!important;
+    font-size:12px!important;
+  }
+}
