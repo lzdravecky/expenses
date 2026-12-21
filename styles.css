@@ -1054,3 +1054,11 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 @media(hover:hover) and (pointer:fine){.transaction-swipe:hover .transaction-track{transform:translateX(-116px)}}
 @media(max-width:720px){.transaction-swipe:hover .transaction-track{transform:none}}
 #expenseDetailDialog .saving-entry-detail strong{overflow-wrap:anywhere}
+
+
+/* Push notification settings */
+.push-settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.push-settings-row>div{min-width:0;flex:1}
+.push-settings-row .hint{margin:6px 0 0}
+.push-settings-row button{flex:0 0 auto;min-width:170px}
+@media(max-width:600px){.push-settings-row{align-items:stretch;flex-direction:column;gap:12px}.push-settings-row button{width:100%;min-width:0}}
