@@ -808,7 +808,7 @@ function renderCategories() {
   $('#categoryGrid').innerHTML = state.categories.length > 1
     ? `<div class="category-grid-grouped">${categoryContent}</div>`
     : categoryContent;
-  $('#categoryGrid [data-edit-category]').forEach(card => {
+  $$('#categoryGrid [data-edit-category]').forEach(card => {
     card.onclick = () => openCategory(card.dataset.editCategory);
     card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCategory(card.dataset.editCategory); } };
   });
