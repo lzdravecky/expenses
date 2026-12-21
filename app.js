@@ -992,6 +992,7 @@ function openPage(page, scrollToTop = false) {
   $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
   requestAnimationFrame(syncOverviewActionButtonWidths);
   if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (page === 'settings') void refreshPushNotificationUI();
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
@@ -1203,8 +1204,23 @@ function openSaving(id) {
 }
 $('#addRegularBtn').onclick = () => openRegular();
 $('#addReminderBtn').onclick = () => openReminder();
-$('#reminderForm').onsubmit = event => {
-  event.preventDefault(); const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked && Boolean($('#reminderNotifyDate').dataset.date), notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || '') : '', notifyTime: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.time || '09:00') : '09:00' };
+$('#reminderForm').onsubmit = async event => {
+  event.preventDefault();
+  if ($('#reminderNotify').checked) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') throw new Error('Push upozornenia nie sú povolené.');
+      const registration = await registerPushWorker();
+      if (!await registration.pushManager.getSubscription()) throw new Error('Toto zariadenie ešte nemá aktívnu registráciu.');
+      await subscribeToPush();
+    } catch {
+      pendingReminderDraft = { id: editingRegularId, name: $('#reminderName').value.trim(), amount: $('#reminderAmount').value, date: getDateInput($('#reminderDate')), note: $('#reminderNote').value.trim(), notifyDate: $('#reminderNotifyDate').dataset.date || '', notifyTime: $('#reminderNotifyDate').dataset.time || '09:00' };
+      closeDialogs();
+      $('#pushSettingsMessage').textContent = 'Pred uložením pripomienky povoľ upozornenia na tomto zariadení. Po aktivácii sa vrátiš k rozpracovanému termínu.';
+      openPage('settings', true);
+      return;
+    }
+  }
+  const item = { name: $('#reminderName').value.trim(), amount: Number($('#reminderAmount').value) || 0, frequency: 'Jednorazovo', date: getDateInput($('#reminderDate')), kind: 'reminder', include: false, note: $('#reminderNote').value.trim(), notify: $('#reminderNotify').checked && Boolean($('#reminderNotifyDate').dataset.date), notifyDate: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.date || '') : '', notifyTime: $('#reminderNotify').checked ? ($('#reminderNotifyDate').dataset.time || '09:00') : '09:00' };
   if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
@@ -1475,26 +1491,64 @@ async function subscribeToPush() {
   if (saveError) throw saveError;
 }
 
+let pendingReminderDraft = null;
 async function requestReminderPermission() {
-  if (!('Notification' in window)) { alert('Tento prehliadač nepodporuje systémové upozornenia.'); $('#reminderNotify').checked=false; return false; }
+  if (!('Notification' in window)) { $('#pushSettingsMessage').textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return false; }
   if (Notification.permission === 'default') {
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') { $('#reminderNotify').checked=false; return false; }
+    if (permission !== 'granted') { $('#pushSettingsMessage').textContent = 'Povolenie upozornení nebolo udelené.'; return false; }
   } else if (Notification.permission !== 'granted') {
-    alert('Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.');
-    $('#reminderNotify').checked=false;
+    $('#pushSettingsMessage').textContent = 'Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach oprávnení tejto stránky.';
     return false;
   }
   try {
     await subscribeToPush();
+    $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
+    $('#pushSettingsButton').textContent = 'Upozornenia sú zapnuté';
+    if (pendingReminderDraft) {
+      const draft = pendingReminderDraft; pendingReminderDraft = null;
+      openPage('reminders', true); openReminder(draft.id);
+      $('#reminderName').value = draft.name; $('#reminderAmount').value = draft.amount;
+      setDateInput($('#reminderDate'), draft.date); $('#reminderNote').value = draft.note;
+      $('#reminderNotify').checked = true;
+      $('#reminderNotifyDate').dataset.date = draft.notifyDate;
+      $('#reminderNotifyDate').dataset.time = draft.notifyTime;
+      updateReminderNotificationUI();
+    }
     return true;
   } catch (error) {
     console.error('Push subscription failed:', error);
-    alert('Push upozornenia sa nepodarilo aktivovať. ' + (error.message || 'Skontroluj nastavenia prehliadača.'));
-    $('#reminderNotify').checked=false;
+    $('#pushSettingsMessage').textContent = 'Upozornenia sa nepodarilo aktivovať. ' + (error.message || 'Skontroluj nastavenia prehliadača.');
     return false;
   }
 }
+async function refreshPushNotificationUI() {
+  const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    button.textContent = 'Nepodporované zariadenie'; button.disabled = true;
+    message.textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return;
+  }
+  button.disabled = false;
+  if (Notification.permission === 'denied') {
+    button.textContent = 'Povoliť v nastaveniach prehliadača';
+    message.textContent = 'Upozornenia sú zablokované. Zmeň oprávnenie pre túto stránku v nastaveniach prehliadača a potom sa sem vráť.'; return;
+  }
+  if (Notification.permission !== 'granted') {
+    button.textContent = 'Zapnúť upozornenia';
+    message.textContent = 'Upozornenia zatiaľ nie sú povolené na tomto zariadení.'; return;
+  }
+  try {
+    const registration = await registerPushWorker();
+    if (await registration.pushManager.getSubscription()) {
+      await subscribeToPush(); button.textContent = 'Upozornenia sú zapnuté';
+      message.textContent = 'Upozornenia sú aktívne na tomto zariadení.';
+    } else {
+      button.textContent = 'Aktivovať na tomto zariadení';
+      message.textContent = 'Povolenie prehliadača je udelené, ale zariadenie ešte nie je zaregistrované.';
+    }
+  } catch (error) { button.textContent = 'Aktivovať upozornenia'; message.textContent = error.message || 'Stav upozornení sa nepodarilo overiť.'; }
+}
+$('#pushSettingsButton').onclick = () => { void requestReminderPermission(); };
 let pendingReminderNotifyDate = '';
 function openReminderNotifyDatePicker() {
   const initialDate = $('#reminderNotifyDate').dataset.date || localDateISO();
@@ -1508,12 +1562,8 @@ function openReminderNotifyDatePicker() {
       showDialog('#reminderTimeDialog');
     }
   };
-  // Open the calendar immediately; permission/subscription can finish in the background.
-  const permissionRequest = requestReminderPermission();
+  // Notification permission is managed centrally in Settings.
   openCalendar(input);
-  permissionRequest.then(granted => {
-    if (!granted) updateReminderNotificationUI();
-  });
 }
 $('#reminderNotify').onchange = () => {
   if ($('#reminderNotify').checked) {
