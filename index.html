@@ -251,14 +251,28 @@
     <div class="modal-report">
       <div class="modal-head"><div><p class="eyebrow">VÝDAVKY</p><h2>Porovnanie období</h2></div></div>
       <div class="comparison-month-pickers">
-        <label>Aktuálne obdobie<input type="month" id="comparisonMonthA"></label>
-        <span>vs.</span>
-        <label>Porovnať s<input type="month" id="comparisonMonthB"></label>
+        <div class="app-month-picker" data-month-picker="comparisonMonthA">
+          <span>Aktuálne obdobie</span>
+          <button type="button" class="month-picker-trigger" id="comparisonMonthATrigger" aria-expanded="false"><span id="comparisonMonthALabel">—</span><span class="month-picker-caret">⌄</span></button>
+          <div class="month-picker-panel hidden" id="comparisonMonthAPanel">
+            <div class="month-picker-year"><button type="button" data-year-step="-1" aria-label="Predchádzajúci rok">‹</button><strong id="comparisonMonthAYear">2026</strong><button type="button" data-year-step="1" aria-label="Nasledujúci rok">›</button></div>
+            <div class="month-picker-grid" id="comparisonMonthAMonths"></div>
+          </div>
+        </div>
+        <span class="comparison-vs">vs.</span>
+        <div class="app-month-picker" data-month-picker="comparisonMonthB">
+          <span>Porovnať s</span>
+          <button type="button" class="month-picker-trigger" id="comparisonMonthBTrigger" aria-expanded="false"><span id="comparisonMonthBLabel">—</span><span class="month-picker-caret">⌄</span></button>
+          <div class="month-picker-panel hidden" id="comparisonMonthBPanel">
+            <div class="month-picker-year"><button type="button" data-year-step="-1" aria-label="Predchádzajúci rok">‹</button><strong id="comparisonMonthBYear">2026</strong><button type="button" data-year-step="1" aria-label="Nasledujúci rok">›</button></div>
+            <div class="month-picker-grid" id="comparisonMonthBMonths"></div>
+          </div>
+        </div>
       </div>
       <div class="comparison-total">
         <div><span>Výdavky – <b id="comparisonNameA"></b></span><strong id="comparisonTotalA">—</strong></div>
         <div><span>Výdavky – <b id="comparisonNameB"></b></span><strong id="comparisonTotalB">—</strong></div>
-        <strong class="comparison-change" id="comparisonTotalChange">—</strong>
+        <strong class="comparison-change" id="comparisonTotalChange">—</strong><small class="comparison-demo-label hidden" id="comparisonDemoLabel">Ukážkové dáta – iba náhľad, neukladajú sa do výdavkov.</small>
       </div>
       <div class="comparison-category-heading">Zmena podľa kategórií</div>
       <div id="comparisonCategoryRows" class="comparison-category-rows"></div>
