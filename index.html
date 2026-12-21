@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=progress-percent-inline-20261221-12" />
+  <link rel="stylesheet" href="styles.css?v=progress-percent-variant-a-20261221-13" />
   <title>Expenses</title>
 </head>
 <body>
@@ -68,7 +68,7 @@
           <div class="overview-left">
             <div class="segmented" role="group" aria-label="Rozsah prehľadu"><button class="selected" data-scope="life">Život</button><button data-scope="total">Celkom</button></div>
             <div class="metrics"><div><span class="metric-label" id="budgetMetricLabel">Mesačný budget</span><strong id="budgetTotal">0 €</strong></div><div><span class="metric-label" id="spentMetricLabel">Minuté</span><strong id="spentTotal">0 €</strong></div><div><span class="metric-label">Zostáva</span><strong class="positive" id="remainingTotal">0 €</strong></div></div>
-            <div class="progress-meter-row"><div class="progress-track"><div class="progress-fill" id="overallProgress"></div></div><span id="spentPercent">0 % minuté</span></div>
+            <div class="progress-meter-row"><div class="progress-meter-caption"><span>Čerpanie budgetu</span><strong id="spentPercent">0 % minuté</strong></div><div class="progress-track"><div class="progress-fill" id="overallProgress"></div></div></div>
             <p class="scope-note" id="scopeNote"></p>
             <section id="lifeInsights" class="insight-actions hidden" aria-label="Finančné prehľady">
               <div class="insight-actions-divider" aria-hidden="true"></div>
