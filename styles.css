@@ -1705,3 +1705,21 @@ button.outline-btn:active,
  .insight-summary-modal .modal-report{padding:17px}
  .insight-summary-modal .insight-summary-content{padding:13px}
 }
+
+
+/* Insight actions belong to the overview card, directly below its progress summary. */
+.overview .insight-actions{margin:13px 0 0;padding-top:11px;border-top:1px solid var(--line)}
+.overview .insight-actions-divider{display:none}
+.overview .insight-action-buttons{display:flex;gap:8px}
+.overview .insight-action-button{
+  width:auto;min-height:32px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--soft);color:var(--muted);font:inherit;font-size:12px;font-weight:650;
+  line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s,color .15s
+}
+.overview .insight-action-button:hover{border-color:var(--green);color:var(--green);background:var(--card)}
+.insight-summary-modal .modal-head{display:none}
+@media(max-width:720px){
+ .overview .insight-actions{margin-top:11px;padding-top:9px}
+ .overview .insight-action-buttons{gap:7px}
+ .overview .insight-action-button{min-height:30px;padding:6px 11px;font-size:11px}
+}
