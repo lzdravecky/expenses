@@ -1751,3 +1751,8 @@ button.outline-btn:active,
   .overview .insight-action-buttons{gap:8px}
   .overview button.insight-action-button{min-height:36px;padding:8px 8px;font-size:10.5px}
 }
+
+
+/* Ensure optional insight buttons respect the hidden state despite global button display rules. */
+.overview button.insight-action-button.hidden{display:none!important}
+.overview .insight-action-buttons{width:100%;justify-content:center}
