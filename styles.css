@@ -1668,3 +1668,18 @@ button.outline-btn:active,
  #comparisonPreviewChange{font-size:28px!important;letter-spacing:-.7px!important}
  #comparisonPreviewMessage{font-size:12px!important;line-height:1.35!important}
 }
+
+
+/* Dashboard insight cards: slightly smaller secondary figures and icon. */
+#forecastPreviewAmount{font-size:24px!important;letter-spacing:-.7px!important}
+#forecastPreviewBudget,#forecastPreviewRemaining{font-size:13px!important}
+.insight-row{font-size:12px!important;padding:5px 0!important}
+.insight-comparison-icon{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:23px!important;border-radius:12px!important}
+#comparisonPreviewChange{font-size:26px!important;letter-spacing:-.7px!important}
+@media(max-width:720px){
+ #forecastPreviewAmount{font-size:24px!important}
+ #forecastPreviewBudget,#forecastPreviewRemaining{font-size:13px!important}
+ .insight-row{font-size:12px!important;padding:5px 0!important}
+ .insight-comparison-icon{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:23px!important;border-radius:12px!important}
+ #comparisonPreviewChange{font-size:26px!important}
+}
