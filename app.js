@@ -1531,8 +1531,9 @@ async function disablePushNotifications() {
     const registration = await registerPushWorker();
     const subscription = await registration.pushManager.getSubscription();
     if (subscription) {
-      const { error } = await supabase.from('push_subscriptions')
-        .delete().eq('endpoint', subscription.endpoint).eq('user_id', currentUser.id);
+      const { error } = await supabase.functions.invoke('expenses-push', {
+        body: { action: 'unsubscribe', endpoint: subscription.endpoint }
+      });
       if (error) throw error;
       await subscription.unsubscribe();
     }
