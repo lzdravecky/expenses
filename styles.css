@@ -2008,3 +2008,247 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:3px soli
   #categoryGrid { gap:7px; }
   .category-values strong { font-size:9px; }
 }
+
+
+/* ==========================================================
+   EXPENSES — COBALT EDITORIAL
+   New visual direction: vivid cobalt, warm paper, coral accents,
+   hard-edged ledger surfaces and a compact mobile-first rhythm.
+   Presentation only. Existing IDs, DOM structure and behavior
+   remain unchanged.
+   ========================================================== */
+:root{
+ --bg:#f1f0eb;--card:#fffefa;--ink:#151719;--muted:#777a80;
+ --line:#deded8;--green:#2638d9;--green2:#ff765d;--soft:#e9ebff;
+ --shadow:0 5px 0 rgba(21,23,25,.045);
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;letter-spacing:-.025em}
+.app-shell{max-width:1320px;padding:0 38px}
+.topbar{
+ height:76px;margin:0 -38px;padding:0 38px;background:#fffefa;
+ border-bottom:2px solid #151719;box-shadow:none;backdrop-filter:none;
+}
+.brand{font-size:23px;font-weight:900;letter-spacing:-1.3px;color:#151719}
+.brand-mark{width:39px;height:39px;border-radius:9px;background:#2638d9;color:white;font-size:21px}
+.month-control{border-left:0;padding-left:22px;gap:8px}
+.month-control button{width:32px;height:32px;border:1px solid #d9d9d2;border-radius:8px;background:#f1f0eb;color:#151719;font-size:22px;line-height:1}
+.month-control button:hover{background:#2638d9;color:white;border-color:#2638d9}
+.month-control strong{font-size:13px;font-weight:800;letter-spacing:0;min-width:105px}
+.settings-shortcut{border:1px solid #d9d9d2;border-radius:9px;color:#151719}
+.settings-shortcut:hover{background:#2638d9;color:white}
+main{padding:34px 0 42px}
+.page-heading{margin:0 0 25px;align-items:flex-end}
+.eyebrow{font-size:9px;letter-spacing:2px;color:#777a80;font-weight:900}
+.page-heading h1{font-size:clamp(29px,3vw,40px);font-weight:900;letter-spacing:-2px;line-height:1}
+.lead{font-size:13px}
+.primary-btn,.outline-btn{border-radius:8px;min-height:43px;padding:11px 16px;font-weight:800;letter-spacing:-.02em;transition:background .15s,transform .15s}
+.primary-btn{background:#2638d9;border:1px solid #2638d9;color:#fff;box-shadow:3px 3px 0 #151719}
+.primary-btn:hover{background:#1b2ab9;transform:translate(1px,1px);box-shadow:2px 2px 0 #151719}
+.outline-btn{background:#fffefa;border:1px solid #151719;color:#151719}
+.outline-btn:hover{background:#ff765d;color:#151719;border-color:#151719}
+.card{background:#fffefa;border:1px solid #d9d9d2;border-radius:10px;box-shadow:var(--shadow)}
+.overview{
+ display:block;position:relative;overflow:hidden;padding:28px 30px 25px;
+ min-height:0;background:#2638d9;color:#fff;border:0;border-radius:12px;
+ box-shadow:6px 6px 0 #151719;
+}
+.overview:before{
+ content:"€";position:absolute;right:28px;top:-55px;font-size:300px;line-height:1;
+ font-weight:900;color:rgba(255,255,255,.055);pointer-events:none;transform:rotate(-12deg)
+}
+.overview:after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#ff765d}
+.overview-left{position:relative;z-index:1;max-width:100%}
+.segmented{width:250px;margin-bottom:27px;padding:4px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:8px}
+.segmented button{padding:9px 18px;border-radius:5px;color:#e3e5ff;font-size:12px;font-weight:800}
+.segmented button.selected{background:#fffefa;color:#2638d9;box-shadow:none}
+.metrics{max-width:900px;margin:0 0 27px;gap:0}
+.metrics>div{padding:0 25px;border-color:rgba(255,255,255,.23)}
+.metrics>div:first-child{padding-left:0}
+.metric-label{color:#d8dcff;font-size:11px;font-weight:650;margin-bottom:9px}
+.metrics strong{font-size:clamp(28px,3.2vw,45px);font-weight:900;letter-spacing:-2px;color:#fff;white-space:nowrap}
+.metrics .positive{color:#ffb19f}
+.overview .progress-meter-caption{color:#e2e4ff;margin-bottom:8px}
+.overview .progress-meter-caption>span{font-size:10px;color:#e2e4ff}
+.overview .progress-meter-caption #spentPercent{font-size:12px;color:#fff;font-weight:900}
+.overview .progress-meter-row>.progress-track{height:9px!important;background:rgba(255,255,255,.23)!important;border:0}
+.overview .progress-meter-row>.progress-track>.progress-fill{background:#ff765d!important;min-height:9px}
+.overview .scope-note{color:#d8dcff;font-size:10px}
+.overview .insight-actions{border-color:rgba(255,255,255,.25)}
+.overview button.insight-action-button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none;border-radius:7px;font-size:11px}
+.overview button.insight-action-button:hover{background:#fff;color:#2638d9;border-color:#fff}
+.section-heading{margin:32px 2px 13px;align-items:center}
+.section-heading h2{font-size:21px;font-weight:900;letter-spacing:-.9px}
+.section-heading .eyebrow{margin-bottom:5px}
+.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.category-card{
+ background:#fffefa;border:1px solid #d9d9d2;border-radius:9px;padding:18px;
+ box-shadow:3px 3px 0 rgba(21,23,25,.07);transition:transform .16s,box-shadow .16s,border-color .16s
+}
+.category-card:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #2638d9;border-color:#2638d9}
+.category-top{margin-bottom:17px}
+.category-icon{width:38px;height:38px;border-radius:8px;background:#e9ebff;color:#2638d9;font-size:18px}
+.category-name{font-size:14px;font-weight:900;color:#151719}
+.more-btn{color:#777a80}
+.category-values{gap:7px;margin-bottom:14px}
+.category-values span{font-size:9px;color:#777a80;font-weight:650}
+.category-values strong{font-size:12px;font-weight:850;color:#151719}
+.category-values div:last-child strong{color:#2638d9}
+.category-card .progress-track{height:7px;background:#e7e6df}
+.category-card .progress-fill{background:#ff765d}
+.category-foot{font-size:9px;color:#777a80;font-weight:650}
+.transactions{margin-top:22px;padding:20px 22px;border-radius:10px;background:#fffefa;border:1px solid #d9d9d2;box-shadow:3px 3px 0 rgba(21,23,25,.06)}
+.transactions .section-heading{margin:0 0 13px}
+.transactions .section-heading h2{font-size:20px}
+.table-head{font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#777a80;border-color:#e4e3dc}
+.transaction-row{padding:14px 8px;border-color:#eeede7;font-size:12px}
+.transaction-description{font-weight:800}
+.transaction-category{background:#e9ebff;color:#2638d9;border-radius:5px;font-weight:800;font-size:9px}
+.amount{font-size:13px;font-weight:900}
+.summary-strip,.allocation-panel,.credit-card-summary,.settings-card,.saving-card,.simple-item{
+ border-radius:9px;border-color:#d9d9d2;box-shadow:3px 3px 0 rgba(21,23,25,.055)
+}
+.summary-strip{background:#fffefa}
+.summary-strip strong{font-size:25px;font-weight:900}
+.simple-item{background:#fffefa}
+.simple-item strong{font-weight:850}
+.savings-grid{gap:12px}
+.saving-card{background:#fffefa;padding:21px}
+.saving-card strong{font-size:25px;font-weight:900}
+.allocation-grid>div{background:#f1f0eb;border:1px solid #deded8;border-radius:7px}
+.allocation-grid .travel-balance{background:#e9ebff;border-color:#c8ccff}
+.travel-balance strong{color:#2638d9}
+.credit-card-summary{background:#fffefa}
+.credit-card-amount strong{color:#2638d9}
+.settings-card{background:#fffefa;padding:24px}
+.settings-card h2{font-size:20px;font-weight:900}
+.toggle-row{border-color:#e8e7e0}
+.toggle-row input,.check-label input{accent-color:#2638d9}
+.modal{border-radius:12px;border:1px solid #151719;box-shadow:8px 8px 0 #151719}
+.modal::backdrop{background:rgba(18,20,28,.62);backdrop-filter:blur(4px)}
+.modal form{padding:25px}
+.modal-head h2{font-weight:900;letter-spacing:-.8px}
+.modal input,.modal select{border:1px solid #d4d4cd;border-radius:7px;background:#fffefa}
+.modal input:focus,.modal select:focus{outline:2px solid #2638d9;outline-offset:1px}
+.close-btn{border-radius:7px;background:#f1f0eb;color:#151719}
+.bottom-nav{border-top:1px solid #d9d9d2;background:#fffefa;box-shadow:0 -4px 0 rgba(21,23,25,.035)}
+.bottom-nav .bottom-nav-btn{color:#85878a}
+.bottom-nav .bottom-nav-btn.active{color:#2638d9}
+.bottom-nav .bottom-nav-btn.active::after{background:#ff765d}
+footer{color:#85878a}
+
+/* Preserve the same high-contrast language in the optional dark themes. */
+html[data-theme="dark"],html[data-theme="dark-green"]{
+ --green:#9da8ff;--green2:#ff8a72;--soft:#252b4b;--line:#343746;
+ --bg:#101117;--card:#191b24;--ink:#f4f3f0;--muted:#a4a5b0;
+ --shadow:0 5px 0 rgba(0,0,0,.2)
+}
+html[data-theme="dark"] body,html[data-theme="dark-green"] body{background:#101117;color:#f4f3f0}
+html[data-theme="dark"] .topbar,html[data-theme="dark-green"] .topbar{background:#191b24;border-color:#343746}
+html[data-theme="dark"] .brand,html[data-theme="dark-green"] .brand{color:#f4f3f0}
+html[data-theme="dark"] .brand-mark,html[data-theme="dark-green"] .brand-mark{background:#2638d9;color:#fff}
+html[data-theme="dark"] .month-control button,html[data-theme="dark-green"] .month-control button{background:#252b4b;border-color:#343746;color:#f4f3f0}
+html[data-theme="dark"] .month-control strong,html[data-theme="dark-green"] .month-control strong{color:#f4f3f0}
+html[data-theme="dark"] .settings-shortcut,html[data-theme="dark-green"] .settings-shortcut{color:#f4f3f0;border-color:#343746}
+html[data-theme="dark"] .card,html[data-theme="dark-green"] .card,
+html[data-theme="dark"] .category-card,html[data-theme="dark-green"] .category-card,
+html[data-theme="dark"] .transactions,html[data-theme="dark-green"] .transactions,
+html[data-theme="dark"] .simple-item,html[data-theme="dark-green"] .simple-item,
+html[data-theme="dark"] .saving-card,html[data-theme="dark-green"] .saving-card,
+html[data-theme="dark"] .settings-card,html[data-theme="dark-green"] .settings-card,
+html[data-theme="dark"] .credit-card-summary,html[data-theme="dark-green"] .credit-card-summary{
+ background:#191b24;border-color:#343746;color:#f4f3f0
+}
+html[data-theme="dark"] .category-name,html[data-theme="dark-green"] .category-name,
+html[data-theme="dark"] .category-values strong,html[data-theme="dark-green"] .category-values strong,
+html[data-theme="dark"] .transaction-description,html[data-theme="dark-green"] .transaction-description{color:#f4f3f0}
+html[data-theme="dark"] .category-icon,html[data-theme="dark-green"] .category-icon,
+html[data-theme="dark"] .transaction-category,html[data-theme="dark-green"] .transaction-category,
+html[data-theme="dark"] .allocation-grid>div,html[data-theme="dark-green"] .allocation-grid>div{background:#252b4b;color:#c5caff}
+html[data-theme="dark"] .allocation-grid .travel-balance,html[data-theme="dark-green"] .allocation-grid .travel-balance{background:#252b4b}
+html[data-theme="dark"] .modal,html[data-theme="dark-green"] .modal{background:#191b24;color:#f4f3f0;border-color:#454858}
+html[data-theme="dark"] .modal input,html[data-theme="dark-green"] .modal input,
+html[data-theme="dark"] .modal select,html[data-theme="dark-green"] .modal select{background:#101117;color:#f4f3f0;border-color:#454858}
+html[data-theme="dark"] .bottom-nav,html[data-theme="dark-green"] .bottom-nav{background:#191b24;border-color:#343746}
+html[data-theme="dark"] .overview,html[data-theme="dark-green"] .overview{background:#2638d9;color:#fff}
+html[data-theme="dark"] .overview .metrics strong,html[data-theme="dark-green"] .overview .metrics strong{color:#fff}
+
+/* Mobile: dense, legible, and deliberately different from a web dashboard. */
+@media(max-width:900px){
+ .app-shell{padding:0 22px}
+ .topbar{margin:0 -22px;padding:0 22px}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .app-shell{padding:0 13px}
+ .topbar{height:64px;margin:0 -13px;padding:0 13px;gap:8px}
+ .brand{font-size:19px;gap:8px}
+ .brand-mark{width:34px;height:34px;border-radius:8px;font-size:19px}
+ .month-control{padding-left:0;gap:3px}
+ .month-control button{width:27px;height:27px;font-size:19px}
+ .month-control strong{min-width:82px;font-size:11px}
+ .settings-shortcut{flex-basis:37px;width:37px;height:37px}
+ main{padding:22px 0 94px}
+ .page-heading{margin-bottom:18px;gap:9px}
+ .page-heading h1{font-size:26px;letter-spacing:-1.2px}
+ .page-heading .primary-btn{min-height:39px;padding:9px 10px;font-size:10px;box-shadow:2px 2px 0 #151719}
+ .overview{padding:22px 17px 19px;border-radius:10px;box-shadow:4px 4px 0 #151719}
+ .overview:before{font-size:190px;right:-5px;top:-24px}
+ .overview:after{width:5px}
+ .segmented{width:100%;max-width:230px;margin-bottom:22px}
+ .segmented button{padding:8px 12px;font-size:11px}
+ .metrics{margin-bottom:22px}
+ .metrics>div{padding:0 8px}
+ .metrics>div:first-child{padding-left:0}
+ .metric-label{font-size:9px;min-height:24px;line-height:1.25;margin-bottom:7px}
+ .metrics strong{font-size:clamp(18px,5.7vw,25px);letter-spacing:-1px}
+ .overview .progress-meter-caption>span{font-size:9px}
+ .overview .progress-meter-caption #spentPercent{font-size:10px}
+ .overview .progress-meter-row>.progress-track{height:8px!important}
+ .overview .scope-note{font-size:9px}
+ .overview .insight-action-buttons{gap:6px}
+ .overview button.insight-action-button{min-height:33px;padding:7px 8px;font-size:9px}
+ .section-heading{margin:26px 1px 11px}
+ .section-heading h2{font-size:18px}
+ .section-heading .eyebrow{font-size:8px}
+ .section-heading .primary-btn,.section-heading .outline-btn{min-height:36px;padding:8px 10px;font-size:10px}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .category-card{padding:13px 11px;border-radius:8px;box-shadow:2px 2px 0 rgba(21,23,25,.06)}
+ .category-top{gap:7px;margin-bottom:12px}
+ .category-icon{width:31px;height:31px;border-radius:7px;font-size:15px}
+ .category-name{font-size:11px}
+ .category-values{gap:4px;margin-bottom:11px}
+ .category-values span{font-size:8px}
+ .category-values strong{font-size:9px}
+ .category-foot{font-size:8px}
+ .transactions{padding:15px 10px;margin-top:18px;border-radius:8px}
+ .transactions .section-heading h2{font-size:17px}
+ .table-head,.transaction-row{grid-template-columns:52px minmax(65px,1fr) 70px 67px;gap:4px}
+ .table-head{font-size:7px;letter-spacing:.5px;padding:8px 3px}
+ .transaction-row{padding:12px 3px;font-size:9px}
+ .transaction-category{font-size:7px;padding:4px 5px}
+ .amount{font-size:10px}
+ .summary-strip{padding:13px 10px;gap:5px}
+ .summary-strip div{padding-left:6px}
+ .summary-strip span{font-size:8px}
+ .summary-strip strong{font-size:15px}
+ .allocation-grid{gap:7px}
+ .allocation-grid>div{padding:10px;border-radius:7px}
+ .allocation-grid span{font-size:9px}
+ .allocation-grid strong{font-size:14px}
+ .allocation-grid .travel-balance strong{font-size:16px}
+ .settings-card{padding:18px 14px}
+ .settings-card h2{font-size:17px}
+ .bottom-nav{padding-left:7px;padding-right:7px}
+ .bottom-nav .bottom-nav-btn{min-height:52px}
+ .bottom-nav .bottom-nav-btn svg{width:20px;height:20px}
+ .bottom-nav-label{font-size:9px}
+ .modal form{padding:18px}
+ .modal-head h2{font-size:20px}
+}
+@media(max-width:370px){
+ .app-shell{padding:0 10px}
+ .metrics strong{font-size:17px}
+ .category-values strong{font-size:8px}
+ .table-head,.transaction-row{grid-template-columns:46px minmax(58px,1fr) 63px 62px;gap:3px}
+}
