@@ -1756,3 +1756,22 @@ button.outline-btn:active,
 /* Ensure optional insight buttons respect the hidden state despite global button display rules. */
 .overview button.insight-action-button.hidden{display:none!important}
 .overview .insight-action-buttons{width:100%;justify-content:center}
+
+
+/* Overview progress: compact meter, clearer percentage and a small euro marker. */
+.overview .progress-meter-row{display:flex;align-items:center;gap:10px;margin-top:1px}
+.overview .progress-meter-row .progress-track{flex:1;min-width:0;height:10px}
+.overview .progress-currency-mark{
+  flex:0 0 30px;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;border:1px solid var(--line);
+  background:var(--soft);color:var(--green);font-size:15px;font-weight:800;
+}
+.overview .progress-caption{align-items:center;margin-top:8px}
+.overview #spentPercent{font-size:12px;font-weight:750;color:var(--green);letter-spacing:.1px}
+.overview #budgetCaption{font-size:10px;color:var(--muted)}
+@media(max-width:720px){
+  .overview .progress-meter-row{gap:9px}
+  .overview .progress-meter-row .progress-track{height:9px}
+  .overview .progress-currency-mark{flex-basis:28px;width:28px;height:28px;font-size:14px}
+  .overview #spentPercent{font-size:12px}
+}
