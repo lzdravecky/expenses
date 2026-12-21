@@ -57,6 +57,18 @@ Deno.serve(async (req: Request) => {
       if (saveError) return json({ error: saveError.message }, 500);
       return json({ success: true });
     }
+    if (body.action === "unsubscribe") {
+      const authorization = req.headers.get("Authorization");
+      if (!authorization) return json({ error: "Authentication required." }, 401);
+      const userClient = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
+      const { data: { user }, error } = await userClient.auth.getUser();
+      if (error || !user) return json({ error: "Invalid session." }, 401);
+      if (typeof body.endpoint !== "string" || !body.endpoint) return json({ error: "Invalid subscription endpoint." }, 400);
+      const { error: deleteError } = await admin.from("push_subscriptions")
+        .delete().eq("user_id", user.id).eq("endpoint", body.endpoint);
+      if (deleteError) return json({ error: deleteError.message }, 500);
+      return json({ success: true });
+    }
     if (body.action === "test-push") {
       if (!req.headers.get("x-expenses-cron-secret") || req.headers.get("x-expenses-cron-secret") !== config.cron_secret) return json({ error: "Forbidden." }, 403);
       const { data: subscriptions, error: subscriptionsError } = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth");
