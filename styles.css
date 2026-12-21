@@ -1683,3 +1683,25 @@ button.outline-btn:active,
  .insight-comparison-icon{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:23px!important;border-radius:12px!important}
  #comparisonPreviewChange{font-size:26px!important}
 }
+
+
+/* Compact insight launchers below the overview progress bar. */
+.insight-actions{margin-top:16px}
+.insight-actions-divider{height:1px;background:var(--line);margin-bottom:13px}
+.insight-action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.insight-action-button{width:100%;min-height:42px;justify-content:space-between;padding:10px 14px;font-weight:700}
+.insight-action-button span{font-size:20px;line-height:1;color:var(--green)}
+.insight-summary-modal .insight-summary-content{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.insight-summary-modal .insight-main-value{margin-top:10px}
+.insight-summary-modal .insight-description{margin:7px 0 0}
+.insight-summary-modal .insight-comparison-main{margin-top:12px}
+.insight-summary-modal .insight-comparison-periods{margin:9px 0 0}
+.insight-summary-modal .insight-divider{margin:14px 0 9px}
+.insight-summary-modal .modal-foot{justify-content:space-between;flex-wrap:wrap}
+@media(max-width:720px){
+ .insight-actions{margin-top:13px}
+ .insight-action-buttons{gap:8px}
+ .insight-action-button{min-height:40px;padding:9px 12px;font-size:13px}
+ .insight-summary-modal .modal-report{padding:17px}
+ .insight-summary-modal .insight-summary-content{padding:13px}
+}
