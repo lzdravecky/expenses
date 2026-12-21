@@ -1658,3 +1658,13 @@ button.outline-btn:active,
 
 /* Comparison detail polish. */
 .comparison-total>div strong{font-size:16px;font-weight:700}.comparison-category-values b{font-size:11px;font-weight:700}.comparison-category-values small{font-size:10px}.comparison-category-change{font-size:10px}.month-picker-trigger{min-height:40px;align-items:center}.month-picker-caret{display:flex;align-items:center;justify-content:center;align-self:stretch;width:20px;height:20px;margin:auto 0;line-height:1;text-align:center}@media(max-width:720px){.comparison-total>div strong{font-size:14px}.comparison-category-values b{font-size:10px}.comparison-category-values small{font-size:9px}.comparison-category-change{font-size:10px}.month-picker-trigger{min-height:38px}.month-picker-caret{width:18px;height:18px}}
+
+/* Final override: compact typography for the two dashboard insight cards. */
+#forecastPreviewAmount{font-size:30px!important;letter-spacing:-.8px!important}
+#comparisonPreviewChange{font-size:32px!important;letter-spacing:-.8px!important}
+#comparisonPreviewMessage{font-size:13px!important;line-height:1.35!important}
+@media(max-width:720px){
+ #forecastPreviewAmount{font-size:26px!important;letter-spacing:-.6px!important}
+ #comparisonPreviewChange{font-size:28px!important;letter-spacing:-.7px!important}
+ #comparisonPreviewMessage{font-size:12px!important;line-height:1.35!important}
+}
