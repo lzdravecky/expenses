@@ -760,7 +760,7 @@ function render() {
   $('#remainingTotal').classList.toggle('negative', remaining < 0);
   $('#overallProgress').style.width = percent + '%';
   $('#spentPercent').textContent = `${Math.round(percent)} % ${scope === 'life' ? 'minuté' : 'príjmu použitých'}`;
-  $('#budgetCaption').textContent = scope === 'life' ? 'z nastavených budgetov' : 'z celkového príjmu';
+
   $('#scopeNote').textContent = scope === 'life'
     ? 'Život = tvoje vlastné kategórie a ich mesačné budgety.'
     : 'Celkom = rozdelenie príjmu medzi Život, pravidelné platby a tvoje vlastné sporiace ciele. Zvyšok zostáva na výlety.';
