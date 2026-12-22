@@ -837,31 +837,16 @@ function forecastForMonth(key) {
 function comparisonData(keyA, keyB) {
   const expensesA = expensesForMonth(keyA);
   const expensesB = expensesForMonth(keyB);
-  const demoNovemberA = keyA === '2026-11' && expensesA.length === 0;
-  const demoNovemberB = keyB === '2026-11' && expensesB.length === 0;
-  const demoNovember = demoNovemberA || demoNovemberB;
-  const demoAmounts = [125, 77, 92.90];
-  const demoCategoryAmount = (category, index) => {
-    const normalizedName = category.name.toLocaleLowerCase('sk-SK');
-    return normalizedName.includes('extra') ? 125
-      : normalizedName.includes('rezerv') ? 77
-      : normalizedName.includes('výdaj') || normalizedName.includes('vydaj') ? 92.90
-      : (demoAmounts[index] || 0);
-  };
-  const totalA = demoNovemberA ? 294.90 : expensesA.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-  const totalB = demoNovemberB ? 294.90 : expensesB.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-  const categoryRows = state.categories.map((category, index) => {
-    const amountA = demoNovemberA
-      ? demoCategoryAmount(category, index)
-      : expensesA.filter(expense => expense.categoryId === category.id)
-          .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-    const amountB = demoNovemberB
-      ? demoCategoryAmount(category, index)
-      : expensesB.filter(expense => expense.categoryId === category.id)
-          .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const totalA = expensesA.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const totalB = expensesB.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const categoryRows = state.categories.map(category => {
+    const amountA = expensesA.filter(expense => expense.categoryId === category.id)
+      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    const amountB = expensesB.filter(expense => expense.categoryId === category.id)
+      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
     return { name: category.name, amountA, amountB, total: amountA + amountB };
   }).filter(row => row.total > 0).sort((a, b) => b.total - a.total);
-  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows, demoNovember };
+  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows, hasDataA: expensesA.length > 0, hasDataB: expensesB.length > 0 };
 }
 function changeLabel(change) {
   if (change == null) return 'Bez porovnania';
@@ -951,7 +936,7 @@ function renderComparisonDetail() {
   const result = comparisonData(keyA, keyB);
   renderMonthPicker('comparisonMonthA');
   renderMonthPicker('comparisonMonthB');
-  $('#comparisonDemoLabel').classList.toggle('hidden', !result.demoNovember);
+
   $('#comparisonNameA').textContent = monthLabelFromKey(keyA);
   $('#comparisonNameB').textContent = monthLabelFromKey(keyB);
   $('#comparisonTotalA').textContent = money(result.totalA);
@@ -961,7 +946,9 @@ function renderComparisonDetail() {
     : (result.change < 0 ? '−' : result.change > 0 ? '+' : '') + Math.round(Math.abs(result.change)) + ' % oproti ' + monthLabelFromKey(keyB);
   $('#comparisonTotalChange').classList.toggle('positive', result.change != null && result.change <= 0);
   const max = Math.max(...result.categoryRows.flatMap(row => [row.amountA, row.amountB]), 1);
-  $('#comparisonCategoryRows').innerHTML = result.categoryRows.length
+  $('#comparisonCategoryRows').innerHTML = !result.hasDataA || !result.hasDataB
+    ? '<p class="hint">V zvolených obdobiach zatiaľ nie sú dostupné údaje na porovnanie.</p>'
+    : result.categoryRows.length
     ? result.categoryRows.map(row => {
       const change = row.amountB > 0 ? (row.amountA - row.amountB) / row.amountB * 100 : null;
       return `<div class="comparison-category-row">
