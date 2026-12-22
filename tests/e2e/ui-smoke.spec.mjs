@@ -139,3 +139,31 @@ test('income form shows an application message when monthly amount is missing', 
   await expect(page.locator('#incomeDialog')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+
+test('monthly incomes are copied as an unconfirmed draft and only count after confirmation', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+  await page.locator('.nav-btn[data-page="income"]').click();
+  await expect(page.locator('#incomeMonthNotice')).toBeVisible();
+
+  await page.locator('#addIncomeBtn').click();
+  await page.locator('#incomeName').fill('Prídavky na deti');
+  await page.locator('#incomeAmount').fill('120');
+  await page.locator('#incomeForm button[type="submit"]').click();
+  await expect(page.locator('#incomeList')).toContainText('Prídavky na deti');
+  await expect(page.locator('#incomeTotalSettings')).toContainText('0');
+
+  await page.locator('#confirmIncomeMonthBtn').click();
+  await expect(page.locator('#incomeMonthNotice')).toHaveClass(/hidden/);
+  await expect(page.locator('#incomeTotalSettings')).toContainText('120');
+
+  await page.locator('#nextMonth').click();
+  await expect(page.locator('#incomeMonthNotice')).toBeVisible();
+  await expect(page.locator('#incomeMonthNotice')).toContainText('prenesené');
+  await expect(page.locator('#incomeList')).toContainText('Prídavky na deti');
+  await expect(page.locator('#incomeTotalSettings')).toContainText('0');
+  await page.locator('#confirmIncomeMonthBtn').click();
+  await expect(page.locator('#incomeTotalSettings')).toContainText('120');
+
+  expect(errors).toEqual([]);
+});
