@@ -157,7 +157,9 @@ test('monthly incomes are copied as an unconfirmed draft and only count after co
   await expect(page.locator('#incomeMonthNotice')).toHaveClass(/hidden/);
   await expect(page.locator('#incomeTotalSettings')).toContainText('120');
 
+  await page.locator('.nav-btn[data-page="expenses"]').click();
   await page.locator('#nextMonth').click();
+  await page.locator('.nav-btn[data-page="income"]').click();
   await expect(page.locator('#incomeMonthNotice')).toBeVisible();
   await expect(page.locator('#incomeMonthNotice')).toContainText('prenesené');
   await expect(page.locator('#incomeList')).toContainText('Prídavky na deti');
