@@ -50,16 +50,6 @@
       </div>
     </div>
   </section>
-  <section id="biometricLockScreen" class="biometric-lock-screen hidden" aria-labelledby="biometricLockTitle">
-    <div class="biometric-lock-card">
-      <span class="biometric-lock-icon" aria-hidden="true">⌑</span>
-      <h1 id="biometricLockTitle">Overenie Face ID</h1>
-      <p>Session zostáva aktívna. Na pokračovanie potvrď svoju identitu.</p>
-      <p id="biometricLockMessage" class="biometric-lock-message" role="status" aria-live="polite">Potvrď svoju identitu pomocou Face ID a pokračuj.</p>
-      <button id="biometricUnlockBtn" class="primary-btn biometric-unlock-btn" type="button">Skúsiť znova</button>
-      <button id="biometricLogoutBtn" class="text-btn biometric-logout-btn" type="button">Prihlásiť sa heslom</button>
-    </div>
-  </section>
   <div class="app-shell hidden">
     <header class="topbar">
       <a class="brand" href="#expenses" aria-label="Expenses – domov"><span class="brand-mark">€</span><span>Expenses</span></a>
@@ -141,14 +131,6 @@
             </div>
             <select id="themeSelect" class="theme-select-native" tabindex="-1" aria-hidden="true"><option value="light">Svetlý</option><option value="dark">Dark</option><option value="dark-green">Dark Green</option></select>
           </div></label></section>
-        <section class="settings-card card biometric-settings-card">
-          <h2>Bezpečnosť</h2>
-          <label class="toggle-row biometric-setting-row">
-            <span><strong>Face ID / biometrické uzamykanie</strong><small>Pri opätovnom otvorení aplikácie s aktívnym prihlásením vyžiada overenie zariadením.</small></span>
-            <input type="checkbox" id="biometricLockToggle">
-          </label>
-          <p id="biometricLockSettingsMessage" class="hint" role="status" aria-live="polite">Nastavenie platí iba pre toto zariadenie.</p>
-        </section>
         <section class="settings-card card push-settings-card"><h2>Upozornenia</h2><div class="push-settings-row"><div><strong>Push notifikácie</strong><p id="pushSettingsMessage" class="hint" role="status" aria-live="polite">Stav upozornení sa načíta pri otvorení nastavení.</p></div><button id="pushSettingsButton" class="outline-btn" type="button">Zapnúť upozornenia</button></div></section>
         <section class="settings-card card"><h2>Moduly aplikácie</h2><label class="toggle-row"><span><strong>Pravidelné platby</strong><small>Hypotéky, energie, predplatné a poistky</small></span><input type="checkbox" id="toggleRegular" checked></label><label class="toggle-row"><span><strong>Sporenie a investície</strong><small>Fondy, rezervy a investičné ciele</small></span><input type="checkbox" id="toggleSavings" checked></label><label class="toggle-row"><span><strong>Termíny</strong><small>Jednorazové finančné udalosti a pripomienky</small></span><input type="checkbox" id="toggleReminders" checked></label><label class="toggle-row"><span><strong>Kreditná karta</strong><small>Súhrn platieb a označenie KK v histórii výdavkov</small></span><input type="checkbox" id="toggleCreditCard" checked></label><label class="toggle-row"><span><strong>Prognóza do konca mesiaca</strong><small>Odhad výdavkov a zostávajúceho budgetu</small></span><input type="checkbox" id="toggleForecast" checked></label><label class="toggle-row"><span><strong>Porovnanie období</strong><small>Porovnanie výdavkov medzi mesiacmi</small></span><input type="checkbox" id="toggleComparison" checked></label><div class="settings-actions"><span class="muted">Dáta sa ukladajú do databázy tvojej domácnosti.</span></div></section>
         <section class="settings-card card">

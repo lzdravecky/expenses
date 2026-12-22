@@ -1936,17 +1936,3 @@ button.outline-btn:active,
 
 
 .income-month-notice{display:grid;gap:10px;margin:12px 0;padding:13px;border:1px solid var(--green);border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}.income-month-notice .primary-btn{justify-self:start}
-
-
-/* Device biometric lock — secondary local app-entry protection. */
-.biometric-lock-screen{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center}
-.biometric-lock-card{width:min(100%,390px);display:flex;flex-direction:column;align-items:center;padding:32px 26px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
-.biometric-lock-icon{display:grid;place-items:center;width:68px;height:68px;margin-bottom:20px;border-radius:22px;background:var(--soft);color:var(--green);font-size:38px;font-weight:700}
-.biometric-lock-card h1{margin:0;color:var(--ink);font-size:24px;letter-spacing:-.5px}
-.biometric-lock-card>p{max-width:290px;color:var(--muted);font-size:13px;line-height:1.55}
-.biometric-lock-message{min-height:20px}
-.biometric-unlock-btn{width:100%;margin-top:12px}
-.biometric-logout-btn{margin-top:18px}
-.biometric-settings-card .hint{margin:8px 0 0}
-.biometric-setting-row{padding-bottom:12px}
-@media(max-width:520px){.biometric-lock-card{padding:28px 20px}}
