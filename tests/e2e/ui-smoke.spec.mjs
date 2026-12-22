@@ -110,3 +110,17 @@ test('investment deletion action matches regular payment and reminder controls',
 
   expect(errors).toEqual([]);
 });
+
+
+test('overview balance link opens income page and scrolls directly to the balance row', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+  const balanceRow = page.locator('#incomeBalanceRow');
+  await expect(page.locator('#totalBreakdown [data-total-page="income"]')).toBeVisible();
+  await page.locator('#totalBreakdown [data-total-page="income"]').click();
+  await expect(page.locator('#incomePage')).toHaveClass(/active/);
+  await expect.poll(async () => {
+    const box = await balanceRow.boundingBox();
+    return box ? Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) : Infinity;
+  }).toBeLessThan(80);
+  expect(errors).toEqual([]);
+});
