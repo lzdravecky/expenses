@@ -1223,7 +1223,7 @@ function renderTotalBreakdown() {
     { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income' }
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
-  $('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => {
+  document.querySelectorAll('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => {
     if (button.dataset.totalPage === 'income') openIncomeBalance();
     else openPage(button.dataset.totalPage, true);
   });
