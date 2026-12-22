@@ -1223,7 +1223,10 @@ function renderTotalBreakdown() {
     { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income' }
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
-  $$('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => openPage(button.dataset.totalPage, true));
+  document.querySelectorAll('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => {
+    if (button.dataset.totalPage === 'income') openIncomeBalance();
+    else openPage(button.dataset.totalPage, true);
+  });
 }
 function openPage(page, scrollToTop = false) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
@@ -1257,17 +1260,18 @@ function openIncome(id) {
   setMoneyInput($('#incomeAmount'), income?.amount);
   showDialog('#incomeDialog');
 }
+function openIncomeBalance() {
+  openPage('income', true);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $('#incomeBalanceRow').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+}
 function renderIncomes() {
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
   $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage, true));
-  $('#incomeBalanceRow').onclick = () => {
-    openPage('income', true);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      $('#incomeBalanceRow').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }));
-  };
+  $('#incomeBalanceRow').onclick = openIncomeBalance;
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
@@ -1596,7 +1600,18 @@ $('#savingForm').onsubmit = event => {
 };
 $('#incomeForm').onsubmit = event => {
   event.preventDefault();
-  const item = { name: $('#incomeName').value.trim(), amount: Number($('#incomeAmount').value) || 0 };
+  const name = $('#incomeName').value.trim();
+  const amountValue = $('#incomeAmount').value.trim();
+  const message = $('#incomeFormMessage');
+  message.classList.add('hidden');
+  message.textContent = '';
+  if (!name || !amountValue || !Number.isFinite(Number(amountValue)) || Number(amountValue) <= 0) {
+    message.textContent = !name ? 'Zadaj názov zdroja príjmu.' : 'Zadaj mesačnú sumu vyššiu ako 0 €.';
+    message.classList.remove('hidden');
+    if (!name) $('#incomeName').focus(); else $('#incomeAmount').focus();
+    return;
+  }
+  const item = { name, amount: Number(amountValue) };
   if (editingIncomeId) Object.assign(state.incomes.find(row => row.id === editingIncomeId), item);
   else state.incomes.push({ id: uid(), ...item });
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
