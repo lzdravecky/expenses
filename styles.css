@@ -1922,3 +1922,14 @@ button.outline-btn:active,
 .month-picker-trigger .month-picker-caret::before{
   transform:rotate(45deg);
 }
+
+
+/* Mobile: hide redundant month picker chevrons and reclaim their space. */
+@media(max-width:720px){
+  .month-picker-trigger .month-picker-caret{
+    display:none;
+  }
+  .month-picker-trigger{
+    padding-right:11px;
+  }
+}
