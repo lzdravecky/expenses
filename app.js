@@ -414,6 +414,7 @@ const emptyState = {
   regular: [],
   savings: [],
   incomes: [],
+  incomeMonths: {},
   allocations: { reserve: 0, investment: 0, savings: 0, items: [] },
   creditCardLimit: 250,
   creditCardSettled: {}
@@ -445,7 +446,6 @@ function databaseRowsFromState(source) {
     regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
     saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined, note: row.note || '', related_saving_id: row.relatedSavingId || null }))),
-    incomes: source.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 })),
     allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
   };
 }
@@ -455,9 +455,22 @@ async function persistStateToDatabase() {
   const snapshot = structuredClone(state);
   const currentRows = databaseRowsFromState(snapshot);
   const previousRows = databaseRowsFromState(lastSyncedState || emptyState);
-  const tables = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+  const tables = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'allocations'];
   for (const table of tables) await upsertRows(table, currentRows[table], previousRows[table]);
   for (const table of tables) await deleteMissingRows(table, currentRows[table], previousRows[table]);
+
+  const activeIncomeMonth = monthKey(currentMonth);
+  const incomeEntry = snapshot.incomeMonths?.[activeIncomeMonth];
+  if (incomeEntry) {
+    const { error: incomeMonthError } = await supabase.from('income_months').upsert({
+      household_id: householdId,
+      month: activeIncomeMonth + '-01',
+      items: incomeEntry.items || [],
+      confirmed: Boolean(incomeEntry.confirmed),
+      created_by: currentUser.id
+    }, { onConflict: 'household_id,month' });
+    if (incomeMonthError) throw incomeMonthError;
+  }
 
   if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(snapshot.creditCardLimit)) {
     const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
@@ -483,7 +496,7 @@ async function persistStateToDatabase() {
 }
 async function reloadHouseholdFromDatabase() {
   if (!databaseReady || !householdId || !currentUser) return;
-  const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+  const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'allocations'];
   const results = await Promise.all(names.map(name => {
     let query = supabase.from(name).select('*').eq('household_id', householdId);
     if (['categories', 'incomes', 'allocations'].includes(name)) query = query.order('created_at', { ascending: true });
@@ -491,19 +504,22 @@ async function reloadHouseholdFromDatabase() {
   }));
   for (const result of results) if (result.error) throw result.error;
   const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
-  const [{ data: settings, error: settingsError }, { data: months, error: monthsError }] = await Promise.all([
+  const [{ data: settings, error: settingsError }, { data: months, error: monthsError }, { data: incomeMonths, error: incomeMonthsError }] = await Promise.all([
     supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle(),
-    supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId)
+    supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId),
+    supabase.from('income_months').select('month,items,confirmed').eq('household_id', householdId)
   ]);
   if (settingsError) throw settingsError;
   if (monthsError) throw monthsError;
+  if (incomeMonthsError) throw incomeMonthsError;
   state = {
     ...structuredClone(emptyState),
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
     savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
-    incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
+    incomes: [],
+    incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
     creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
@@ -516,7 +532,7 @@ function subscribeToHouseholdChanges() {
   if (!householdId) return;
   if (householdRealtimeChannel) supabase.removeChannel(householdRealtimeChannel);
   householdRealtimeChannel = supabase.channel('household-sync-' + householdId);
-  const tables = ['categories','expenses','regular_items','savings','saving_contributions','incomes','allocations','household_settings','credit_card_monthly'];
+  const tables = ['categories','expenses','regular_items','savings','saving_contributions','allocations','household_settings','credit_card_monthly','income_months'];
   for (const table of tables) {
     householdRealtimeChannel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'household_id=eq.' + householdId }, () => {
       clearTimeout(realtimeReloadTimer);
@@ -645,21 +661,26 @@ async function initializeAuthenticatedApp(session) {
     (householdMembers || []).forEach(member => householdMemberEmails.set(member.user_id, member.email || 'Používateľ'));
     if (currentUser?.id && !householdMemberEmails.has(currentUser.id)) householdMemberEmails.set(currentUser.id, currentUser.email || 'Používateľ');
     householdMemberCount = householdMembers?.length || 1;
-    const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+    const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'allocations'];
     const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
     for (const result of results) if (result.error) throw result.error;
     const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
     const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle();
     if (settingsError) throw settingsError;
-    const { data: months, error: monthsError } = await supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId);
+    const [{ data: months, error: monthsError }, { data: incomeMonths, error: incomeMonthsError }] = await Promise.all([
+      supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId),
+      supabase.from('income_months').select('month,items,confirmed').eq('household_id', householdId)
+    ]);
     if (monthsError) throw monthsError;
+    if (incomeMonthsError) throw incomeMonthsError;
     state = {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
-      incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
+      incomes: [],
+      incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
       creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
@@ -727,7 +748,20 @@ function regularMonthlyTotal() {
       return sum + Number(item.amount) / divisor;
     }, 0);
 }
-function incomeTotal() { return state.incomes.reduce((sum, income) => sum + Number(income.amount || 0), 0); }
+function activeIncomeEntry() {
+  const key = monthKey(currentMonth);
+  if (!state.incomeMonths) state.incomeMonths = {};
+  if (!state.incomeMonths[key]) {
+    const previousKeys = Object.keys(state.incomeMonths).filter(candidate => candidate < key && state.incomeMonths[candidate]?.confirmed).sort();
+    const previous = previousKeys.length ? state.incomeMonths[previousKeys[previousKeys.length - 1]] : null;
+    state.incomeMonths[key] = { items: (previous?.items || []).map(item => ({ ...item, id: uid() })), confirmed: false };
+  }
+  return state.incomeMonths[key];
+}
+function incomeTotal() {
+  const entry = activeIncomeEntry();
+  return entry.confirmed ? entry.items.reduce((sum, income) => sum + Number(income.amount || 0), 0) : 0;
+}
 function savingsMonthlyTotal() { return state.savings.reduce((sum, saving) => sum + Number(saving.monthly || 0), 0); }
 function plannedSavingsTotal() { return (state.allocations.items || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function lifeBudgetTotal() { return state.categories.reduce((sum, category) => sum + Number(category.budget || 0), 0); }
@@ -1252,7 +1286,8 @@ function openAllocation(id) {
 }
 function openIncome(id) {
   editingIncomeId = id || null;
-  const income = id ? state.incomes.find(item => item.id === id) : null;
+  const entry = activeIncomeEntry();
+  const income = id ? entry.items.find(item => item.id === id) : null;
   $('#incomeDialog').querySelector('.eyebrow').textContent = income ? 'ZDROJ PRÍJMU' : 'NOVÝ ZDROJ PRÍJMU';
   $('#incomeDialog').querySelector('h2').textContent = income ? 'Upraviť príjem' : 'Pridať príjem';
   $('#incomeForm button[type="submit"]').textContent = income ? 'Uložiť' : 'Pridať príjem';
@@ -1267,6 +1302,13 @@ function openIncomeBalance() {
   }));
 }
 function renderIncomes() {
+  const entry = activeIncomeEntry();
+  const monthLabel = new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(currentMonth);
+  const notice = $('#incomeMonthNotice');
+  notice.classList.toggle('hidden', entry.confirmed);
+  notice.querySelector('strong').textContent = entry.items.length ? 'Príjmy boli prenesené z predchádzajúceho mesiaca. Skontroluj sumy a potvrď ich pre ' + monthLabel + '.' : 'Pre ' + monthLabel + ' zatiaľ nemáš potvrdené príjmy. Pridaj zdroje a potvrď ich.';
+  $('#confirmIncomeMonthBtn').textContent = 'Potvrdiť príjmy pre ' + monthLabel;
+  $('#confirmIncomeMonthBtn').disabled = false;
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
@@ -1276,10 +1318,10 @@ function renderIncomes() {
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
   $$('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
-  $('#incomeList').innerHTML = state.incomes.map(income => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-income="' + income.id + '"><span>' + esc(income.name) + '</span><strong>' + money(income.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-income="' + income.id + '" aria-label="Odstrániť zdroj príjmu">×</button></div>').join('') || '<p class="hint">Pridaj si zdroje príjmov, aby sa vypočítal celkový mesačný príjem.</p>';
+  $('#incomeList').innerHTML = entry.items.map(income => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-income="' + income.id + '"><span>' + esc(income.name) + '</span><strong>' + money(income.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-income="' + income.id + '" aria-label="Odstrániť zdroj príjmu">×</button></div>').join('') || '<p class="hint">Pridaj si zdroje príjmov, aby sa vypočítal celkový mesačný príjem.</p>';
   $$('#incomeList [data-edit-income]').forEach(button => button.onclick = () => openIncome(button.dataset.editIncome));
   $$('#incomeList [data-delete-income]').forEach(button => button.onclick = () => {
-    state.incomes = state.incomes.filter(item => item.id !== button.dataset.deleteIncome);
+    entry.items = entry.items.filter(item => item.id !== button.dataset.deleteIncome);
     save();
   });
 }
@@ -1558,6 +1600,11 @@ $('#deleteSavingBtn').onclick = () => { if (!editingSavingId || !confirm('Naozaj
 $('#deleteAllocationBtn').onclick = () => { if (!editingAllocationId || !confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== editingAllocationId); editingAllocationId = null; closeDialogs(); save(); };
 $('#allocationForm').onsubmit = event => { event.preventDefault(); const item = { name: $('#allocationName').value.trim(), amount: Number($('#allocationAmount').value) || 0 }; state.allocations.items ||= []; if (editingAllocationId) Object.assign(state.allocations.items.find(row => row.id === editingAllocationId), item); else state.allocations.items.push({ id: uid(), ...item }); editingAllocationId = null; event.target.reset(); closeDialogs(); save(); };
 $('#addIncomeBtn').onclick = () => openIncome();
+$('#confirmIncomeMonthBtn').onclick = () => {
+  const entry = activeIncomeEntry();
+  entry.confirmed = true;
+  save();
+};
 $$('[data-close]').forEach(button => button.onclick = () => button.closest('dialog')?.close());
 
 $('#expenseForm').onsubmit = event => {
@@ -1612,8 +1659,9 @@ $('#incomeForm').onsubmit = event => {
     return;
   }
   const item = { name, amount: Number(amountValue) };
-  if (editingIncomeId) Object.assign(state.incomes.find(row => row.id === editingIncomeId), item);
-  else state.incomes.push({ id: uid(), ...item });
+  const entry = activeIncomeEntry();
+  if (editingIncomeId) Object.assign(entry.items.find(row => row.id === editingIncomeId), item);
+  else entry.items.push({ id: uid(), ...item });
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 

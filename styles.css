@@ -1933,3 +1933,6 @@ button.outline-btn:active,
     padding-right:11px;
   }
 }
+
+
+.income-month-notice{display:grid;gap:10px;margin:12px 0;padding:13px;border:1px solid var(--green);border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}.income-month-notice .primary-btn{justify-self:start}
