@@ -1830,3 +1830,16 @@ button.outline-btn:active,
   background:linear-gradient(90deg,#56c66e,#19a66b)!important;
   border-radius:999px;visibility:visible!important;opacity:1!important;
 }
+
+
+/* Align forecast detail amounts independently of label length. */
+#forecastDetailDialog .insight-detail-stats > div {
+  grid-template-rows: minmax(2.5em, auto) auto;
+  align-content: start;
+}
+#forecastDetailDialog .insight-detail-stats > div > span {
+  min-height: 2.5em;
+}
+#forecastDetailDialog .insight-detail-stats > div > strong {
+  align-self: start;
+}
