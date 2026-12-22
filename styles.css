@@ -1830,3 +1830,25 @@ button.outline-btn:active,
   background:linear-gradient(90deg,#56c66e,#19a66b)!important;
   border-radius:999px;visibility:visible!important;opacity:1!important;
 }
+
+
+/* Align forecast detail amounts independently of label length. */
+#forecastDetailDialog .insight-detail-stats > div {
+  grid-template-rows: minmax(2.5em, auto) auto;
+  align-content: start;
+}
+#forecastDetailDialog .insight-detail-stats > div > span {
+  min-height: 2.5em;
+}
+#forecastDetailDialog .insight-detail-stats > div > strong {
+  align-self: start;
+}
+
+/* Forecast summary: show estimated budget utilization and remaining capacity. */
+.forecast-preview-usage{margin-top:14px;display:grid;gap:8px}
+.forecast-preview-usage-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}
+.forecast-preview-usage-caption strong{color:var(--green);font-size:13px;font-weight:800}
+.forecast-preview-usage .progress-track{height:8px}
+.forecast-preview-usage .progress-fill{background:var(--green2)}
+.forecast-preview-usage .progress-fill.over-budget{background:#d95757}
+.forecast-preview-usage-caption strong.negative{color:#d95757}
