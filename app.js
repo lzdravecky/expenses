@@ -182,19 +182,19 @@ function lockApp() {
   appUnlocked = false;
   $('.app-shell').classList.add('hidden');
   $('#authScreen').classList.add('hidden');
-  $('#appLoadingScreen').classList.add('hidden');
-  $('#biometricLockScreen').classList.remove('hidden');
-  $('#biometricLockMessage').textContent = 'Potvrď svoju identitu pomocou Face ID a pokračuj.';
+  $('#biometricLockScreen').classList.add('hidden');
+  showAppLoading('Overujem Face ID');
+  $('#appLoadingMessage').textContent = 'Potvrď svoju identitu na iPhone.';
 }
 async function unlockAppWithBiometrics() {
-  if (biometricPromptInProgress) return;
+  if (biometricPromptInProgress) return false;
   if (!biometricLockEnabled || !biometricCredentialId) {
     disableBiometricLock();
-    return;
+    return true;
   }
   biometricPromptInProgress = true;
   const button = $('#biometricUnlockBtn');
-  button.disabled = true;
+  if (button) button.disabled = true;
   $('#biometricLockMessage').textContent = 'Čakám na potvrdenie…';
   try {
     if (!await biometricPlatformAvailable()) throw new Error('Biometria nie je na tomto zariadení dostupná.');
@@ -206,22 +206,38 @@ async function unlockAppWithBiometrics() {
         timeout: 60000
       }
     });
-    if (!credential || credential.id !== biometricCredentialId && bytesToBase64Url(credential.rawId) !== biometricCredentialId) {
+    if (!credential || (credential.id !== biometricCredentialId && bytesToBase64Url(credential.rawId) !== biometricCredentialId)) {
       throw new Error('Overenie zariadenia sa nepodarilo.');
     }
     appUnlocked = true;
     $('#biometricLockScreen').classList.add('hidden');
-    $('.app-shell').classList.remove('hidden');
+    if (databaseReady) {
+      $('#appLoadingScreen').classList.add('hidden');
+      $('.app-shell').classList.remove('hidden');
+    }
+    return true;
   } catch (error) {
+    $('#appLoadingTitle').textContent = 'Potvrď svoju identitu';
+    $('#appLoadingScreen').classList.add('hidden');
+    $('.app-shell').classList.add('hidden');
+    $('#biometricLockScreen').classList.remove('hidden');
     $('#biometricLockMessage').textContent = error.name === 'NotAllowedError'
-      ? 'Overenie bolo zrušené. Skús to znova.'
+      ? 'Overenie neprebehlo. Skús to znova alebo sa prihlás heslom.'
       : (error.message || 'Face ID sa nepodarilo overiť. Skús to znova.');
+    return false;
   } finally {
     biometricPromptInProgress = false;
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
-$('#biometricUnlockBtn').addEventListener('click', unlockAppWithBiometrics);
+$('#biometricUnlockBtn').addEventListener('click', async () => {
+  const verified = await unlockAppWithBiometrics();
+  if (verified && !databaseReady) {
+    const { data } = await supabase.auth.getSession();
+    initializingSessionId = null;
+    if (data.session) showAuthenticatedUser(data.session);
+  }
+});
 $('#biometricLogoutBtn').addEventListener('click', async () => {
   const button = $('#biometricLogoutBtn');
   button.disabled = true;
@@ -237,7 +253,13 @@ $('#biometricLogoutBtn').addEventListener('click', async () => {
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && biometricLockEnabled && appUnlocked && activeSessionId) lockApp();
+  if (document.hidden && biometricLockEnabled && appUnlocked && activeSessionId) {
+    appUnlocked = false;
+    $('.app-shell').classList.add('hidden');
+  } else if (!document.hidden && biometricLockEnabled && biometricCredentialId && !appUnlocked && activeSessionId && currentUser) {
+    lockApp();
+    void unlockAppWithBiometrics();
+  }
 });
 
 function showAppLoading(message = 'Načítavam tvoju domácnosť') {
@@ -774,6 +796,14 @@ async function initializeAuthenticatedApp(session) {
       return;
     }
     currentUser = authData.user;
+    if (biometricLockEnabled && biometricCredentialId && !appUnlocked) {
+      showAppLoading('Overujem Face ID');
+      $('#appLoadingMessage').textContent = 'Potvrď svoju identitu na iPhone.';
+      if (!await unlockAppWithBiometrics()) {
+        initializingSessionId = null;
+        return;
+      }
+    }
     if (pendingInvitationToken) await acceptPendingInvitation();
     const { data: memberships, error: membershipError } = await supabase.from('household_members').select('household_id,role').eq('user_id', currentUser.id).limit(1);
     if (membershipError) throw membershipError;
@@ -833,12 +863,8 @@ async function initializeAuthenticatedApp(session) {
     await renderHouseholdMembers();
     await refreshPushNotificationUI();
     $('#appLoadingScreen').classList.add('hidden');
-    if (biometricLockEnabled && biometricCredentialId) {
-      lockApp();
-    } else {
-      appUnlocked = true;
-      $('.app-shell').classList.remove('hidden');
-    }
+    appUnlocked = true;
+    $('.app-shell').classList.remove('hidden');
     const reminderIdFromNotification = new URLSearchParams(window.location.search).get('reminder');
     if (reminderIdFromNotification) {
       const targetReminder = state.regular.find(item => item.id === reminderIdFromNotification && item.kind === 'reminder');

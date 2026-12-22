@@ -49,7 +49,10 @@ test('biometric lock can be enabled and protects an existing session on app entr
       configurable: true,
       value: {
         create: async () => ({ id: 'expenses-test-credential', rawId: Uint8Array.from([1, 2, 3]).buffer }),
-        get: async () => ({ id: 'expenses-test-credential', rawId: Uint8Array.from([1, 2, 3]).buffer })
+        get: async () => {
+          window.biometricPromptCalled = true;
+          return { id: 'expenses-test-credential', rawId: Uint8Array.from([1, 2, 3]).buffer };
+        }
       }
     });
   });
@@ -62,11 +65,9 @@ test('biometric lock can be enabled and protects an existing session on app entr
   await expect(page.locator('#biometricLockSettingsMessage')).toContainText('Face ID je zapnuté');
 
   await page.reload();
-  await expect(page.locator('#biometricLockScreen')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('.app-shell')).toBeHidden();
-  await page.locator('#biometricUnlockBtn').click();
+  await expect.poll(() => page.evaluate(() => window.biometricPromptCalled)).toBe(true);
   await expect(page.locator('#biometricLockScreen')).toBeHidden();
-  await expect(page.locator('.app-shell')).toBeVisible();
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
 });
 
 test('calendar navigates between months and writes a selected date to its input', async ({ page }) => {

@@ -131,3 +131,29 @@ test('password reset screen provides a return to login action', async ({ page })
   await expect(page.locator('#authTitle')).toHaveText('Prihlásenie');
   await expect(page.locator('#authPassword')).toBeVisible();
 });
+
+test('biometric verification starts automatically for an existing session', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('expenses-biometric-lock', 'true');
+    localStorage.setItem('expenses-biometric-credential', 'AQID');
+    window.PublicKeyCredential = class {
+      static async isUserVerifyingPlatformAuthenticatorAvailable() { return true; }
+    };
+    Object.defineProperty(navigator, 'credentials', {
+      configurable: true,
+      value: {
+        async get() {
+          window.biometricPromptCalled = true;
+          return { id: 'AQID', rawId: new Uint8Array([1, 2, 3]) };
+        }
+      }
+    });
+  });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => window.biometricPromptCalled)).toBe(true);
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#biometricLockScreen')).toBeHidden();
+});
