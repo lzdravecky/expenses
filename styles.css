@@ -1917,7 +1917,7 @@ button.outline-btn:active,
   height:24px;
   margin:0;
   padding:0;
-  transform:translateY(-50%);
+  transform:translateY(calc(-50% - 2px));
 }
 .month-picker-trigger .month-picker-caret::before{
   transform:rotate(45deg);
