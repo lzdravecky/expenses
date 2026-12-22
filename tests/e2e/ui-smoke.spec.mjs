@@ -114,6 +114,8 @@ test('investment deletion action matches regular payment and reminder controls',
 
 test('overview balance link opens income page and scrolls directly to the balance row', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
+  await page.locator('.nav-btn[data-page="expenses"]').click();
+  await page.locator('[data-scope="total"]').click();
   const balanceRow = page.locator('#incomeBalanceRow');
   await expect(page.locator('#totalBreakdown [data-total-page="income"]')).toBeVisible();
   await page.locator('#totalBreakdown [data-total-page="income"]').click();
@@ -128,6 +130,7 @@ test('overview balance link opens income page and scrolls directly to the balanc
 
 test('income form shows an application message when monthly amount is missing', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
+  await page.locator('.nav-btn[data-page="income"]').click();
   await page.locator('#addIncomeBtn').click();
   await page.locator('#incomeName').fill('Prídavky na deti');
   await page.locator('#incomeForm button[type="submit"]').click();
