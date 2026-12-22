@@ -1852,3 +1852,13 @@ button.outline-btn:active,
 .forecast-preview-usage .progress-fill{background:var(--green2)}
 .forecast-preview-usage .progress-fill.over-budget{background:#d95757}
 .forecast-preview-usage-caption strong.negative{color:#d95757}
+
+/* Forecast summary warning state when projected spending exceeds the budget. */
+#forecastSummaryDialog .insight-status.over-budget{
+  color:#d95757;
+  border-color:#d95757;
+  background:rgba(217,87,87,.10);
+}
+#forecastSummaryDialog .insight-main-value.negative{
+  color:#d95757;
+}
