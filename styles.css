@@ -1862,3 +1862,15 @@ button.outline-btn:active,
 #forecastSummaryDialog .insight-main-value.negative{
   color:#d95757;
 }
+
+/* Center the month picker dropdown caret in its own balanced hit area. */
+.month-picker-caret{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  line-height:1;
+  flex:0 0 24px;
+  transform:translateY(-1px);
+}
