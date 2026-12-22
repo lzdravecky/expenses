@@ -165,12 +165,15 @@ async function enableBiometricLock() {
   localStorage.setItem(BIOMETRIC_ENABLED_KEY, 'true');
   biometricLockEnabled = true;
 }
-function disableBiometricLock() {
+function clearBiometricLockPreference() {
   biometricLockEnabled = false;
   biometricCredentialId = '';
   localStorage.removeItem(BIOMETRIC_ENABLED_KEY);
   localStorage.removeItem(BIOMETRIC_CREDENTIAL_KEY);
   appUnlocked = true;
+}
+function disableBiometricLock() {
+  clearBiometricLockPreference();
   $('#biometricLockScreen')?.classList.add('hidden');
   $('.app-shell')?.classList.remove('hidden');
 }
@@ -222,6 +225,7 @@ $('#biometricUnlockBtn').addEventListener('click', unlockAppWithBiometrics);
 $('#biometricLogoutBtn').addEventListener('click', async () => {
   const button = $('#biometricLogoutBtn');
   button.disabled = true;
+  clearBiometricLockPreference();
   try {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
