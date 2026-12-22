@@ -874,7 +874,10 @@ function renderLifeInsights() {
   const forecast = forecastForMonth(keyA);
   const comparison = comparisonData(keyA, keyB);
   $('#forecastPreviewAmount').textContent = money(forecast.forecast);
-  $('#forecastPreviewStatus').textContent = forecast.remaining >= 0 ? '✓ V limite' : 'Nad budgetom';
+  const isOverBudget = forecast.remaining < 0;
+  $('#forecastPreviewStatus').textContent = isOverBudget ? '⚠ Nad limitom' : '✓ V limite';
+  $('#forecastPreviewStatus').classList.toggle('over-budget', isOverBudget);
+  $('#forecastPreviewAmount').classList.toggle('negative', isOverBudget);
   $('#forecastPreviewBudget').textContent = money(lifeBudgetTotal());
   $('#forecastPreviewRemaining').textContent = money(forecast.remaining);
   $('#forecastPreviewRemaining').classList.toggle('negative', forecast.remaining < 0);
