@@ -1600,7 +1600,18 @@ $('#savingForm').onsubmit = event => {
 };
 $('#incomeForm').onsubmit = event => {
   event.preventDefault();
-  const item = { name: $('#incomeName').value.trim(), amount: Number($('#incomeAmount').value) || 0 };
+  const name = $('#incomeName').value.trim();
+  const amountValue = $('#incomeAmount').value.trim();
+  const message = $('#incomeFormMessage');
+  message.classList.add('hidden');
+  message.textContent = '';
+  if (!name || !amountValue || !Number.isFinite(Number(amountValue)) || Number(amountValue) <= 0) {
+    message.textContent = !name ? 'Zadaj názov zdroja príjmu.' : 'Zadaj mesačnú sumu vyššiu ako 0 €.';
+    message.classList.remove('hidden');
+    if (!name) $('#incomeName').focus(); else $('#incomeAmount').focus();
+    return;
+  }
+  const item = { name, amount: Number(amountValue) };
   if (editingIncomeId) Object.assign(state.incomes.find(row => row.id === editingIncomeId), item);
   else state.incomes.push({ id: uid(), ...item });
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
