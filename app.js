@@ -878,6 +878,12 @@ function renderLifeInsights() {
   $('#forecastPreviewBudget').textContent = money(lifeBudgetTotal());
   $('#forecastPreviewRemaining').textContent = money(forecast.remaining);
   $('#forecastPreviewRemaining').classList.toggle('negative', forecast.remaining < 0);
+  const forecastBudget = lifeBudgetTotal();
+  const forecastPercent = forecastBudget > 0 ? forecast.forecast / forecastBudget * 100 : 0;
+  $('#forecastPreviewPercent').textContent = forecastBudget > 0 ? Math.round(forecastPercent) + ' %' : '—';
+  $('#forecastPreviewProgress').style.width = Math.min(100, Math.max(0, forecastPercent)) + '%';
+  $('#forecastPreviewProgress').classList.toggle('over-budget', forecastPercent > 100);
+  $('#forecastPreviewPercent').classList.toggle('negative', forecastPercent > 100);
   $('#comparisonPreviewLabel').textContent = 'Minulý mesiac ' + money(comparison.totalB) + '  ·  Tento mesiac ' + money(comparison.totalA);
   $('#comparisonPreviewChange').textContent = comparison.change == null
     ? '—'
