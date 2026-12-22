@@ -36,6 +36,39 @@ test('theme picker applies all supported themes and persists the selection', asy
   expect(errors).toEqual([]);
 });
 
+test('biometric lock can be enabled and protects an existing session on app entry', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    class MockPublicKeyCredential {
+      static async isUserVerifyingPlatformAuthenticatorAvailable() { return true; }
+    }
+    Object.defineProperty(window, 'PublicKeyCredential', { configurable: true, value: MockPublicKeyCredential });
+    Object.defineProperty(navigator, 'credentials', {
+      configurable: true,
+      value: {
+        create: async () => ({ id: 'expenses-test-credential', rawId: Uint8Array.from([1, 2, 3]).buffer }),
+        get: async () => ({ id: 'expenses-test-credential', rawId: Uint8Array.from([1, 2, 3]).buffer })
+      }
+    });
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.settings-shortcut').click();
+  await page.locator('#biometricLockToggle').check();
+  await expect(page.locator('#biometricLockToggle')).toBeChecked();
+  await expect(page.locator('#biometricLockSettingsMessage')).toContainText('Face ID je zapnuté');
+
+  await page.reload();
+  await expect(page.locator('#biometricLockScreen')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.app-shell')).toBeHidden();
+  await page.locator('#biometricUnlockBtn').click();
+  await expect(page.locator('#biometricLockScreen')).toBeHidden();
+  await expect(page.locator('.app-shell')).toBeVisible();
+});
+
 test('calendar navigates between months and writes a selected date to its input', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
 
