@@ -16,6 +16,7 @@ export function installSupabaseMock(page, { session = null, loginError = null } 
         ],
         saving_contributions: [{ id: 'contribution-1', saving_id: 'saving-2', month: '2026-12-01', amount: 300 }],
         incomes: [],
+        income_months: [],
         allocations: [],
         credit_card_monthly: []
       };
