@@ -1308,7 +1308,7 @@ function renderIncomes() {
   notice.classList.toggle('hidden', entry.confirmed);
   notice.querySelector('strong').textContent = entry.items.length ? 'Príjmy boli prenesené z predchádzajúceho mesiaca. Skontroluj sumy a potvrď ich pre ' + monthLabel + '.' : 'Pre ' + monthLabel + ' zatiaľ nemáš potvrdené príjmy. Pridaj zdroje a potvrď ich.';
   $('#confirmIncomeMonthBtn').textContent = 'Potvrdiť príjmy pre ' + monthLabel;
-  $('#confirmIncomeMonthBtn').disabled = entry.items.length === 0;
+  $('#confirmIncomeMonthBtn').disabled = false;
   $('#incomeTotalSettings').textContent = money(incomeTotal());
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
