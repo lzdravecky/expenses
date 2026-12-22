@@ -1874,3 +1874,51 @@ button.outline-btn:active,
   flex:0 0 24px;
   transform:translateY(-1px);
 }
+
+/* Use a geometric chevron so the month picker arrow is optically centered. */
+.month-picker-trigger .month-picker-caret{
+  display:grid;
+  place-items:center;
+  align-self:center;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  margin:0;
+  padding:0;
+  font-size:0;
+  line-height:0;
+  transform:none;
+}
+.month-picker-trigger .month-picker-caret::before{
+  content:"";
+  display:block;
+  width:7px;
+  height:7px;
+  border-right:2px solid var(--green);
+  border-bottom:2px solid var(--green);
+  transform:translateY(-2px) rotate(45deg);
+}
+
+/* Final positioning: center the chevron against the button itself, not the text line. */
+.month-picker-trigger{
+  position:relative;
+  padding-right:40px;
+}
+.month-picker-trigger>span:first-child{
+  padding-right:0;
+}
+.month-picker-trigger .month-picker-caret{
+  position:absolute;
+  top:50%;
+  right:8px;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  margin:0;
+  padding:0;
+  transform:translateY(-50%);
+}
+.month-picker-trigger .month-picker-caret::before{
+  transform:rotate(45deg);
+}
