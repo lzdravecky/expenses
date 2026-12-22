@@ -846,7 +846,7 @@ function comparisonData(keyA, keyB) {
       .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
     return { name: category.name, amountA, amountB, total: amountA + amountB };
   }).filter(row => row.total > 0).sort((a, b) => b.total - a.total);
-  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows };
+  return { totalA, totalB, change: totalB > 0 ? (totalA - totalB) / totalB * 100 : null, categoryRows, hasDataA: expensesA.length > 0, hasDataB: expensesB.length > 0 };
 }
 function changeLabel(change) {
   if (change == null) return 'Bez porovnania';
@@ -946,7 +946,9 @@ function renderComparisonDetail() {
     : (result.change < 0 ? '−' : result.change > 0 ? '+' : '') + Math.round(Math.abs(result.change)) + ' % oproti ' + monthLabelFromKey(keyB);
   $('#comparisonTotalChange').classList.toggle('positive', result.change != null && result.change <= 0);
   const max = Math.max(...result.categoryRows.flatMap(row => [row.amountA, row.amountB]), 1);
-  $('#comparisonCategoryRows').innerHTML = result.categoryRows.length
+  $('#comparisonCategoryRows').innerHTML = !result.hasDataA || !result.hasDataB
+    ? '<p class="hint">V zvolených obdobiach zatiaľ nie sú dostupné údaje na porovnanie.</p>'
+    : result.categoryRows.length
     ? result.categoryRows.map(row => {
       const change = row.amountB > 0 ? (row.amountA - row.amountB) / row.amountB * 100 : null;
       return `<div class="comparison-category-row">
