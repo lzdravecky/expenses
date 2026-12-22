@@ -124,3 +124,14 @@ test('overview balance link opens income page and scrolls directly to the balanc
   }).toBeLessThan(80);
   expect(errors).toEqual([]);
 });
+
+
+test('income form shows an application message when monthly amount is missing', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+  await page.locator('#addIncomeBtn').click();
+  await page.locator('#incomeName').fill('Prídavky na deti');
+  await page.locator('#incomeForm button[type="submit"]').click();
+  await expect(page.locator('#incomeFormMessage')).toHaveText('Zadaj mesačnú sumu vyššiu ako 0 €.');
+  await expect(page.locator('#incomeDialog')).toBeVisible();
+  expect(errors).toEqual([]);
+});
