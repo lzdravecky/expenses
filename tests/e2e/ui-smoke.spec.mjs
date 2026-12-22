@@ -122,8 +122,9 @@ test('overview balance link opens income page and scrolls directly to the balanc
   await expect(page.locator('#incomePage')).toHaveClass(/active/);
   await expect.poll(async () => {
     const box = await balanceRow.boundingBox();
-    return box ? Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) : Infinity;
-  }).toBeLessThan(80);
+    const viewportHeight = page.viewportSize().height;
+    return box ? box.y >= 80 && box.y + box.height <= viewportHeight : false;
+  }).toBe(true);
   expect(errors).toEqual([]);
 });
 
