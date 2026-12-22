@@ -1602,7 +1602,6 @@ $('#allocationForm').onsubmit = event => { event.preventDefault(); const item = 
 $('#addIncomeBtn').onclick = () => openIncome();
 $('#confirmIncomeMonthBtn').onclick = () => {
   const entry = activeIncomeEntry();
-  if (!entry.items.length) return;
   entry.confirmed = true;
   save();
 };
