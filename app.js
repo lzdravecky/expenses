@@ -1854,10 +1854,15 @@ biometricToggle.addEventListener('change', async event => {
   }
   biometricToggle.disabled = false;
 });
-if (!await Promise.resolve(biometricPlatformAvailable()).catch(() => false)) {
-  biometricToggle.disabled = true;
-  biometricSettingsMessage.textContent = 'Face ID / biometria nie je v tomto prehliadači dostupná.';
-}
+biometricToggle.disabled = true;
+biometricPlatformAvailable().then(available => {
+  biometricToggle.disabled = !available;
+  if (!available) {
+    biometricSettingsMessage.textContent = 'Face ID / biometria nie je v tomto prehliadači dostupná.';
+  } else if (biometricLockEnabled && biometricCredentialId) {
+    biometricSettingsMessage.textContent = 'Face ID je zapnuté na tomto zariadení.';
+  }
+});
 
 $('#themeSelect').value = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 $('#themeSelect').onchange = event => {
