@@ -532,7 +532,7 @@ function subscribeToHouseholdChanges() {
   if (!householdId) return;
   if (householdRealtimeChannel) supabase.removeChannel(householdRealtimeChannel);
   householdRealtimeChannel = supabase.channel('household-sync-' + householdId);
-  const tables = ['categories','expenses','regular_items','savings','saving_contributions','incomes','allocations','household_settings','credit_card_monthly'];
+  const tables = ['categories','expenses','regular_items','savings','saving_contributions','allocations','household_settings','credit_card_monthly','income_months'];
   for (const table of tables) {
     householdRealtimeChannel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'household_id=eq.' + householdId }, () => {
       clearTimeout(realtimeReloadTimer);
@@ -661,21 +661,26 @@ async function initializeAuthenticatedApp(session) {
     (householdMembers || []).forEach(member => householdMemberEmails.set(member.user_id, member.email || 'Používateľ'));
     if (currentUser?.id && !householdMemberEmails.has(currentUser.id)) householdMemberEmails.set(currentUser.id, currentUser.email || 'Používateľ');
     householdMemberCount = householdMembers?.length || 1;
-    const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'incomes', 'allocations'];
+    const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'allocations'];
     const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
     for (const result of results) if (result.error) throw result.error;
     const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
     const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle();
     if (settingsError) throw settingsError;
-    const { data: months, error: monthsError } = await supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId);
+    const [{ data: months, error: monthsError }, { data: incomeMonths, error: incomeMonthsError }] = await Promise.all([
+      supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId),
+      supabase.from('income_months').select('month,items,confirmed').eq('household_id', householdId)
+    ]);
     if (monthsError) throw monthsError;
+    if (incomeMonthsError) throw incomeMonthsError;
     state = {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
-      incomes: data.incomes.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })),
+      incomes: [],
+      incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
       creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
