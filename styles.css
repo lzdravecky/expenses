@@ -1898,3 +1898,27 @@ button.outline-btn:active,
   border-bottom:2px solid var(--green);
   transform:translateY(-2px) rotate(45deg);
 }
+
+/* Final positioning: center the chevron against the button itself, not the text line. */
+.month-picker-trigger{
+  position:relative;
+  padding-right:40px;
+}
+.month-picker-trigger>span:first-child{
+  padding-right:0;
+}
+.month-picker-trigger .month-picker-caret{
+  position:absolute;
+  top:50%;
+  right:8px;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  margin:0;
+  padding:0;
+  transform:translateY(-50%);
+}
+.month-picker-trigger .month-picker-caret::before{
+  transform:rotate(45deg);
+}
