@@ -168,3 +168,42 @@ test('monthly incomes are copied as an unconfirmed draft and only count after co
 
   expect(errors).toEqual([]);
 });
+
+
+test('reminder list uses only the bell state and reminder form uses the round notification switch', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'reminder-1',
+      name: 'SLSP pozemok 3.69%',
+      amount: 303.69,
+      date: '2027-11-21',
+      kind: 'reminder',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: '2026-12-23',
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+
+  const row = page.locator('#reminderList [data-edit-reminder="reminder-1"]');
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('21.11.2027');
+  await expect(row).not.toContainText('Notifikácia:');
+  await expect(row.locator('.reminder-notify-icon')).toHaveClass(/is-enabled/);
+
+  await row.click();
+  await expect(page.locator('#reminderDialog')).toBeVisible();
+  await expect(page.locator('#reminderNotify')).toBeChecked();
+  const toggle = page.locator('#reminderDialog .reminder-notification-switch');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveCSS('width', '40px');
+  await expect(toggle).toHaveCSS('height', '40px');
+  await expect(page.locator('#reminderNotifyStatus')).toBeVisible();
+  await expect(page.locator('#reminderNotifyStatusText')).toContainText('23.12.2026');
+});
