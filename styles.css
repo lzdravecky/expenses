@@ -2737,3 +2737,21 @@ button.outline-btn:active,
 .category-icon-option:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .category-card .category-icon{display:grid;place-items:center;font-size:22px}
 @media(max-width:420px){.category-icon-options{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.category-icon-option{font-size:18px}}
+
+
+/* Category icons use the app's monochrome outline language in every theme. */
+.category-icon svg,
+.category-icon-option svg{
+  display:block;
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.category-icon-option svg{width:22px;height:22px}
+.category-icon{color:var(--green)}
+html[data-theme="dark"] .category-icon,
+html[data-theme="dark-green"] .category-icon{color:var(--green2)}
