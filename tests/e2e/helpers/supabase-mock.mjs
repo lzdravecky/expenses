@@ -1,10 +1,11 @@
-export function installSupabaseMock(page, { session = null, loginError = null, regularItems = [], paymentEvents = [] } = {}) {
+export function installSupabaseMock(page, { session = null, loginError = null, regularItems = [], paymentEvents = [], settings = {} } = {}) {
   return page.route('https://esm.sh/@supabase/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `
       const session = ${JSON.stringify(session)};
       const loginError = ${JSON.stringify(loginError)};
+      const householdSettings = ${JSON.stringify({ credit_card_limit: 250, selected_saving_ids: null, ...settings })};
       const tables = {
         household_members: [{ household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' }],
         categories: [{ id: 'category-1', name: 'Bežné výdavky', budget: 500 }],
@@ -51,7 +52,7 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
           },
           single() { return Promise.resolve({ data: singleResult || rows[0] || null, error: null }); },
           maybeSingle() {
-            return Promise.resolve({ data: table === 'household_settings' ? { credit_card_limit: 250 } : null, error: null });
+            return Promise.resolve({ data: table === 'household_settings' ? householdSettings : null, error: null });
           },
           then(resolve, reject) {
             return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
