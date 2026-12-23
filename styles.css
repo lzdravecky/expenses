@@ -2789,3 +2789,36 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
   max-height:23px!important;
   flex:0 0 40px!important;
 }
+
+
+/* Keep the reminder bell, label and switch on one horizontal line on mobile too. */
+#reminderDialog .reminder-notification-toggle-row{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+}
+#reminderDialog .reminder-notification-toggle.notification-switch-control{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  gap:12px!important;
+}
+#reminderDialog .reminder-notification-toggle.notification-switch-control > span:first-child{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+}
+#reminderDialog .reminder-notification-toggle.notification-switch-control > .reminder-notification-switch{
+  display:block!important;
+  flex:0 0 40px!important;
+  margin:0!important;
+}
