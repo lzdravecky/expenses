@@ -1232,10 +1232,10 @@ function renderTransactions() {
 function paymentEventFor(itemId, dueDate) {
   return state.paymentEvents.find(event => event.regularItemId === itemId && event.dueDate === dueDate) || null;
 }
-function currentMonthPaidPaymentEvent(item, now = new Date()) {
-  const currentMonth = monthKey(now);
+function currentMonthPaidPaymentEvent(item, displayedMonth = currentMonth) {
+  const displayedMonthKey = monthKey(displayedMonth);
   return state.paymentEvents
-    .filter(event => event.regularItemId === item.id && event.paidAt && monthKey(new Date(event.dueDate + 'T12:00:00')) === currentMonth)
+    .filter(event => event.regularItemId === item.id && event.paidAt && monthKey(new Date(event.dueDate + 'T12:00:00')) === displayedMonthKey)
     .sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0] || null;
 }
 function nextPaymentDate(item, fromDate = new Date()) {

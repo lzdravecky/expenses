@@ -326,14 +326,14 @@ test('recurring payment and reminder dialogs use the same compact notification s
 });
 
 
-test('paid monthly occurrence stays visible until the calendar month changes', async ({ page }) => {
+test('paid status belongs only to the selected calendar month', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-15T12:00:00') });
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
     regularItems: [{
       id: 'payment-month-boundary',
-      name: 'Internet',
-      amount: 25,
+      name: 'Netflix',
+      amount: 9.49,
       frequency: 'Mesačne',
       date: '2026-12-15',
       kind: 'payment',
@@ -348,18 +348,21 @@ test('paid monthly occurrence stays visible until the calendar month changes', a
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
-  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Internet' });
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(page.locator('#monthLabel')).toContainText('December 2026');
   await expect(row).toContainText('15.12.2026');
   await row.locator('[data-open-payment-reminder]').click();
   await page.locator('#markPaymentPaidBtn').click();
 
   await expect(page.locator('#paymentReminderDialog')).toBeHidden();
-  await expect(row).toContainText('15.01.2027');
   await expect(row).toContainText('Zaplatené');
 
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'));
-  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
-  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#nextMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('Január 2027');
   await expect(row).toContainText('15.01.2027');
   await expect(row).not.toContainText('Zaplatené');
+
+  await page.locator('#prevMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('December 2026');
+  await expect(row).toContainText('Zaplatené');
 });
