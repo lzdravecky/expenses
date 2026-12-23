@@ -184,6 +184,51 @@ test('marking a future payment as paid remains visible on the list and when reop
 });
 
 
+test('disabling notifications automatically clears the paid status for the current payment occurrence', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-disable-notify',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2027-02-25',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-paid',
+      regular_item_id: 'payment-disable-notify',
+      due_date: '2027-02-25',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-23T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('Zaplatené');
+
+  await row.locator('[data-edit-regular="payment-disable-notify"]').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await page.locator('#regularDialog .regular-notification-toggle .regular-notification-switch').click();
+  await expect(page.locator('#regularNotify')).not.toBeChecked();
+  await page.locator('#regularForm button[type="submit"]').click();
+
+  await expect(page.locator('#regularDialog')).toBeHidden();
+  await expect(row).not.toContainText('Zaplatené');
+  await expect(row.locator('.regular-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie vypnuté');
+});
+
+
 test('editing a recurring payment preserves its saved anchor date after a paid occurrence', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
