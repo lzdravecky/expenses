@@ -1339,7 +1339,9 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   background:color-mix(in srgb,var(--green) 13%,var(--card));
   color:var(--green);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 10%,transparent);
-  font:600 13px inherit;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
   line-height:1.2;
   cursor:pointer;
   transition:background .15s,border-color .15s,transform .15s;
