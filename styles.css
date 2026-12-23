@@ -2663,3 +2663,66 @@ button.outline-btn:active,
 #incomeSavingsList .income-goal-row .icon-action {
   margin-right: 0;
 }
+
+
+/* Shared notification switch: one geometry for recurring payments and reminders. */
+.notification-switch-control{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+}
+.notification-switch-control input[type="checkbox"]{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  min-width:1px!important;
+  min-height:1px!important;
+  margin:-1px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
+  border:0!important;
+  appearance:none!important;
+}
+.notification-switch-track{
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:23px!important;
+  min-height:23px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:#64736b!important;
+  transition:background .18s ease!important;
+}
+.notification-switch-track::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0003;
+  transition:transform .18s ease;
+}
+.notification-switch-control input:checked + .notification-switch-track{
+  background:#52c982!important;
+}
+.notification-switch-control input:checked + .notification-switch-track::after{
+  transform:translateX(17px);
+}
+.notification-switch-control input:focus-visible + .notification-switch-track{
+  outline:2px solid var(--ink);
+  outline-offset:3px;
+}
