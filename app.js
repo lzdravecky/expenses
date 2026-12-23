@@ -1272,7 +1272,7 @@ function renderRegular() {
         <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
-        \${event?.paidAt || paidEventThisMonth ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
+        ${event?.paidAt || paidEventThisMonth ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
