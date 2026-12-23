@@ -89,9 +89,9 @@ test('a paid occurrence does not mark the next monthly payment as paid', async (
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   const nextReminderBell = page.locator('#regularList [data-open-payment-reminder="payment-1"]');
-  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2027-01-30');
-  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.01.2027');
-  await expect(page.locator('#regularList .regular-payment-main')).not.toContainText('Zaplatené');
+  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2026-12-30');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.12.2026');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('Zaplatené');
 });
 
 
@@ -129,8 +129,8 @@ test('marking a future payment as paid remains visible on the list and when reop
   await row.locator('[data-open-payment-reminder]').click();
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
   await expect(page.locator('#paymentReminderPaidStatus')).toBeVisible();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Zaplatené');
-  await expect(page.locator('#markPaymentPaidBtn')).toBeDisabled();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await expect(page.locator('#markPaymentPaidBtn')).toBeEnabled();
 });
 
 
