@@ -701,7 +701,7 @@ async function initializeAuthenticatedApp(session) {
       if (legacySelectedIds.length) {
         state.selectedSavingIds = legacySelectedIds;
         lastSyncedState.selectedSavingIds = null;
-        void persistStateToDatabase().catch(error => console.error('Legacy savings selection sync failed:', error));
+        databaseSyncQueue = databaseSyncQueue.then(persistStateToDatabase).catch(error => console.error('Legacy savings selection sync failed:', error));
       }
     }
     initializingSessionId = null;
@@ -1307,8 +1307,7 @@ function renderSavings() {
     else next.delete(input.dataset.selectSaving);
     state.selectedSavingIds = [...next];
     localStorage.setItem('expenses-selected-investments', JSON.stringify(state.selectedSavingIds));
-    renderSavings();
-    void persistStateToDatabase().catch(error => console.error('Savings selection sync failed:', error));
+    save();
   });
 }
 function renderTotalBreakdown() {
