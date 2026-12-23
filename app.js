@@ -1264,7 +1264,18 @@ function renderReminders() {
     if (!b.date) return -1;
     return a.date.localeCompare(b.date);
   });
-  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList').innerHTML = items.map(item => {
+    const notificationEnabled = Boolean(item.notify && item.notifyDate);
+    const bell = `<span class="reminder-notify-icon ${notificationEnabled ? 'is-enabled' : 'is-disabled'}" role="img" aria-label="${notificationEnabled ? 'Upozornenie nastavené' : 'Upozornenie nenastavené'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>${notificationEnabled ? '' : '<path d="m3 3 18 18"/>'}</svg></span>`;
+    return `<button type="button" class="simple-item simple-item-button reminder-item" data-edit-reminder="${item.id}">
+      ${bell}
+      <div class="reminder-copy"><strong>${esc(item.name)}</strong>
+        ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
+        <small class="reminder-date-line"><span>${item.date ? formatDate(item.date) : 'Bez dátumu'}</span>${notificationEnabled ? '<span class="reminder-notification-summary">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</span>' : ''}</small>
+      </div>
+      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
+    </button>`;
+  }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
@@ -1415,7 +1426,7 @@ $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item ? (nextPaymentDate(item) || item.date || '') : ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
@@ -1515,7 +1526,7 @@ function updateReminderNotificationUI() {
   const enabled = $('#reminderNotify').checked;
   const date = $('#reminderNotifyDate').dataset.date || '';
   const time = $('#reminderNotifyDate').dataset.time || '09:00';
-  $('#reminderNotifyLabel').textContent = enabled ? 'Upozornenie nastavené' : 'Nastaviť upozornenie';
+  $('#reminderNotifyLabel').textContent = 'Zapnúť upozornenie';
   $('#reminderNotifyStatus').classList.toggle('hidden', !enabled || !date);
   $('#reminderNotifyStatusText').textContent = date ? 'Notifikácia nastavená ' + formatDate(date) + ' o ' + time : '';
 }
