@@ -754,8 +754,29 @@ let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
 let editingExpenseId = null;
 let editingCategoryId = null;
-let selectedCategoryIcon = '▣';
-const CATEGORY_ICONS = ['▣', '🛒', '🏠', '🚗', '🍽️', '❤️', '🎓', '✈️', '🎁', '🐾', '💻', '💡', '🛍️', '🏋️', '🎮', '🌿'];
+let selectedCategoryIcon = 'wallet';
+const CATEGORY_ICONS = [
+  ['wallet', 'M3 7h18v13H3z M3 7l2-4h14l2 4 M16 13h5'],
+  ['cart', 'M3 4h2l2.2 11h11.5L21 8H6 M9 19a1 1 0 1 0 0 .01 M18 19a1 1 0 1 0 0 .01'],
+  ['home', 'm3 10 9-7 9 7 M5 9v11h14V9 M9 20v-7h6v7'],
+  ['car', 'M5 17h14l1-6-2-5H6l-2 5 1 6 M4 11h16 M7 17v2 M17 17v2 M7 14h.01 M17 14h.01'],
+  ['utensils', 'M7 3v7 M4 3v4a3 3 0 0 0 6 0V3 M7 10v11 M16 3v18 M16 3c3 2 3 6 0 8'],
+  ['heart', 'M20.8 8.6c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z'],
+  ['school', 'M3 9 12 4l9 5-9 5-9-5 M6 11v5c4 3 8 3 12 0v-5 M21 9v6'],
+  ['plane', 'm3 12 18-8-6 17-3-7-9-2 M12 14l5-5'],
+  ['gift', 'M3 9h18v12H3z M2 6h20v3H2z M12 6v15 M12 6H8a2 2 0 1 1 2-2c0 1 2 2 2 2Zm0 0h4a2 2 0 1 0-2-2c0 1-2 2-2 2Z'],
+  ['paw', 'M7 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M17 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M4 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M20 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M8 20c0-3 2-5 4-5s4 2 4 5'],
+  ['laptop', 'M5 4h14v11H5z M2 19h20l-2 2H4z'],
+  ['bulb', 'M9 18h6 M10 21h4 M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 4h-6c0-2 0-3-1-4Z'],
+  ['bag', 'M4 8h16l-1 13H5L4 8 M9 8V6a3 3 0 0 1 6 0v2'],
+  ['dumbbell', 'M3 9v6 M6 7v10 M18 7v10 M21 9v6 M6 12h12'],
+  ['gamepad', 'M7 8h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-3 2l-3-3H8l-3 3a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-4 M8 11v4 M6 13h4 M16 12h.01 M18 14h.01'],
+  ['leaf', 'M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-6 11-16Z M4 20c3-5 7-8 12-10']
+];
+const categoryIconMarkup = icon => {
+  const definition = CATEGORY_ICONS.find(([name]) => name === icon) || CATEGORY_ICONS[0];
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${definition[1]}"/></svg>`;
+};
 let editingRegularId = null;
 let editingSavingId = null;
 let editingIncomeId = null;
@@ -1102,7 +1123,7 @@ function renderCategories() {
     const percent = budget ? spent / budget * 100 : 0;
     const progressPercent = Math.min(100, Math.max(0, percent));
     return `<article class="category-card category-card-clickable life-category-reference" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
-      <div class="life-category-main"><div class="category-icon" aria-hidden="true">${esc(category.icon || "▣")}</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div></div>
+      <div class="life-category-main"><div class="category-icon" aria-hidden="true">${categoryIconMarkup(category.icon || "wallet")}</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div></div>
       <span class="life-category-divider" aria-hidden="true"></span>
       <div class="life-category-progress"><div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div><strong>${money(spent)} <span>/ ${money(budget)}</span></strong></div>
       <div class="life-category-remaining"><span>Zostáva</span><strong>${money(budget - spent)}</strong></div>
@@ -1404,7 +1425,7 @@ function setMoneyInput(input, value) {
 function renderCategoryIconOptions() {
   const container = $('#categoryIconOptions');
   if (!container) return;
-  container.innerHTML = CATEGORY_ICONS.map((icon, index) => `<button type="button" class="category-icon-option" data-category-icon="${esc(icon)}" aria-label="Ikona ${index + 1}" aria-pressed="${String(icon === selectedCategoryIcon)}">${icon}</button>`).join('');
+  container.innerHTML = CATEGORY_ICONS.map(([icon], index) => `<button type="button" class="category-icon-option" data-category-icon="${icon}" aria-label="Ikona ${index + 1}" aria-pressed="${String(icon === selectedCategoryIcon)}">${categoryIconMarkup(icon)}</button>`).join('');
   container.querySelectorAll('[data-category-icon]').forEach(button => {
     button.addEventListener('click', () => {
       selectedCategoryIcon = button.dataset.categoryIcon;
@@ -1418,7 +1439,7 @@ function openCategory(id) {
   $('#categoryDialogTitle').textContent = category ? 'Upraviť kategóriu' : 'Pridať kategóriu';
   $('#categoryName').value = category?.name || '';
   setMoneyInput($('#categoryBudget'), category?.budget);
-  selectedCategoryIcon = category?.icon || '▣';
+  selectedCategoryIcon = category?.icon || 'wallet';
   renderCategoryIconOptions();
   $('#deleteCategoryBtn').classList.toggle('hidden', !category);
   showDialog('#categoryDialog');
@@ -1810,7 +1831,7 @@ $('#deleteCategoryBtn').onclick = () => {
 };
 $('#categoryForm').onsubmit = event => {
   event.preventDefault();
-  const category = { name: $('#categoryName').value.trim(), budget: Number($('#categoryBudget').value) || 0, icon: selectedCategoryIcon || '▣' };
+  const category = { name: $('#categoryName').value.trim(), budget: Number($('#categoryBudget').value) || 0, icon: selectedCategoryIcon || 'wallet' };
   if (editingCategoryId) Object.assign(categoryById(editingCategoryId), category);
   else state.categories.push({ id: uid(), ...category });
   editingCategoryId = null; event.target.reset(); closeDialogs(); save();
