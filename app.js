@@ -1244,18 +1244,7 @@ function renderRegular() {
     event.stopPropagation();
     openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate);
   });
-  const notifications = sortedItems.filter(row => row.item.notify && row.nextDate).slice(0, 4);
-  $('#paymentNotificationsPanel').classList.toggle('hidden', notifications.length === 0);
-  $('#paymentNotificationsList').innerHTML = notifications.map(({ item, nextDate }) => {
-    const event = paymentEventFor(item.id, nextDate);
-    const label = event?.snoozedUntil && !event?.paidAt
-      ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil))
-      : formatDate(nextDate) + ' · ' + (item.notifyTime || '09:00');
-    return `<button type="button" class="payment-notification-row" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}">
-      <span class="payment-notification-bell" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="payment-notification-copy"><strong>${esc(item.name)}</strong><small>${esc(label)}</small></span><strong>${money(item.amount)}</strong>
-    </button>`;
-  }).join('');
-  $$('#paymentNotificationsList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
+
 }
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => {
