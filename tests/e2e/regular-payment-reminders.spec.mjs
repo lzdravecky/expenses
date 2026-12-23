@@ -225,3 +225,40 @@ test('editing a recurring payment preserves its saved anchor date after a paid o
   await expect(row).toContainText('30.12.2026');
   await expect(row).not.toContainText('Zaplatené');
 });
+
+test('recurring payment and reminder dialogs use the same compact notification switch', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('#addRegularBtn').click();
+  const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
+  await expect(regularSwitch).toBeVisible();
+  const regularSize = await regularSwitch.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(regularSize).toEqual({ width: 40, height: 23 });
+  await page.locator('#regularDialog [data-close]').click();
+
+  await page.locator('#addReminderBtn').click();
+  const reminderSwitch = page.locator('#reminderNotify + .notification-switch-track');
+  await expect(reminderSwitch).toBeVisible();
+  const reminderSize = await reminderSwitch.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(reminderSize).toEqual({ width: 40, height: 23 });
+  const regularInputSize = await page.locator('#regularNotify').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  const reminderInputSize = await page.locator('#reminderNotify').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(regularInputSize).toEqual({ width: 0, height: 0 });
+  expect(reminderInputSize).toEqual({ width: 0, height: 0 });
+});
