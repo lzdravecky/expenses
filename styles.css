@@ -2263,6 +2263,7 @@ button.outline-btn:active,
 }
 #regularDialog .regular-notification-toggle{
   display:flex;
+  flex-direction:row;
   flex:1;
   align-items:center;
   justify-content:space-between;

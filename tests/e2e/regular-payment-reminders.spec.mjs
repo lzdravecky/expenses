@@ -184,6 +184,51 @@ test('marking a future payment as paid remains visible on the list and when reop
 });
 
 
+test('disabling notifications automatically clears the paid status for the current payment occurrence', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-disable-notify',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2027-02-25',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-paid',
+      regular_item_id: 'payment-disable-notify',
+      due_date: '2027-02-25',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-23T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('Zaplatené');
+
+  await row.locator('[data-edit-regular="payment-disable-notify"]').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await page.locator('#regularDialog .regular-notification-toggle .regular-notification-switch').click();
+  await expect(page.locator('#regularNotify')).not.toBeChecked();
+  await page.locator('#regularForm button[type="submit"]').click();
+
+  await expect(page.locator('#regularDialog')).toBeHidden();
+  await expect(row).not.toContainText('Zaplatené');
+  await expect(row.locator('.regular-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie vypnuté');
+});
+
+
 test('editing a recurring payment preserves its saved anchor date after a paid occurrence', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
@@ -236,6 +281,18 @@ test('recurring payment and reminder dialogs use the same compact notification s
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await page.locator('#addRegularBtn').click();
+  const notificationLabel = page.locator('#regularDialog .regular-notification-toggle');
+  const notificationLayout = await notificationLabel.evaluate(element => {
+    const style = getComputedStyle(element);
+    const text = element.querySelector('span');
+    const toggle = element.querySelector('.regular-notification-switch');
+    return {
+      direction: style.flexDirection,
+      textBeforeSwitch: text.getBoundingClientRect().right <= toggle.getBoundingClientRect().left,
+      switchWidth: getComputedStyle(toggle).width
+    };
+  });
+  expect(notificationLayout).toEqual({ direction: 'row', textBeforeSwitch: true, switchWidth: '40px' });
   const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
   await expect(regularSwitch).toBeVisible();
   const regularSize = await regularSwitch.evaluate(element => {
@@ -266,4 +323,43 @@ test('recurring payment and reminder dialogs use the same compact notification s
   // Both native inputs remain accessible while being visually clipped behind the custom track.
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
+});
+
+
+test('paid monthly occurrence stays visible until the calendar month changes', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-15T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-month-boundary',
+      name: 'Internet',
+      amount: 25,
+      frequency: 'Mesačne',
+      date: '2026-12-15',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Internet' });
+  await expect(row).toContainText('15.12.2026');
+  await row.locator('[data-open-payment-reminder]').click();
+  await page.locator('#markPaymentPaidBtn').click();
+
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(row).toContainText('15.01.2027');
+  await expect(row).toContainText('Zaplatené');
+
+  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'));
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await expect(row).toContainText('15.01.2027');
+  await expect(row).not.toContainText('Zaplatené');
 });
