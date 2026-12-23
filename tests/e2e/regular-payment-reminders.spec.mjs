@@ -21,8 +21,7 @@ test('recurring payments show reminder status and allow snooze or paid actions',
 
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('#paymentNotificationsPanel')).toBeVisible();
-  await expect(page.locator('#paymentNotificationsList')).toContainText('Netflix');
+  await expect(page.locator('#paymentNotificationsPanel')).toHaveCount(0);
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await expect(page.locator('#regularList .regular-notify-icon')).toBeVisible();
@@ -30,12 +29,67 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await page.locator('[data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
-  await page.locator('#regularNotify').uncheck();
+  // The checkbox is intentionally visually hidden behind the custom switch.
+  await page.locator('label[for="regularNotify"] .regular-notification-switch').click();
   await expect(page.locator('#regularNotifyOptions')).toBeHidden();
   await page.locator('#regularDialog .modal-foot [data-close]').click();
 
   await page.locator('#regularList [data-open-payment-reminder="payment-1"]').click();
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
   await expect(page.locator('#paymentReminderDialog')).toContainText('O 2 hodiny');
-  await expect(page.locator('#markPaymentPaidBtn')).toBeVisible();
+  await expect(page.locator('#snoozePayment2hBtn')).toHaveText('O 2 hodiny');
+  await expect(page.locator('#snoozePaymentTomorrowBtn')).toHaveText('Zajtra o 09:00');
+  await expect(page.locator('#snoozePayment18Btn')).toHaveText('Zajtra o 18:00');
+  await expect(page.locator('#paymentSnoozeDate')).toHaveValue(/\d{2}\.\d{2}\.\d{4}/);
+  await expect(page.locator('#paymentSnoozeTime')).toHaveValue('18:00');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť na vybraný čas');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(1)).toHaveText('Označiť ako zaplatené');
+
+  await page.locator('#paymentSnoozeDate').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await expect(page.locator('#calendarDays')).toBeVisible();
+  const selectedDateCell = page.locator('#calendarDays [data-calendar-date]').nth(15);
+  const selectedDate = await selectedDateCell.getAttribute('data-calendar-date');
+  await selectedDateCell.click();
+  await expect(page.locator('#calendarDialog')).toBeHidden();
+  const [year, month, day] = selectedDate.split('-');
+  await expect(page.locator('#paymentSnoozeDate')).toHaveValue(day + '.' + month + '.' + year);
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
+});
+
+
+test('a paid occurrence does not mark the next monthly payment as paid', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-1',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-december',
+      regular_item_id: 'payment-1',
+      due_date: '2026-12-30',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-30T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const nextReminderBell = page.locator('#regularList [data-open-payment-reminder="payment-1"]');
+  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2027-01-30');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.01.2027');
+  await expect(page.locator('#regularList .regular-payment-main')).not.toContainText('Zaplatené');
 });

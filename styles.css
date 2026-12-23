@@ -1339,7 +1339,9 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
   background:color-mix(in srgb,var(--green) 13%,var(--card));
   color:var(--green);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 10%,transparent);
-  font:600 13px inherit;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
   line-height:1.2;
   cursor:pointer;
   transition:background .15s,border-color .15s,transform .15s;
@@ -1946,14 +1948,14 @@ button.outline-btn:active,
 .payment-notification-bell,.regular-notify-icon{color:var(--green);font-size:19px;font-weight:700}
 .payment-notification-copy{display:grid;gap:3px;min-width:0}
 .payment-notification-copy small{color:var(--muted)}
-.regular-payment-row{display:flex;align-items:center;gap:10px;padding:0 12px}
+.regular-payment-row{display:flex;align-items:center;gap:12px;padding:0 12px}
 .regular-payment-main{display:block;flex:1;min-width:0;padding:13px 0;border:0;background:transparent;color:inherit;text-align:left}
 .regular-payment-main>div{display:grid;gap:4px}
 .regular-payment-main strong{display:flex;align-items:center;gap:7px}
 .regular-payment-main small{color:var(--muted)}
-.regular-payment-row .right-side{display:flex;align-items:center;gap:12px}
-.payment-reminder-action{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:19px}
-.payment-reminder-action.is-enabled{border-color:var(--green);color:var(--green);background:var(--soft)}
+.regular-payment-row .right-side{display:flex;align-items:center;flex:0 0 auto}
+.regular-notify-icon.is-enabled{color:var(--green)}
+.regular-notify-icon.is-disabled{color:var(--muted)}
 .payment-snooze-label{color:var(--green)!important}
 .regular-notification-control{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .regular-notification-options{display:grid;gap:7px;padding-left:28px}
@@ -1977,8 +1979,7 @@ button.outline-btn:active,
 }
 
 .regular-notify-icon,.payment-notification-bell{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
-.regular-notify-icon svg,.payment-notification-bell svg,.payment-reminder-action svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.payment-reminder-action span{display:inline-flex;width:18px;height:18px}
+.regular-notify-icon svg,.payment-notification-bell svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 
 /* Reference-matched recurring payment UI — scoped to this module only. */
@@ -2110,11 +2111,17 @@ button.outline-btn:active,
 /* Compact recurring-payment rows follow the supplied mobile reference. */
 #regularList .regular-payment-row{
   min-height:66px;
+  gap:12px;
   padding:0 12px;
   border:1px solid var(--line);
   border-radius:15px;
   background:var(--card);
   box-shadow:none;
+}
+#regularList .regular-notify-icon{
+  width:20px;
+  height:20px;
+  flex:0 0 20px;
 }
 #regularList .regular-payment-main{
   padding:11px 0;
@@ -2132,25 +2139,9 @@ button.outline-btn:active,
   font-size:11px;
   line-height:1.25;
 }
-#regularList .regular-payment-row .right-side{
-  gap:12px;
-}
 #regularList .regular-payment-row .right-side>strong{
   font-size:14px;
   white-space:nowrap;
-}
-#regularList .payment-reminder-action{
-  width:34px;
-  height:34px;
-  flex:0 0 34px;
-  border:1px solid var(--line);
-  background:transparent;
-  color:var(--muted);
-}
-#regularList .payment-reminder-action.is-enabled{
-  border-color:var(--green);
-  background:var(--soft);
-  color:var(--green);
 }
 
 /* Payment action dialog: paired full-width actions, matching the reference. */
@@ -2239,3 +2230,366 @@ button.outline-btn:active,
   #paymentReminderDialog .payment-reminder-footer button{flex:initial}
   #paymentReminderDialog .payment-snooze-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Recurring payment notification control — reference-matched switch and time row. */
+#regularDialog .regular-notification-control{
+  display:grid;
+  gap:0;
+  min-height:0;
+  margin:2px 0 8px;
+  padding:0 14px;
+  overflow:hidden;
+  border:1.5px solid #8bd6a7;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+}
+#regularDialog .regular-notification-bell,
+#regularDialog .regular-notification-clock{
+  display:block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:#8bd6a7;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularDialog .regular-notification-toggle{
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  cursor:pointer;
+}
+#regularDialog .regular-notification-toggle input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  clip-path:inset(50%);
+}
+#regularDialog .regular-notification-switch{
+  position:relative;
+  display:block;
+  flex:0 0 40px;
+  width:40px;
+  height:23px;
+  border-radius:20px;
+  background:#64736b;
+  transition:background .18s ease;
+}
+#regularDialog .regular-notification-switch::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0003;
+  transition:transform .18s ease;
+}
+#regularDialog .regular-notification-toggle input:checked + .regular-notification-switch{
+  background:#52c982;
+}
+#regularDialog .regular-notification-toggle input:checked + .regular-notification-switch::after{
+  transform:translateX(17px);
+}
+#regularDialog .regular-notification-toggle input:focus-visible + .regular-notification-switch{
+  outline:2px solid var(--ink);
+  outline-offset:3px;
+}
+#regularDialog .regular-notification-options{
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr) 88px;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin:0;
+  padding:7px 0 9px;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+}
+#regularDialog .regular-notification-options.hidden{
+  display:none!important;
+}
+#regularDialog .regular-notification-clock{
+  width:15px;
+  height:15px;
+  flex-basis:15px;
+  stroke:var(--muted);
+}
+#regularDialog .regular-notification-options label{
+  display:block;
+  min-width:0;
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+}
+#regularDialog #regularNotifyTime{
+  box-sizing:border-box;
+  width:88px;
+  min-height:34px;
+  margin:0;
+  padding:5px 8px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  text-align:center;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 11px}
+  #regularDialog .regular-notification-toggle-row{gap:9px}
+}
+
+
+/* Payment reminder actions and paid marker. */
+#regularList .regular-notify-action{
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
+#regularList .regular-notify-action:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:4px;
+  border-radius:5px;
+}
+#regularList .payment-paid-inline{
+  color:var(--green);
+  font-weight:700;
+}
+#paymentReminderDialog .payment-reminder-footer{
+  grid-template-columns:1fr 1fr;
+}
+#paymentReminderDialog #paymentSnoozeCustomBtn{
+  background:color-mix(in srgb,var(--green) 15%,var(--card));
+  border-color:var(--green);
+  color:var(--green);
+}
+#paymentReminderDialog #markPaymentPaidBtn{
+  background:transparent!important;
+  border-color:var(--green);
+  color:var(--green);
+}
+@media(max-width:480px){
+  #paymentReminderDialog .payment-reminder-footer{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+
+/* Payment snooze date and time reuse the app's calendar and time-input styling. */
+#paymentReminderDialog .payment-snooze-datetime{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:8px;
+  min-width:0;
+}
+#paymentReminderDialog #paymentSnoozeDate,
+#paymentReminderDialog #paymentSnoozeTime{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  margin:0;
+  padding:9px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--ink);
+  font:600 13px inherit;
+}
+#paymentReminderDialog #paymentSnoozeDate{
+  cursor:pointer;
+  text-align:left;
+}
+#paymentReminderDialog #paymentSnoozeTime{
+  text-align:center;
+}
+#paymentReminderDialog .payment-snooze-actions>label{
+  margin-bottom:-3px;
+}
+@media(max-width:390px){
+  #paymentReminderDialog .payment-snooze-datetime{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:7px}
+  #paymentReminderDialog #paymentSnoozeDate,
+  #paymentReminderDialog #paymentSnoozeTime{padding:8px 7px;font-size:12px}
+}
+
+
+/* Reminder cards: bell state and notification details share the date line. */
+#reminderList .reminder-item{
+  grid-template-columns:22px minmax(0,1fr) minmax(90px,32%);
+  gap:12px;
+}
+#reminderList .reminder-notify-icon{
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:22px;
+}
+#reminderList .reminder-notify-icon svg{
+  display:block;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#reminderList .reminder-notify-icon.is-enabled{color:#70d69b}
+#reminderList .reminder-notify-icon.is-disabled{color:#8b9690}
+#reminderList .reminder-copy{min-width:0}
+#reminderList .reminder-date-line{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px 9px;
+  margin-top:3px;
+  white-space:normal;
+}
+#reminderList .reminder-notification-summary{
+  color:var(--green);
+  font-size:11px;
+  font-weight:600;
+}
+@media(max-width:520px){
+  #reminderList .reminder-item{
+    grid-template-columns:20px minmax(0,1fr) minmax(82px,32%);
+    gap:9px;
+    padding:14px 13px;
+  }
+  #reminderList .reminder-notify-icon svg{width:17px;height:17px}
+  #reminderList .reminder-notification-summary{font-size:10px}
+}
+
+/* Reminder form uses the same bell and slider control as recurring payments. */
+#reminderDialog .reminder-notification-control{
+  display:block;
+  min-height:0;
+  margin:4px 0 8px;
+  padding:0 14px 10px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#reminderDialog .reminder-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+}
+#reminderDialog .reminder-notification-bell{
+  display:block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:#8bd6a7;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#reminderDialog .reminder-notification-toggle{
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  cursor:pointer;
+}
+#reminderDialog .reminder-notification-toggle input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  clip-path:inset(50%);
+}
+#reminderDialog .reminder-notification-switch{
+  position:relative;
+  display:block;
+  flex:0 0 40px;
+  width:40px;
+  height:23px;
+  border-radius:20px;
+  background:#64736b;
+  transition:background .18s ease;
+}
+#reminderDialog .reminder-notification-switch::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0003;
+  transition:transform .18s ease;
+}
+#reminderDialog .reminder-notification-toggle input:checked + .reminder-notification-switch{
+  background:#52c982;
+}
+#reminderDialog .reminder-notification-toggle input:checked + .reminder-notification-switch::after{
+  transform:translateX(17px);
+}
+#reminderDialog .reminder-notification-toggle input:focus-visible + .reminder-notification-switch{
+  outline:2px solid var(--ink);
+  outline-offset:3px;
+}
+#reminderDialog #reminderNotifyStatus{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.35;
+  text-align:left;
+  cursor:pointer;
+}
+#reminderDialog #reminderNotifyStatus.hidden{display:none!important}
+#reminderDialog #reminderNotifyStatusText{min-width:0;white-space:normal}
+#reminderDialog #reminderNotifyStatus .notification-edit{flex:0 0 auto;white-space:nowrap;color:var(--green)}

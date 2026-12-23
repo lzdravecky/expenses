@@ -112,19 +112,18 @@ test('investment deletion action matches regular payment and reminder controls',
 });
 
 
-test('overview balance link opens income page and scrolls directly to the balance row', async ({ page }) => {
+test('overview remaining balance is informational and does not navigate or scroll', async ({ page }) => {
   const errors = await openAuthenticatedApp(page);
   await page.locator('.nav-btn[data-page="expenses"]').click();
   await page.locator('[data-scope="total"]').click();
-  const balanceRow = page.locator('#incomeBalanceRow');
-  await expect(page.locator('#totalBreakdown [data-total-page="income"]')).toBeVisible();
-  await page.locator('#totalBreakdown [data-total-page="income"]').click();
-  await expect(page.locator('#incomePage')).toHaveClass(/active/);
-  await expect.poll(async () => {
-    const box = await balanceRow.boundingBox();
-    const viewportHeight = page.viewportSize().height;
-    return box ? box.y >= 80 && box.y + box.height <= viewportHeight : false;
-  }).toBe(true);
+  const balanceRow = page.locator('#totalBreakdown .total-breakdown-static');
+  await expect(balanceRow).toBeVisible();
+  await expect(balanceRow).toContainText('Zostatok');
+  const before = await page.evaluate(() => ({ y: window.scrollY, page: document.querySelector('.page.active')?.id }));
+  await balanceRow.click();
+  const after = await page.evaluate(() => ({ y: window.scrollY, page: document.querySelector('.page.active')?.id }));
+  expect(after.page).toBe(before.page);
+  expect(after.y).toBe(before.y);
   expect(errors).toEqual([]);
 });
 

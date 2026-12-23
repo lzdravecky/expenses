@@ -1217,29 +1217,34 @@ function renderRegular() {
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
+    const notificationIcon = item.notify
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>';
+    const bell = item.notify && nextDate
+      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
+      : `<span class="regular-notify-icon is-disabled" title="Upozornenie vypnuté" aria-label="Upozornenie vypnuté">${notificationIcon}</span>`;
     return `<div class="simple-item regular-payment-row">
+      ${bell}
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
-        <div><strong>${esc(item.name)} ${item.notify ? '<span class="regular-notify-icon" title="Upozornenie zapnuté" aria-label="Upozornenie zapnuté"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>' : ''}</strong>
+        <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
       </button>
-      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><button type="button" class="payment-reminder-action ${item.notify ? 'is-enabled' : ''}" data-open-payment-reminder="${item.id}" data-due-date="${nextDate || ''}" aria-label="Spravovať upozornenie a stav platby"><span aria-hidden="true">${item.notify ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>' : '◷'}</span></button></div>
+      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
-  $$('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
-  const notifications = sortedItems.filter(row => row.item.notify && row.nextDate).slice(0, 4);
-  $('#paymentNotificationsPanel').classList.toggle('hidden', notifications.length === 0);
-  $('#paymentNotificationsList').innerHTML = notifications.map(({ item, nextDate }) => {
-    const event = paymentEventFor(item.id, nextDate);
-    const label = event?.snoozedUntil && !event?.paidAt
-      ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil))
-      : formatDate(nextDate) + ' · ' + (item.notifyTime || '09:00');
-    return `<button type="button" class="payment-notification-row" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}">
-      <span class="payment-notification-bell" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="payment-notification-copy"><strong>${esc(item.name)}</strong><small>${esc(label)}</small></span><strong>${money(item.amount)}</strong>
-    </button>`;
-  }).join('');
-  $$('#paymentNotificationsList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
+  $$('#regularList .regular-payment-row').forEach(row => {
+    row.onclick = event => {
+      if (event.target.closest('[data-open-payment-reminder]')) return;
+      const editButton = row.querySelector('[data-edit-regular]');
+      if (editButton) openRegular(editButton.dataset.editRegular);
+    };
+  });
+  $$('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate);
+  });
+
 }
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => {
@@ -1248,7 +1253,18 @@ function renderReminders() {
     if (!b.date) return -1;
     return a.date.localeCompare(b.date);
   });
-  $('#reminderList').innerHTML = items.map(item => `<button type="button" class="simple-item simple-item-button" data-edit-reminder="${item.id}"><div><strong>${esc(item.name)}${''}</strong><small>${item.note ? esc(item.note) : ''}</small><small>${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>${item.notify && item.notifyDate ? '<small class="notification-status">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</small>' : ''}</div><div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div></button>`).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
+  $('#reminderList').innerHTML = items.map(item => {
+    const notificationEnabled = Boolean(item.notify && item.notifyDate);
+    const bell = `<span class="reminder-notify-icon ${notificationEnabled ? 'is-enabled' : 'is-disabled'}" role="img" aria-label="${notificationEnabled ? 'Upozornenie nastavené' : 'Upozornenie nenastavené'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>${notificationEnabled ? '' : '<path d="m3 3 18 18"/>'}</svg></span>`;
+    return `<button type="button" class="simple-item simple-item-button reminder-item" data-edit-reminder="${item.id}">
+      ${bell}
+      <div class="reminder-copy"><strong>${esc(item.name)}</strong>
+        ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
+        <small class="reminder-date-line"><span>${item.date ? formatDate(item.date) : 'Bez dátumu'}</span>${notificationEnabled ? '<span class="reminder-notification-summary">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</span>' : ''}</small>
+      </div>
+      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
+    </button>`;
+  }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
   $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
@@ -1289,10 +1305,14 @@ function renderTotalBreakdown() {
     { label: 'Pravidelné platby', amount: regularMonthlyTotal(), detail: 'Rozpočet pravidelných platieb', page: 'regular' },
     { label: 'Zostatok', amount: travelAvailable(), detail: 'Zvyšné voľné peniaze', page: 'income' }
   ];
-  $('#totalBreakdown').innerHTML = groups.map(group => `<button type="button" class="total-breakdown-item" data-total-page="${group.page}"><span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong><span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`).join('');
+  $('#totalBreakdown').innerHTML = groups.map(group => {
+    const content = `<span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong>`;
+    // The remaining balance is informational only; it must not navigate or open a dialog.
+    if (group.page === 'income') return `<div class="total-breakdown-item total-breakdown-static" aria-label="Zostatok: ${money(group.amount)}">${content}</div>`;
+    return `<button type="button" class="total-breakdown-item" data-total-page="${group.page}">${content}<span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`;
+  }).join('');
   document.querySelectorAll('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => {
-    if (button.dataset.totalPage === 'income') openIncomeBalance();
-    else openPage(button.dataset.totalPage, true);
+    openPage(button.dataset.totalPage, true);
   });
 }
 function openPage(page, scrollToTop = false) {
@@ -1399,9 +1419,12 @@ $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item ? (nextPaymentDate(item) || item.date || '') : ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
-  $('#regularNotifyTime').value = item?.notifyTime || '09:00';
+  const notifyTime = item?.notifyTime || '09:00';
+  const notifyTimeSelect = $('#regularNotifyTime');
+  if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
+  notifyTimeSelect.value = notifyTime;
   $('#regularNotifyOptions').classList.toggle('hidden', !$('#regularNotify').checked);
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
@@ -1417,10 +1440,11 @@ function openPaymentReminder(itemId, dueDate) {
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.toggle('hidden', paid);
   $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
-  const now = new Date();
-  $('#snoozePayment18Btn').textContent = now.getHours() < 18 ? 'Dnes o 18:00' : 'Zajtra o 18:00';
+  $('#paymentSnoozeCustomBtn').classList.toggle('hidden', paid || !item.notify);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-  $('#paymentSnoozeAt').value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}T18:00`;
+  $('#paymentSnoozeDate').dataset.isoDate = localDateISO(tomorrow);
+  $('#paymentSnoozeDate').value = formatDate(localDateISO(tomorrow));
+  $('#paymentSnoozeTime').value = '18:00';
   showDialog('#paymentReminderDialog');
 }
 async function savePaymentEvent(patch) {
@@ -1453,16 +1477,31 @@ async function snoozePayment(until) {
 }
 $('#snoozePayment2hBtn').onclick = () => void snoozePayment(new Date(Date.now() + 2 * 60 * 60 * 1000));
 $('#snoozePayment18Btn').onclick = () => {
-  const now = new Date(), target = new Date(now); target.setHours(18, 0, 0, 0);
-  if (target <= now) target.setDate(target.getDate() + 1);
+  const target = new Date(); target.setDate(target.getDate() + 1); target.setHours(18, 0, 0, 0);
   void snoozePayment(target);
 };
 $('#snoozePaymentTomorrowBtn').onclick = () => {
   const target = new Date(); target.setDate(target.getDate() + 1); target.setHours(9, 0, 0, 0); void snoozePayment(target);
 };
+function openPaymentSnoozeCalendar() {
+  const dateInput = $('#paymentSnoozeDate');
+  const initialDate = dateInput.dataset.isoDate || localDateISO();
+  const proxy = {
+    dataset: { isoDate: initialDate },
+    value: initialDate,
+    dispatchEvent() {
+      dateInput.dataset.isoDate = this.dataset.isoDate;
+      dateInput.value = formatDate(this.dataset.isoDate);
+    }
+  };
+  openCalendar(proxy);
+}
+$('#paymentSnoozeDate').onclick = openPaymentSnoozeCalendar;
 $('#paymentSnoozeCustomBtn').onclick = () => {
-  const value = $('#paymentSnoozeAt').value; if (!value) return;
-  const target = new Date(value);
+  const date = $('#paymentSnoozeDate').dataset.isoDate;
+  const time = $('#paymentSnoozeTime').value;
+  if (!date || !time) { alert('Vyber dátum a čas odloženia.'); return; }
+  const target = new Date(date + 'T' + time + ':00');
   if (Number.isNaN(target.getTime()) || target <= new Date()) { alert('Vyber čas v budúcnosti.'); return; }
   void snoozePayment(target);
 };
@@ -1480,7 +1519,7 @@ function updateReminderNotificationUI() {
   const enabled = $('#reminderNotify').checked;
   const date = $('#reminderNotifyDate').dataset.date || '';
   const time = $('#reminderNotifyDate').dataset.time || '09:00';
-  $('#reminderNotifyLabel').textContent = enabled ? 'Upozornenie nastavené' : 'Nastaviť upozornenie';
+  $('#reminderNotifyLabel').textContent = 'Zapnúť upozornenie';
   $('#reminderNotifyStatus').classList.toggle('hidden', !enabled || !date);
   $('#reminderNotifyStatusText').textContent = date ? 'Notifikácia nastavená ' + formatDate(date) + ' o ' + time : '';
 }

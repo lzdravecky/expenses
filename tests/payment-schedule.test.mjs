@@ -22,3 +22,10 @@ test('skips a payment occurrence marked as paid', () => {
 test('does not return a one-time payment already marked as paid', () => {
   assert.equal(nextPaymentDate('2026-12-30', 'Jednorazovo', new Date(2026, 11, 1), ['2026-12-30']), '');
 });
+
+test('a paid monthly occurrence rolls forward to a fresh unpaid next-month due date', () => {
+  const paidOccurrences = ['2026-12-30'];
+  const nextDueDate = nextPaymentDate('2026-12-30', 'Mesačne', new Date(2026, 11, 23), paidOccurrences);
+  assert.equal(nextDueDate, '2027-01-30');
+  assert.equal(paidOccurrences.includes(nextDueDate), false);
+});
