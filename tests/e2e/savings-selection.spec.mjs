@@ -38,11 +38,15 @@ test('custom categories can save and display a selected icon', async ({ page }) 
   await page.locator('#addCategoryBtn').click();
   await page.locator('#categoryName').fill('Cestovanie');
   await page.locator('#categoryBudget').fill('250');
-  const travelIcon = page.locator('#categoryIconOptions [data-category-icon="✈️"]');
+  const travelIcon = page.locator('#categoryIconOptions [data-category-icon="plane"]');
   await travelIcon.click();
   await expect(travelIcon).toHaveAttribute('aria-pressed', 'true');
+  await expect(travelIcon.locator('svg path')).toBeVisible();
+  await expect(travelIcon.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   await page.locator('#categoryForm button[type="submit"]').click();
-  await expect(page.locator('#categoryGrid [data-edit-category]')).toContainText('✈️');
+  const categoryCard = page.locator('#categoryGrid [data-edit-category]');
+  await expect(categoryCard.locator('.category-icon svg path')).toBeVisible();
+  await expect(categoryCard.locator('.category-icon svg')).toHaveAttribute('aria-hidden', 'true');
   await page.locator('#categoryGrid [data-edit-category]').click();
-  await expect(page.locator('#categoryIconOptions [data-category-icon="✈️"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#categoryIconOptions [data-category-icon="plane"]')).toHaveAttribute('aria-pressed', 'true');
 });
