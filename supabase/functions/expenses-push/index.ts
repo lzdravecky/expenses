@@ -279,7 +279,7 @@ Deno.serve(async (req: Request) => {
       if (snoozedError) return json({ error: snoozedError.message }, 500);
       for (const event of snoozedEvents || []) {
         const payment = paymentById.get(event.regular_item_id);
-        if (!payment) continue;
+        if (!payment || paymentDueDate(payment.date, payment.frequency, event.due_date) !== event.due_date) continue;
         const members = await getHouseholdMembers(event.household_id);
         const subscriptionsByUser = await getSubscriptionsByUser(event.household_id, members);
         paymentSent += await deliverPaymentNotification({
