@@ -1,4 +1,4 @@
-export function installSupabaseMock(page, { session = null, loginError = null, regularItems = [], paymentEvents = [], settings = {}, householdMembers = [{ household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' }] } = {}) {
+export function installSupabaseMock(page, { session = null, loginError = null, regularItems = [], paymentEvents = [], expenses = [], settings = {}, householdMembers = [{ household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' }] } = {}) {
   return page.route('https://esm.sh/@supabase/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
@@ -9,7 +9,7 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
       const tables = {
         household_members: ${JSON.stringify(householdMembers)},
         categories: [{ id: 'category-1', name: 'Bežné výdavky', budget: 500 }],
-        expenses: [],
+        expenses: ${JSON.stringify(expenses)},
         regular_items: ${JSON.stringify(regularItems)},
         regular_payment_events: ${JSON.stringify(paymentEvents)},
         savings: [
