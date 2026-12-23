@@ -196,6 +196,10 @@ test('reminder list uses only the bell state and reminder form uses the round no
   await expect(row).toContainText('21.11.2027');
   await expect(row).not.toContainText('Notifikácia:');
   await expect(row.locator('.reminder-notify-icon')).toHaveClass(/is-enabled/);
+  await expect(row.locator('.reminder-notify-icon')).toHaveCSS('width', '20px');
+  await expect(row.locator('.reminder-notify-icon')).toHaveCSS('height', '20px');
+  await expect(row.locator('.reminder-notify-icon svg')).toHaveCSS('width', '20px');
+  await expect(row.locator('.reminder-notify-icon svg')).toHaveCSS('height', '20px');
 
   await row.click();
   await expect(page.locator('#reminderDialog')).toBeVisible();
