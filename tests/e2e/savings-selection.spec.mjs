@@ -15,3 +15,16 @@ test('savings selection is restored from household settings on another device', 
   await expect(page.locator('#savingsList [data-select-saving="saving-2"]')).toBeChecked();
   await expect(page.locator('#savingsList .saving-selection-total')).toContainText('2 800,00');
 });
+
+test('automatic allocation breakdown is informational and does not navigate', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  const breakdown = page.locator('#totalBreakdown');
+  await expect(breakdown.locator('.total-breakdown-item')).toHaveCount(3);
+  await expect(breakdown.locator('button, a, [data-total-page]')).toHaveCount(0);
+  await expect(breakdown.locator('.total-breakdown-static')).toHaveCount(3);
+});
