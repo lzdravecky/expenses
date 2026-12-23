@@ -29,6 +29,12 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await page.locator('[data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
+  const switchStyle = await page.locator('#regularDialog .regular-notification-switch').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, borderRadius: style.borderRadius };
+  });
+  expect(switchStyle).toEqual({ width: '40px', height: '23px', borderRadius: '20px' });
+  await expect(page.locator('#regularDialog .regular-notification-toggle')).toHaveCSS('display', 'flex');
   // The checkbox is intentionally visually hidden behind the custom switch.
   await page.locator('label[for="regularNotify"] .regular-notification-switch').click();
   await expect(page.locator('#regularNotifyOptions')).toBeHidden();
