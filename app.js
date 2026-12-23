@@ -1246,7 +1246,7 @@ function renderRegular() {
       if (editButton) openRegular(editButton.dataset.editRegular);
     };
   });
-  $('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = event => {
+  $$('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = event => {
     event.stopPropagation();
     openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate);
   });
