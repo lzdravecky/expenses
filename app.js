@@ -1232,6 +1232,12 @@ function renderTransactions() {
 function paymentEventFor(itemId, dueDate) {
   return state.paymentEvents.find(event => event.regularItemId === itemId && event.dueDate === dueDate) || null;
 }
+function currentMonthPaidPaymentEvent(item, now = new Date()) {
+  const currentMonth = monthKey(now);
+  return state.paymentEvents
+    .filter(event => event.regularItemId === item.id && event.paidAt && monthKey(new Date(event.dueDate + 'T12:00:00')) === currentMonth)
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0] || null;
+}
 function nextPaymentDate(item, fromDate = new Date()) {
   const paidDates = state.paymentEvents.filter(event => event.regularItemId === item.id && event.paidAt).map(event => event.dueDate);
   return calculateNextPaymentDate(item.date, item.frequency, fromDate, paidDates);
@@ -1252,6 +1258,7 @@ function renderRegular() {
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
+    const paidEventThisMonth = currentMonthPaidPaymentEvent(item);
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
     const notificationIcon = item.notify
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
@@ -1265,7 +1272,7 @@ function renderRegular() {
         <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
-        ${event?.paidAt ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
+        \${event?.paidAt || paidEventThisMonth ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
@@ -1841,11 +1848,13 @@ $('#regularForm').onsubmit = async event => {
   event.preventDefault();
   const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: getDateInput($('#regularDate')), kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim(), notify: $('#regularNotify').checked, notifyDate: null, notifyTime: $('#regularNotifyTime').value || '09:00' };
   const existingItem = editingRegularId ? state.regular.find(row => row.id === editingRegularId) : null;
-  const paidDueDate = existingItem && existingItem.notify && !item.notify ? nextPaymentDate(existingItem) : null;
+  const paidEventToClear = existingItem && existingItem.notify && !item.notify
+    ? currentMonthPaidPaymentEvent(existingItem) || paymentEventFor(existingItem.id, nextPaymentDate(existingItem))
+    : null;
   if (existingItem) Object.assign(existingItem, item);
   else state.regular.push({ id: uid(), ...item });
-  if (existingItem && paidDueDate && paymentEventFor(existingItem.id, paidDueDate)?.paidAt) {
-    activePaymentReminder = { itemId: existingItem.id, dueDate: paidDueDate };
+  if (existingItem && paidEventToClear?.paidAt) {
+    activePaymentReminder = { itemId: existingItem.id, dueDate: paidEventToClear.dueDate };
     try {
       await savePaymentEvent({ paid_at: null, paid_by: null });
     } catch (error) {
