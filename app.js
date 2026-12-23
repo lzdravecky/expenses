@@ -1228,7 +1228,8 @@ function renderRegular() {
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
         <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
-        ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
+        ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
+        ${event?.paidAt ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
@@ -1438,7 +1439,9 @@ function openPaymentReminder(itemId, dueDate) {
   $('#paymentReminderDescription').textContent = `${money(item.amount)} · splatnosť ${formatDate(dueDate)}`;
   const paid = Boolean(event?.paidAt);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
-  $('#markPaymentPaidBtn').classList.toggle('hidden', paid);
+  $('#markPaymentPaidBtn').classList.remove('hidden');
+  $('#markPaymentPaidBtn').disabled = paid;
+  $('#markPaymentPaidBtn').textContent = paid ? 'Zaplatené' : 'Označiť ako zaplatené';
   $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
   $('#paymentSnoozeCustomBtn').classList.toggle('hidden', paid || !item.notify);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
