@@ -1837,9 +1837,24 @@ $('#categoryForm').onsubmit = event => {
   editingCategoryId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#regularNotify').onchange = () => $('#regularNotifyOptions').classList.toggle('hidden', !$('#regularNotify').checked);
-$('#regularForm').onsubmit = event => {
-  event.preventDefault(); const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: getDateInput($('#regularDate')), kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim(), notify: $('#regularNotify').checked, notifyDate: null, notifyTime: $('#regularNotifyTime').value || '09:00' };
-  if (editingRegularId) Object.assign(state.regular.find(row => row.id === editingRegularId), item); else state.regular.push({ id: uid(), ...item });
+$('#regularForm').onsubmit = async event => {
+  event.preventDefault();
+  const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: getDateInput($('#regularDate')), kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim(), notify: $('#regularNotify').checked, notifyDate: null, notifyTime: $('#regularNotifyTime').value || '09:00' };
+  const existingItem = editingRegularId ? state.regular.find(row => row.id === editingRegularId) : null;
+  const paidDueDate = existingItem && existingItem.notify && !item.notify ? nextPaymentDate(existingItem) : null;
+  if (existingItem) Object.assign(existingItem, item);
+  else state.regular.push({ id: uid(), ...item });
+  if (existingItem && paidDueDate && paymentEventFor(existingItem.id, paidDueDate)?.paidAt) {
+    activePaymentReminder = { itemId: existingItem.id, dueDate: paidDueDate };
+    try {
+      await savePaymentEvent({ paid_at: null, paid_by: null });
+    } catch (error) {
+      alert('Stav zaplatenia sa nepodarilo zrušiť. ' + (error.message || 'Skús to znova.'));
+      return;
+    } finally {
+      activePaymentReminder = null;
+    }
+  }
   editingRegularId = null; event.target.reset(); closeDialogs(); save();
 };
 $('#savingForm').onsubmit = event => {
