@@ -11,6 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -29,7 +30,7 @@ jobs:
           restore-keys: |
             playwright-${{ runner.os }}-ubuntu-24.04-
       - name: Install Chromium headless shell
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --only-shell chromium
       - name: Unit tests
         run: npm test
       - name: Browser functional tests

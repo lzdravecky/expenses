@@ -1363,12 +1363,16 @@ function openPage(page, scrollToTop = false) {
   requestAnimationFrame(syncOverviewActionButtonWidths);
   if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
   if (page === 'settings') void refreshPushNotificationUI();
+  if (page === 'regular') renderRegular();
   if (page === 'expenses') {
     scope = 'life';
     $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
     render();
   }
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && $('#regularPage').classList.contains('active')) renderRegular();
+});
 let editingAllocationId = null;
 function openAllocation(id) {
   editingAllocationId = id || null;
