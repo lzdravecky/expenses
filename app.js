@@ -1417,6 +1417,8 @@ function openPaymentReminder(itemId, dueDate) {
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.toggle('hidden', paid);
   $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
+  const now = new Date();
+  $('#snoozePayment18Btn').textContent = now.getHours() < 18 ? 'Dnes o 18:00' : 'Zajtra o 18:00';
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   $('#paymentSnoozeAt').value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}T18:00`;
   showDialog('#paymentReminderDialog');
