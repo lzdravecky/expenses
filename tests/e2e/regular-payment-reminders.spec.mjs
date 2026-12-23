@@ -245,6 +245,8 @@ test('recurring payment and reminder dialogs use the same compact notification s
   expect(regularSize).toEqual({ width: 40, height: 23 });
   await page.locator('#regularDialog button.close-btn').click();
 
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await expect(page.locator('#remindersPage')).toHaveClass(/active/);
   await page.locator('#addReminderBtn').click();
   const reminderSwitch = page.locator('#reminderNotify + .notification-switch-track');
   await expect(reminderSwitch).toBeVisible();
