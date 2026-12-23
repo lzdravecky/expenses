@@ -23,7 +23,8 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('#paymentNotificationsPanel')).toBeVisible();
   await expect(page.locator('#paymentNotificationsList')).toContainText('Netflix');
-  await page.locator('.nav-btn[data-page="regular"]').click();
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await expect(page.locator('#regularList .regular-notify-icon')).toBeVisible();
 
   await page.locator('[data-edit-regular="payment-1"]').click();
