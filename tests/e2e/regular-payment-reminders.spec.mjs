@@ -263,6 +263,7 @@ test('recurring payment and reminder dialogs use the same compact notification s
     const rect = element.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
   });
-  expect(regularInputSize).toEqual({ width: 0, height: 0 });
-  expect(reminderInputSize).toEqual({ width: 0, height: 0 });
+  // The shared switch keeps a 1px clipped checkbox for keyboard and screen-reader access.
+  expect(regularInputSize).toEqual({ width: 1, height: 1 });
+  expect(reminderInputSize).toEqual({ width: 1, height: 1 });
 });
