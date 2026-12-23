@@ -42,7 +42,7 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await expect(page.locator('#snoozePayment18Btn')).toHaveText('Zajtra o 18:00');
   await expect(page.locator('#paymentSnoozeDate')).toHaveValue(/\d{2}\.\d{2}\.\d{4}/);
   await expect(page.locator('#paymentSnoozeTime')).toHaveValue('18:00');
-  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť na vybraný čas');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť');
   await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(1)).toHaveText('Označiť ako zaplatené');
 
   await page.locator('#paymentSnoozeDate').click();
