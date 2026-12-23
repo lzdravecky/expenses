@@ -1323,13 +1323,9 @@ function renderTotalBreakdown() {
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => {
     const content = `<span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong>`;
-    // The remaining balance is informational only; it must not navigate or open a dialog.
-    if (group.page === 'income') return `<div class="total-breakdown-item total-breakdown-static" aria-label="Zostatok: ${money(group.amount)}">${content}</div>`;
-    return `<button type="button" class="total-breakdown-item" data-total-page="${group.page}">${content}<span class="total-breakdown-arrow" aria-hidden="true">›</span></button>`;
+    // Automatic allocation summary is informational only; none of its rows navigate.
+    return `<div class="total-breakdown-item total-breakdown-static" aria-label="${group.label}: ${money(group.amount)}">${content}</div>`;
   }).join('');
-  document.querySelectorAll('#totalBreakdown [data-total-page]').forEach(button => button.onclick = () => {
-    openPage(button.dataset.totalPage, true);
-  });
 }
 function openPage(page, scrollToTop = false) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
