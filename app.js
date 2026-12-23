@@ -444,7 +444,7 @@ async function deleteMissingRows(table, rows, previousRows = []) {
 
 function databaseRowsFromState(source) {
   return {
-    categories: source.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0 })),
+    categories: source.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0, icon: row.icon || '▣' })),
     expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
     regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
@@ -519,7 +519,7 @@ async function reloadHouseholdFromDatabase() {
   if (incomeMonthsError) throw incomeMonthsError;
   state = {
     ...structuredClone(emptyState),
-    categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
+    categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
     paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by })),
@@ -682,7 +682,7 @@ async function initializeAuthenticatedApp(session) {
     if (incomeMonthsError) throw incomeMonthsError;
     state = {
       ...structuredClone(emptyState),
-      categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) })),
+      categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
       regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
       paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by })),
