@@ -233,6 +233,8 @@ test('recurring payment and reminder dialogs use the same compact notification s
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
 
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await page.locator('#addRegularBtn').click();
   const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
   await expect(regularSwitch).toBeVisible();
