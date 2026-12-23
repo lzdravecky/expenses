@@ -556,3 +556,25 @@ test('a January occurrence paid in December is unpaid in January and can be mark
   await expect(page.locator('#paymentReminderDialog')).toBeHidden();
   await expect(row).toContainText('Zaplatené');
 });
+
+
+test('clicking the income balance does not jump or scroll the income page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="income"]:visible').click();
+  await expect(page.locator('#incomePage')).toBeVisible();
+  const balance = page.locator('#incomeBalanceRow');
+  await balance.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  const before = await page.evaluate(() => window.scrollY);
+  await balance.click();
+  await page.waitForTimeout(500);
+  const after = await page.evaluate(() => window.scrollY);
+  expect(after).toBe(before);
+  await expect(page.locator('#incomePage')).toBeVisible();
+});

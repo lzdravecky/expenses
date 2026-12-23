@@ -1403,12 +1403,6 @@ function openIncome(id) {
   setMoneyInput($('#incomeAmount'), income?.amount);
   showDialog('#incomeDialog');
 }
-function openIncomeBalance() {
-  openPage('income', true);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    $('#incomeBalanceRow').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }));
-}
 function renderIncomes() {
   const entry = activeIncomeEntry();
   const monthLabel = new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(currentMonth);
@@ -1421,7 +1415,6 @@ function renderIncomes() {
   $('#budgetTravelPreview').textContent = money(travelAvailable());
   $('#budgetLifePreview').textContent = money(lifeBudgetTotal());
   $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage, true));
-  $('#incomeBalanceRow').onclick = openIncomeBalance;
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
   $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span class="income-goal-copy"><span>' + esc(item.name) + '</span><small>Mesačne</small></span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
