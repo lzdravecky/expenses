@@ -2228,3 +2228,137 @@ button.outline-btn:active,
   #paymentReminderDialog .payment-reminder-footer button{flex:initial}
   #paymentReminderDialog .payment-snooze-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Recurring payment notification control — reference-matched switch and time row. */
+#regularDialog .regular-notification-control{
+  display:grid;
+  gap:0;
+  min-height:0;
+  margin:2px 0 8px;
+  padding:0 14px;
+  overflow:hidden;
+  border:1.5px solid #8bd6a7;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+}
+#regularDialog .regular-notification-bell,
+#regularDialog .regular-notification-clock{
+  display:block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:#8bd6a7;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularDialog .regular-notification-toggle{
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  cursor:pointer;
+}
+#regularDialog .regular-notification-toggle input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  clip-path:inset(50%);
+}
+#regularDialog .regular-notification-switch{
+  position:relative;
+  display:block;
+  flex:0 0 40px;
+  width:40px;
+  height:23px;
+  border-radius:20px;
+  background:#64736b;
+  transition:background .18s ease;
+}
+#regularDialog .regular-notification-switch::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0003;
+  transition:transform .18s ease;
+}
+#regularDialog .regular-notification-toggle input:checked + .regular-notification-switch{
+  background:#52c982;
+}
+#regularDialog .regular-notification-toggle input:checked + .regular-notification-switch::after{
+  transform:translateX(17px);
+}
+#regularDialog .regular-notification-toggle input:focus-visible + .regular-notification-switch{
+  outline:2px solid var(--ink);
+  outline-offset:3px;
+}
+#regularDialog .regular-notification-options{
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr) 88px;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin:0;
+  padding:7px 0 9px;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+}
+#regularDialog .regular-notification-options.hidden{
+  display:none!important;
+}
+#regularDialog .regular-notification-clock{
+  width:15px;
+  height:15px;
+  flex-basis:15px;
+  stroke:var(--muted);
+}
+#regularDialog .regular-notification-options label{
+  display:block;
+  min-width:0;
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+}
+#regularDialog #regularNotifyTime{
+  box-sizing:border-box;
+  width:88px;
+  min-height:34px;
+  margin:0;
+  padding:5px 8px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  text-align:center;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 11px}
+  #regularDialog .regular-notification-toggle-row{gap:9px}
+}
