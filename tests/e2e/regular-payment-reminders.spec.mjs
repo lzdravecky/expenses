@@ -236,6 +236,13 @@ test('recurring payment and reminder dialogs use the same compact notification s
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await page.locator('#addRegularBtn').click();
+  const closeButton = page.locator('#regularDialog button.close-btn');
+  await closeButton.focus();
+  const closeFocusStyle = await closeButton.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { outlineWidth: style.outlineWidth, outlineStyle: style.outlineStyle, outlineOffset: style.outlineOffset };
+  });
+  expect(closeFocusStyle).toEqual({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '3px' });
   const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
   await expect(regularSwitch).toBeVisible();
   const regularSize = await regularSwitch.evaluate(element => {
