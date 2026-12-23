@@ -2788,3 +2788,12 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
   max-height:23px!important;
   flex:0 0 40px!important;
 }
+
+
+/* Keep the recurring-payment dialog close control aligned with the app focus palette. */
+#regularDialog .close-btn:focus,
+#regularDialog .close-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  box-shadow: none;
+}
