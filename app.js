@@ -1257,20 +1257,24 @@ function renderRegular() {
   const upcoming = sortedItems.find(row => row.nextDate);
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
-    const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
     const paidEventThisMonth = currentMonthPaidPaymentEvent(item);
+    // When this month's occurrence is paid, keep that exact occurrence actionable.
+    // Otherwise the bell points at the next unpaid occurrence and "mark unpaid"
+    // cannot clear the paid event that is actually driving the badge.
+    const displayedDueDate = paidEventThisMonth?.dueDate || nextDate;
+    const event = displayedDueDate ? paymentEventFor(item.id, displayedDueDate) : null;
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
     const notificationIcon = item.notify
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>';
-    const bell = item.notify && nextDate
-      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
+    const bell = item.notify && displayedDueDate
+      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${displayedDueDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
       : `<span class="regular-notify-icon is-disabled" title="Upozornenie vypnuté" aria-label="Upozornenie vypnuté">${notificationIcon}</span>`;
     return `<div class="simple-item regular-payment-row">
       ${bell}
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
         <div><strong>${esc(item.name)}</strong>
-        <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
+        <small>${item.frequency}${displayedDueDate ? ' · ' + formatDate(displayedDueDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
         ${event?.paidAt || paidEventThisMonth ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
