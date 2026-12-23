@@ -1217,13 +1217,17 @@ function renderRegular() {
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
+    const notificationIcon = item.notify
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>';
     return `<div class="simple-item regular-payment-row">
+      <span class="regular-notify-icon ${item.notify ? 'is-enabled' : 'is-disabled'}" title="${item.notify ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté'}" aria-label="${item.notify ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté'}">${notificationIcon}</span>
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
-        <div><strong>${esc(item.name)} ${item.notify ? '<span class="regular-notify-icon" title="Upozornenie zapnuté" aria-label="Upozornenie zapnuté"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>' : ''}</strong>
+        <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
       </button>
-      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><button type="button" class="payment-reminder-action ${item.notify ? 'is-enabled' : ''}" data-open-payment-reminder="${item.id}" data-due-date="${nextDate || ''}" aria-label="Spravovať upozornenie a stav platby"><span aria-hidden="true">${item.notify ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>' : '◷'}</span></button></div>
+      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
