@@ -1979,3 +1979,263 @@ button.outline-btn:active,
 .regular-notify-icon,.payment-notification-bell{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
 .regular-notify-icon svg,.payment-notification-bell svg,.payment-reminder-action svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .payment-reminder-action span{display:inline-flex;width:18px;height:18px}
+
+
+/* Reference-matched recurring payment UI — scoped to this module only. */
+#regularDialog{
+  width:min(360px,calc(100% - 32px));
+  max-width:360px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--card);
+  color:var(--ink);
+  overflow:visible;
+}
+#regularDialog form{
+  padding:18px;
+}
+#regularDialog .modal-head{
+  align-items:flex-start;
+  margin-bottom:18px;
+}
+#regularDialog .modal-head h2{
+  font-size:22px;
+  line-height:1.2;
+  letter-spacing:-.45px;
+}
+#regularDialog .modal-head .eyebrow{
+  margin-bottom:7px;
+}
+#regularDialog .close-btn{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  background:var(--soft);
+  color:var(--green);
+}
+#regularDialog form>label:not(.check-label){
+  display:grid;
+  gap:7px;
+  margin-bottom:13px;
+  color:var(--ink);
+  font-size:12px;
+  line-height:1.25;
+}
+#regularDialog input,
+#regularDialog select{
+  min-height:46px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:color-mix(in srgb,var(--card) 90%,var(--bg));
+  color:var(--ink);
+  font-size:14px;
+}
+#regularDialog .form-row{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+}
+#regularDialog .form-row:first-of-type{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1fr);
+}
+#regularDialog .form-row>label{
+  min-width:0;
+  margin-bottom:13px;
+}
+#regularDialog .form-row>label:first-child:only-child{
+  max-width:145px;
+}
+#regularDialog .regular-notification-control{
+  min-height:64px;
+  margin:2px 0 8px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--soft);
+}
+#regularDialog .regular-notification-control>.check-label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  line-height:1.4;
+}
+#regularDialog .regular-notification-control input[type=checkbox],
+#regularDialog #regularInclude{
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  min-height:16px;
+  margin:0;
+  padding:0;
+  accent-color:var(--green);
+}
+#regularDialog #regularInclude{
+  width:16px;
+  height:16px;
+}
+#regularDialog form>.check-label{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:8px 0 0;
+  color:var(--ink);
+  font-size:12px;
+  line-height:1.35;
+}
+#regularDialog .modal-foot{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:20px;
+}
+#regularDialog #deleteRegularBtn{
+  margin-right:auto;
+  border:1px solid #92514f;
+  background:color-mix(in srgb,#9d514f 18%,var(--card));
+  color:#d99491;
+}
+#regularDialog .modal-foot button{
+  min-width:62px;
+  min-height:38px;
+  padding:9px 13px!important;
+  border-radius:14px!important;
+  font-size:12px!important;
+}
+
+/* Compact recurring-payment rows follow the supplied mobile reference. */
+#regularList .regular-payment-row{
+  min-height:66px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--card);
+  box-shadow:none;
+}
+#regularList .regular-payment-main{
+  padding:11px 0;
+}
+#regularList .regular-payment-main>div{
+  gap:3px;
+}
+#regularList .regular-payment-main strong{
+  gap:6px;
+  font-size:14px;
+  line-height:1.25;
+}
+#regularList .regular-payment-main small{
+  margin-top:2px;
+  font-size:11px;
+  line-height:1.25;
+}
+#regularList .regular-payment-row .right-side{
+  gap:12px;
+}
+#regularList .regular-payment-row .right-side>strong{
+  font-size:14px;
+  white-space:nowrap;
+}
+#regularList .payment-reminder-action{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+}
+#regularList .payment-reminder-action.is-enabled{
+  border-color:var(--green);
+  background:var(--soft);
+  color:var(--green);
+}
+
+/* Payment action dialog: paired full-width actions, matching the reference. */
+#paymentReminderDialog{
+  width:min(360px,calc(100% - 32px));
+  max-width:360px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--card);
+  color:var(--ink);
+}
+#paymentReminderDialog .modal-head{
+  margin-bottom:16px;
+}
+#paymentReminderDialog .modal-head h2{
+  font-size:21px;
+  line-height:1.2;
+}
+#paymentReminderDialog .modal-head .hint{
+  margin:5px 0 0;
+  font-size:12px;
+}
+#paymentReminderDialog .close-btn{
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  background:var(--soft);
+  color:var(--green);
+}
+#paymentReminderDialog .payment-reminder-footer{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:18px;
+}
+#paymentReminderDialog .payment-reminder-footer button{
+  width:100%;
+  min-width:0;
+  min-height:38px;
+  padding:9px 8px!important;
+  border-radius:14px!important;
+  font-size:12px!important;
+  white-space:normal;
+}
+#paymentReminderDialog .payment-reminder-footer #markPaymentPaidBtn{
+  background:color-mix(in srgb,var(--green) 15%,var(--card))!important;
+}
+#paymentReminderDialog .payment-snooze-actions{
+  gap:9px;
+  margin:12px 0 0;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--soft);
+}
+#paymentReminderDialog .payment-snooze-presets{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+#paymentReminderDialog .payment-snooze-presets button{
+  min-width:0;
+  padding:8px 4px!important;
+  white-space:normal;
+  font-size:11px!important;
+}
+#paymentReminderDialog .payment-snooze-actions>label{
+  margin:0;
+  font-size:11px;
+}
+#paymentReminderDialog .payment-snooze-actions input[type=datetime-local]{
+  min-height:40px;
+  padding:9px;
+}
+#paymentReminderDialog #paymentSnoozeCustomBtn{
+  width:100%;
+  white-space:normal;
+}
+#paymentReminderDialog .payment-paid-status{
+  margin:0;
+  padding:11px;
+  font-size:12px;
+}
+@media(max-width:480px){
+  #paymentReminderDialog .payment-reminder-footer{flex-wrap:initial}
+  #paymentReminderDialog .payment-reminder-footer button{flex:initial}
+  #paymentReminderDialog .payment-snooze-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
