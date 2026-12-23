@@ -23,6 +23,7 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
       };
       function query(table) {
         const rows = tables[table] || [];
+        let singleResult = null;
         const q = {
           select() { return q; },
           eq() { return q; },
@@ -34,7 +35,21 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
           insert() { return q; },
           update() { return q; },
           delete() { return q; },
-          upsert() { return q; },
+          upsert(payload) {
+            const incoming = Array.isArray(payload) ? payload : [payload];
+            for (const value of incoming) {
+              const index = rows.findIndex(row =>
+                (value.id && row.id === value.id) ||
+                (value.regular_item_id && row.regular_item_id === value.regular_item_id && row.due_date === value.due_date)
+              );
+              const saved = { ...(index >= 0 ? rows[index] : {}), ...value, id: value.id || (index >= 0 ? rows[index].id : 'event-' + rows.length) };
+              if (index >= 0) rows[index] = saved;
+              else rows.push(saved);
+              singleResult = saved;
+            }
+            return q;
+          },
+          single() { return Promise.resolve({ data: singleResult || rows[0] || null, error: null }); },
           maybeSingle() {
             return Promise.resolve({ data: table === 'household_settings' ? { credit_card_limit: 250 } : null, error: null });
           },

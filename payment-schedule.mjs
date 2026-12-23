@@ -8,10 +8,10 @@ export function nextPaymentDate(date, frequency, fromDate = new Date(), paidDate
   const paid = new Set(paidDates);
   if (frequency === 'Jednorazovo') {
     const value = toISO(candidate);
-    return value >= start && !paid.has(value) ? value : '';
+    return value >= start ? value : '';
   }
   const step = frequency === 'Ročne' ? 12 : frequency === 'Štvrťročne' ? 3 : 1;
-  while (toISO(candidate) < start || paid.has(toISO(candidate))) {
+  while (toISO(candidate) < start || (toISO(candidate) === start && paid.has(toISO(candidate)))) {
     const target = new Date(candidate.getFullYear(), candidate.getMonth() + step, 1);
     const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
     candidate = new Date(target.getFullYear(), target.getMonth(), Math.min(day, lastDay));

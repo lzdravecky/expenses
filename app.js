@@ -1228,7 +1228,8 @@ function renderRegular() {
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
         <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
-        ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
+        ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
+        ${event?.paidAt ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
@@ -1368,10 +1369,10 @@ function renderIncomes() {
   $$('[data-income-page]').forEach(button => button.onclick = () => openPage(button.dataset.incomePage, true));
   $('#incomeBalanceRow').onclick = openIncomeBalance;
   $('#budgetRegularPreview').textContent = money(regularMonthlyTotal());
-  $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span>' + esc(item.name) + '</span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
+  $('#incomeSavingsList').innerHTML = (state.allocations.items || []).map(item => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-allocation="' + item.id + '"><span class="income-goal-copy"><span>' + esc(item.name) + '</span><small>Mesačne</small></span><strong>' + money(item.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-allocation="' + item.id + '" aria-label="Odstrániť rozdelenie">×</button></div>').join('') || '<p class="hint">Zatiaľ nemáš pridané vlastné rozdelenia.</p>';
   $$('#incomeSavingsList [data-edit-allocation]').forEach(button => button.onclick = () => openAllocation(button.dataset.editAllocation));
   $$('#incomeSavingsList [data-delete-allocation]').forEach(button => button.onclick = () => { if (!confirm('Naozaj odstrániť toto rozdelenie?')) return; state.allocations.items = state.allocations.items.filter(item => item.id !== button.dataset.deleteAllocation); save(); });
-  $('#incomeList').innerHTML = entry.items.map(income => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-income="' + income.id + '"><span>' + esc(income.name) + '</span><strong>' + money(income.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-income="' + income.id + '" aria-label="Odstrániť zdroj príjmu">×</button></div>').join('') || '<p class="hint">Pridaj si zdroje príjmov, aby sa vypočítal celkový mesačný príjem.</p>';
+  $('#incomeList').innerHTML = entry.items.map(income => '<div class="income-goal-row"><button type="button" class="income-goal-edit" data-edit-income="' + income.id + '"><span class="income-goal-copy"><span>' + esc(income.name) + '</span><small>Mesačne</small></span><strong>' + money(income.amount || 0) + '</strong></button><button type="button" class="icon-action" data-delete-income="' + income.id + '" aria-label="Odstrániť zdroj príjmu">×</button></div>').join('') || '<p class="hint">Pridaj si zdroje príjmov, aby sa vypočítal celkový mesačný príjem.</p>';
   $$('#incomeList [data-edit-income]').forEach(button => button.onclick = () => openIncome(button.dataset.editIncome));
   $$('#incomeList [data-delete-income]').forEach(button => button.onclick = () => {
     entry.items = entry.items.filter(item => item.id !== button.dataset.deleteIncome);
@@ -1419,7 +1420,7 @@ $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item ? (nextPaymentDate(item) || item.date || '') : ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
@@ -1438,7 +1439,9 @@ function openPaymentReminder(itemId, dueDate) {
   $('#paymentReminderDescription').textContent = `${money(item.amount)} · splatnosť ${formatDate(dueDate)}`;
   const paid = Boolean(event?.paidAt);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
-  $('#markPaymentPaidBtn').classList.toggle('hidden', paid);
+  $('#markPaymentPaidBtn').classList.remove('hidden');
+  $('#markPaymentPaidBtn').disabled = false;
+  $('#markPaymentPaidBtn').textContent = paid ? 'Označiť ako nezaplatené' : 'Označiť ako zaplatené';
   $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
   $('#paymentSnoozeCustomBtn').classList.toggle('hidden', paid || !item.notify);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1507,12 +1510,18 @@ $('#paymentSnoozeCustomBtn').onclick = () => {
 };
 $('#markPaymentPaidBtn').onclick = async () => {
   if (!activePaymentReminder) return;
-  const button = $('#markPaymentPaidBtn'); button.disabled = true;
+  const button = $('#markPaymentPaidBtn');
+  const existing = paymentEventFor(activePaymentReminder.itemId, activePaymentReminder.dueDate);
+  const wasPaid = Boolean(existing?.paidAt);
+  button.disabled = true;
   try {
-    await savePaymentEvent({ paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
+    await savePaymentEvent(wasPaid
+      ? { paid_at: null, paid_by: null }
+      : { paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
     $('#paymentReminderDialog').close();
-  } catch (error) { alert('Platbu sa nepodarilo označiť ako zaplatenú. ' + (error.message || 'Skús to znova.')); }
-  finally { button.disabled = false; }
+  } catch (error) {
+    alert((wasPaid ? 'Stav platby sa nepodarilo obnoviť. ' : 'Platbu sa nepodarilo označiť ako zaplatenú. ') + (error.message || 'Skús to znova.'));
+  } finally { button.disabled = false; }
 };
 
 function updateReminderNotificationUI() {

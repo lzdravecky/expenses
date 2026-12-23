@@ -42,7 +42,7 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await expect(page.locator('#snoozePayment18Btn')).toHaveText('Zajtra o 18:00');
   await expect(page.locator('#paymentSnoozeDate')).toHaveValue(/\d{2}\.\d{2}\.\d{4}/);
   await expect(page.locator('#paymentSnoozeTime')).toHaveValue('18:00');
-  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť na vybraný čas');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť');
   await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(1)).toHaveText('Označiť ako zaplatené');
 
   await page.locator('#paymentSnoozeDate').click();
@@ -89,7 +89,89 @@ test('a paid occurrence does not mark the next monthly payment as paid', async (
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   const nextReminderBell = page.locator('#regularList [data-open-payment-reminder="payment-1"]');
-  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2027-01-30');
-  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.01.2027');
-  await expect(page.locator('#regularList .regular-payment-main')).not.toContainText('Zaplatené');
+  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2026-12-30');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.12.2026');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('Zaplatené');
+});
+
+
+test('marking a future payment as paid remains visible on the list and when reopened', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-future',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2027-02-25',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('25.02.2027');
+  await row.locator('[data-open-payment-reminder]').click();
+  await page.locator('#markPaymentPaidBtn').click();
+
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(row).toContainText('Zaplatené');
+  await expect(row).toContainText('25.02.2027');
+
+  await row.locator('[data-open-payment-reminder]').click();
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
+  await expect(page.locator('#paymentReminderPaidStatus')).toBeVisible();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await expect(page.locator('#markPaymentPaidBtn')).toBeEnabled();
+});
+
+
+test('editing a recurring payment preserves its saved anchor date after a paid occurrence', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-anchor',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-december',
+      regular_item_id: 'payment-anchor',
+      due_date: '2026-12-30',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-23T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('[data-edit-regular="payment-anchor"]').click();
+  await expect(page.locator('#regularDate')).toHaveValue('30.12.2026');
+  await page.locator('#regularDialog .modal-foot [data-close]').click();
+  await page.locator('#regularList [data-open-payment-reminder="payment-anchor"]').click();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await page.locator('#markPaymentPaidBtn').click();
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('30.12.2026');
+  await expect(row).not.toContainText('Zaplatené');
 });
