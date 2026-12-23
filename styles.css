@@ -2726,3 +2726,14 @@ button.outline-btn:active,
   outline:2px solid var(--ink);
   outline-offset:3px;
 }
+
+
+/* Category icon picker */
+.category-icon-picker{min-width:0;margin:4px 0 0;padding:0;border:0}
+.category-icon-picker legend{margin-bottom:9px;color:var(--ink);font-size:12px;font-weight:700}
+.category-icon-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.category-icon-option{display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.category-icon-option[aria-pressed="true"]{border:2px solid var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.category-icon-option:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.category-card .category-icon{display:grid;place-items:center;font-size:22px}
+@media(max-width:420px){.category-icon-options{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.category-icon-option{font-size:18px}}
