@@ -53,3 +53,40 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await expect(page.locator('#paymentSnoozeDate')).toHaveValue('28.12.2026');
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
 });
+
+
+test('a paid occurrence does not mark the next monthly payment as paid', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-1',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-december',
+      regular_item_id: 'payment-1',
+      due_date: '2026-12-30',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-30T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const nextReminderBell = page.locator('#regularList [data-open-payment-reminder="payment-1"]');
+  await expect(nextReminderBell).toHaveAttribute('data-due-date', '2027-01-30');
+  await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.01.2027');
+  await expect(page.locator('#regularList .regular-payment-main')).not.toContainText('Zaplatené');
+});
