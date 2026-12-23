@@ -1274,7 +1274,7 @@ function renderReminders() {
       ${bell}
       <div class="reminder-copy"><strong>${esc(item.name)}</strong>
         ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
-        <small class="reminder-date-line"><span>${item.date ? formatDate(item.date) : 'Bez dátumu'}</span>${notificationEnabled ? '<span class="reminder-notification-summary">Notifikácia: ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '</span>' : ''}</small>
+        <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </div>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </button>`;
