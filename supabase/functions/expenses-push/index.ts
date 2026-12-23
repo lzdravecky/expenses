@@ -60,6 +60,68 @@ async function getConfig() {
   return saved;
 }
 
+
+function paymentDueDate(date: string | null, frequency: string, today: string): string | null {
+  if (!date) return null;
+  const [year, month, day] = date.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const iso = (value: Date) => `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
+  let candidate = new Date(Date.UTC(year, month - 1, day));
+  if (frequency === "Jednorazovo") return iso(candidate) >= today ? iso(candidate) : null;
+  const step = frequency === "Ročne" ? 12 : frequency === "Štvrťročne" ? 3 : 1;
+  while (iso(candidate) < today) {
+    const target = new Date(Date.UTC(candidate.getUTCFullYear(), candidate.getUTCMonth() + step, 1));
+    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    candidate = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(day, lastDay)));
+  }
+  return iso(candidate);
+}
+
+async function deliverPaymentNotification({
+  admin, config, payment, dueDate, attemptNo, members, subscriptionsByUser
+}: {
+  admin: any; config: any; payment: any; dueDate: string; attemptNo: number;
+  members: any[]; subscriptionsByUser: Map<string, any[]>;
+}) {
+  let sent = 0;
+  for (const member of members) {
+    const subscriptions = subscriptionsByUser.get(member.user_id) || [];
+    if (!subscriptions.length) continue;
+    const { error: reserveError } = await admin.from("regular_payment_push_log").insert({
+      regular_item_id: payment.id, user_id: member.user_id, due_date: dueDate, attempt_no: attemptNo
+    });
+    if (reserveError) continue;
+    let userSent = 0;
+    for (const subscription of subscriptions) {
+      try {
+        webpush.setVapidDetails("https://lzdravecky.github.io/expenses/", config.public_key, config.private_key);
+        const response = await webpush.sendNotification({
+          endpoint: subscription.endpoint,
+          keys: { p256dh: subscription.p256dh, auth: subscription.auth }
+        }, JSON.stringify({
+          title: "Platba dnes",
+          body: `${payment.name || "Pravidelná platba"} · ${Number(payment.amount || 0).toFixed(2)} € · ${dueDate}`,
+          url: "https://lzdravecky.github.io/expenses/?paymentReminder=" + encodeURIComponent(payment.id) + "&dueDate=" + encodeURIComponent(dueDate),
+          tag: "expenses-payment-" + payment.id + "-" + dueDate
+        }), { TTL: 86400, urgency: "high" });
+        userSent++;
+        console.info("Payment push accepted", { paymentId: payment.id, dueDate, userId: member.user_id, subscriptionId: subscription.id, statusCode: response.statusCode });
+      } catch (pushError) {
+        const status = (pushError as { statusCode?: number }).statusCode;
+        console.error("Payment push failed", { paymentId: payment.id, dueDate, subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
+        if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", subscription.id);
+      }
+    }
+    if (userSent === 0) {
+      await admin.from("regular_payment_push_log").delete()
+        .eq("regular_item_id", payment.id).eq("user_id", member.user_id)
+        .eq("due_date", dueDate).eq("attempt_no", attemptNo);
+    }
+    sent += userSent;
+  }
+  return sent;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -133,55 +195,99 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "send-due") {
       if (!req.headers.get("x-expenses-cron-secret") || req.headers.get("x-expenses-cron-secret") !== config.cron_secret) return json({ error: "Forbidden." }, 403);
-      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" }).format(new Date());
+      const now = new Date();
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" }).format(now);
+      const currentTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+      const nowIso = now.toISOString();
       const { data: reminders, error: remindersError } = await admin.from("regular_items")
         .select("id,household_id,name,note,date,notify_date,notify_time")
         .eq("kind", "reminder").eq("notify", true);
       if (remindersError) return json({ error: remindersError.message }, 500);
       let sent = 0;
       for (const reminder of reminders || []) {
-        const currentTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
         if ((reminder.notify_date || reminder.date) !== today || (reminder.notify_time || "09:00") > currentTime) continue;
         const { data: members, error: membersError } = await admin.from("household_members").select("user_id").eq("household_id", reminder.household_id);
         if (membersError) continue;
         for (const member of members || []) {
           const { data: subscriptions } = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", member.user_id).eq("household_id", reminder.household_id);
           const delivery = await deliverReminderToSubscriptions({
-            admin,
-            reminderId: reminder.id,
-            userId: member.user_id,
-            reminderDate: today,
-            subscriptions: subscriptions || [],
+            admin, reminderId: reminder.id, userId: member.user_id, reminderDate: today, subscriptions: subscriptions || [],
             sendNotification: async subscription => {
               webpush.setVapidDetails("https://lzdravecky.github.io/expenses/", config.public_key, config.private_key);
               const pushResponse = await webpush.sendNotification({
                 endpoint: subscription.endpoint,
                 keys: { p256dh: subscription.p256dh, auth: subscription.auth }
               }, JSON.stringify({
-                title: "Pripomienka",
-                body: reminder.name || "Máš novú pripomienku.",
+                title: "Pripomienka", body: reminder.name || "Máš novú pripomienku.",
                 url: "https://lzdravecky.github.io/expenses/?reminder=" + encodeURIComponent(reminder.id),
                 tag: "expenses-" + reminder.id
               }), { TTL: 86400, urgency: "high" });
-              console.info("Reminder push accepted by push service", {
-                reminderId: reminder.id,
-                subscriptionId: subscription.id,
-                userId: member.user_id,
-                statusCode: pushResponse.statusCode,
-                sentAt: new Date().toISOString()
-              });
+              console.info("Reminder push accepted", { reminderId: reminder.id, subscriptionId: subscription.id, userId: member.user_id, statusCode: pushResponse.statusCode });
             },
             onFailure: async (subscription, pushError) => {
               const status = (pushError as { statusCode?: number }).statusCode;
-              console.error("Push delivery failed", { reminderId: reminder.id, subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
+              console.error("Reminder push failed", { reminderId: reminder.id, subscriptionId: subscription.id, status, message: pushError instanceof Error ? pushError.message : String(pushError) });
               if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", subscription.id);
             }
           });
           sent += delivery.sent;
         }
       }
-      console.info("Reminder push batch completed", { date: today, remindersChecked: (reminders || []).length, sent });
-      return json({ success: true, sent, date: today });
+
+      const { data: payments, error: paymentsError } = await admin.from("regular_items")
+        .select("id,household_id,name,amount,frequency,date,notify_time")
+        .eq("kind", "payment").eq("notify", true);
+      if (paymentsError) return json({ error: paymentsError.message }, 500);
+      const paymentById = new Map((payments || []).map(payment => [payment.id, payment]));
+      const subscriptionCache = new Map<string, any[]>();
+      const memberCache = new Map<string, any[]>();
+      const getHouseholdMembers = async (householdId: string) => {
+        if (!memberCache.has(householdId)) {
+          const { data } = await admin.from("household_members").select("user_id").eq("household_id", householdId);
+          memberCache.set(householdId, data || []);
+        }
+        return memberCache.get(householdId)!;
+      };
+      const getSubscriptionsByUser = async (householdId: string, members: any[]) => {
+        const map = new Map<string, any[]>();
+        for (const member of members) {
+          const cacheKey = householdId + ":" + member.user_id;
+          if (!subscriptionCache.has(cacheKey)) {
+            const { data } = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth")
+              .eq("user_id", member.user_id).eq("household_id", householdId);
+            subscriptionCache.set(cacheKey, data || []);
+          }
+          map.set(member.user_id, subscriptionCache.get(cacheKey)!);
+        }
+        return map;
+      };
+      let paymentSent = 0;
+      for (const payment of payments || []) {
+        const dueDate = paymentDueDate(payment.date, payment.frequency, today);
+        if (!dueDate || dueDate !== today || (payment.notify_time || "09:00") > currentTime) continue;
+        const { data: event } = await admin.from("regular_payment_events").select("paid_at,snoozed_until,snooze_count")
+          .eq("regular_item_id", payment.id).eq("due_date", dueDate).maybeSingle();
+        if (event?.paid_at || event?.snoozed_until) continue;
+        const members = await getHouseholdMembers(payment.household_id);
+        const subscriptionsByUser = await getSubscriptionsByUser(payment.household_id, members);
+        paymentSent += await deliverPaymentNotification({ admin, config, payment, dueDate, attemptNo: 0, members, subscriptionsByUser });
+      }
+
+      const { data: snoozedEvents, error: snoozedError } = await admin.from("regular_payment_events")
+        .select("regular_item_id,household_id,due_date,snooze_count,snoozed_until")
+        .not("snoozed_until", "is", null).is("paid_at", null).lte("snoozed_until", nowIso);
+      if (snoozedError) return json({ error: snoozedError.message }, 500);
+      for (const event of snoozedEvents || []) {
+        const payment = paymentById.get(event.regular_item_id);
+        if (!payment || paymentDueDate(payment.date, payment.frequency, event.due_date) !== event.due_date) continue;
+        const members = await getHouseholdMembers(event.household_id);
+        const subscriptionsByUser = await getSubscriptionsByUser(event.household_id, members);
+        paymentSent += await deliverPaymentNotification({
+          admin, config, payment, dueDate: event.due_date, attemptNo: Math.max(1, Number(event.snooze_count || 1)), members, subscriptionsByUser
+        });
+      }
+      console.info("Reminder and payment push batch completed", { date: today, remindersChecked: (reminders || []).length, paymentsChecked: (payments || []).length, sentReminders: sent, sentPayments: paymentSent });
+      return json({ success: true, sent, paymentSent, date: today });
     }
     return json({ error: "Unknown action." }, 400);
   } catch (error) {
