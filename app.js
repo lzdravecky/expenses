@@ -1420,7 +1420,7 @@ $('#createCategoryFromNotice').onclick = () => { closeDialogs(); openCategory();
 function openRegular(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'payment') : null;
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
-  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item ? (nextPaymentDate(item) || item.date || '') : ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
+  $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
@@ -1440,8 +1440,8 @@ function openPaymentReminder(itemId, dueDate) {
   const paid = Boolean(event?.paidAt);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.remove('hidden');
-  $('#markPaymentPaidBtn').disabled = paid;
-  $('#markPaymentPaidBtn').textContent = paid ? 'Zaplatené' : 'Označiť ako zaplatené';
+  $('#markPaymentPaidBtn').disabled = false;
+  $('#markPaymentPaidBtn').textContent = paid ? 'Označiť ako nezaplatené' : 'Označiť ako zaplatené';
   $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
   $('#paymentSnoozeCustomBtn').classList.toggle('hidden', paid || !item.notify);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1510,12 +1510,18 @@ $('#paymentSnoozeCustomBtn').onclick = () => {
 };
 $('#markPaymentPaidBtn').onclick = async () => {
   if (!activePaymentReminder) return;
-  const button = $('#markPaymentPaidBtn'); button.disabled = true;
+  const button = $('#markPaymentPaidBtn');
+  const existing = paymentEventFor(activePaymentReminder.itemId, activePaymentReminder.dueDate);
+  const wasPaid = Boolean(existing?.paidAt);
+  button.disabled = true;
   try {
-    await savePaymentEvent({ paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
+    await savePaymentEvent(wasPaid
+      ? { paid_at: null, paid_by: null }
+      : { paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
     $('#paymentReminderDialog').close();
-  } catch (error) { alert('Platbu sa nepodarilo označiť ako zaplatenú. ' + (error.message || 'Skús to znova.')); }
-  finally { button.disabled = false; }
+  } catch (error) {
+    alert((wasPaid ? 'Stav platby sa nepodarilo obnoviť. ' : 'Platbu sa nepodarilo označiť ako zaplatenú. ') + (error.message || 'Skús to znova.'));
+  } finally { button.disabled = false; }
 };
 
 function updateReminderNotificationUI() {
