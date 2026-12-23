@@ -2593,3 +2593,55 @@ button.outline-btn:active,
 #reminderDialog #reminderNotifyStatus.hidden{display:none!important}
 #reminderDialog #reminderNotifyStatusText{min-width:0;white-space:normal}
 #reminderDialog #reminderNotifyStatus .notification-edit{flex:0 0 auto;white-space:nowrap;color:var(--green)}
+
+
+/* Match income and custom allocation rows to the recurring payment list. */
+#incomeList .income-goal-row,
+#incomeSavingsList .income-goal-row {
+  min-height: 66px;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: none;
+}
+#incomeList .income-goal-edit,
+#incomeSavingsList .income-goal-edit {
+  min-height: 64px;
+  padding: 11px 0;
+  gap: 12px;
+}
+#incomeList .income-goal-copy,
+#incomeSavingsList .income-goal-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+#incomeList .income-goal-copy > span,
+#incomeSavingsList .income-goal-copy > span {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#incomeList .income-goal-copy small,
+#incomeSavingsList .income-goal-copy small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+#incomeList .income-goal-edit > strong,
+#incomeSavingsList .income-goal-edit > strong {
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#incomeList .income-goal-row .icon-action,
+#incomeSavingsList .income-goal-row .icon-action {
+  margin-right: 0;
+}
