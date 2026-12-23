@@ -2362,3 +2362,39 @@ button.outline-btn:active,
   #regularDialog .regular-notification-control{padding:0 11px}
   #regularDialog .regular-notification-toggle-row{gap:9px}
 }
+
+
+/* Payment reminder actions and paid marker. */
+#regularList .regular-notify-action{
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
+#regularList .regular-notify-action:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:4px;
+  border-radius:5px;
+}
+#regularList .payment-paid-inline{
+  color:var(--green);
+  font-weight:700;
+}
+#paymentReminderDialog .payment-reminder-footer{
+  grid-template-columns:1fr 1fr;
+}
+#paymentReminderDialog #paymentSnoozeCustomBtn{
+  background:color-mix(in srgb,var(--green) 15%,var(--card));
+  border-color:var(--green);
+  color:var(--green);
+}
+#paymentReminderDialog #markPaymentPaidBtn{
+  background:transparent!important;
+  border-color:var(--green);
+  color:var(--green);
+}
+@media(max-width:480px){
+  #paymentReminderDialog .payment-reminder-footer{
+    grid-template-columns:1fr 1fr;
+  }
+}
