@@ -236,13 +236,18 @@ test('recurring payment and reminder dialogs use the same compact notification s
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularPage')).toHaveClass(/active/);
   await page.locator('#addRegularBtn').click();
-  const closeButton = page.locator('#regularDialog button.close-btn');
-  await closeButton.focus();
-  const closeFocusStyle = await closeButton.evaluate(element => {
+  const notificationLabel = page.locator('#regularDialog .regular-notification-toggle');
+  const notificationLayout = await notificationLabel.evaluate(element => {
     const style = getComputedStyle(element);
-    return { outlineWidth: style.outlineWidth, outlineStyle: style.outlineStyle, outlineOffset: style.outlineOffset };
+    const text = element.querySelector('span');
+    const toggle = element.querySelector('.regular-notification-switch');
+    return {
+      direction: style.flexDirection,
+      textBeforeSwitch: text.getBoundingClientRect().right <= toggle.getBoundingClientRect().left,
+      switchWidth: getComputedStyle(toggle).width
+    };
   });
-  expect(closeFocusStyle).toEqual({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '3px' });
+  expect(notificationLayout).toEqual({ direction: 'row', textBeforeSwitch: true, switchWidth: '40px' });
   const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
   await expect(regularSwitch).toBeVisible();
   const regularSize = await regularSwitch.evaluate(element => {
