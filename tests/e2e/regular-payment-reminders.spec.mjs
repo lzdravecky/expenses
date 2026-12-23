@@ -48,9 +48,12 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await page.locator('#paymentSnoozeDate').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await expect(page.locator('#calendarDays')).toBeVisible();
-  await page.locator('#calendarDays [data-calendar-date="2026-12-28"]').click();
+  const selectedDateCell = page.locator('#calendarDays [data-calendar-date]').nth(15);
+  const selectedDate = await selectedDateCell.getAttribute('data-calendar-date');
+  await selectedDateCell.click();
   await expect(page.locator('#calendarDialog')).toBeHidden();
-  await expect(page.locator('#paymentSnoozeDate')).toHaveValue('28.12.2026');
+  const [year, month, day] = selectedDate.split('-');
+  await expect(page.locator('#paymentSnoozeDate')).toHaveValue(day + '.' + month + '.' + year);
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
 });
 
