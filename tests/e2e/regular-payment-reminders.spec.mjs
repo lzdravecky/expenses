@@ -503,3 +503,55 @@ test('a payment marked paid in December is not shown as paid in January even whe
   await expect(page.locator('#monthLabel')).toContainText('December 2026');
   await expect(row).toContainText('Zaplatené');
 });
+
+
+test('a January occurrence paid in December is unpaid in January and can be marked paid there', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-january-paid-in-december',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-22',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-january-paid-in-december',
+      regular_item_id: 'payment-january-paid-in-december',
+      due_date: '2027-01-22',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-23T22:52:07.021Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+
+  await page.locator('#nextMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('Január 2027');
+  await expect(row).not.toContainText('Zaplatené');
+  await row.locator('[data-open-payment-reminder]').click();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako zaplatené');
+  await page.locator('#paymentReminderDialog button.close-btn').click();
+
+  await page.locator('#prevMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('December 2026');
+  await expect(row).toContainText('Zaplatené');
+
+  await page.locator('#nextMonth').click();
+  await row.locator('[data-open-payment-reminder]').click();
+  await page.locator('#markPaymentPaidBtn').click();
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(row).toContainText('Zaplatené');
+});

@@ -1232,6 +1232,9 @@ function renderTransactions() {
 function paymentEventFor(itemId, dueDate) {
   return state.paymentEvents.find(event => event.regularItemId === itemId && event.dueDate === dueDate) || null;
 }
+function paymentEventIsPaidInSelectedMonth(event, displayedMonth = currentMonth) {
+  return Boolean(event?.paidAt && monthKey(new Date(event.paidAt)) === monthKey(displayedMonth));
+}
 function currentMonthPaidPaymentEvent(item, displayedMonth = currentMonth) {
   const displayedMonthKey = monthKey(displayedMonth);
   // A payment is recorded in the month the user marks it paid, not the
@@ -1278,7 +1281,7 @@ function renderRegular() {
         <div><strong>${esc(item.name)}</strong>
         <small>${item.frequency}${displayedDueDate ? ' · ' + formatDate(displayedDueDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
-        ${event?.paidAt || paidEventThisMonth ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
+        ${paidEventThisMonth?.dueDate === displayedDueDate ? '<small class="payment-paid-inline">Zaplatené</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
@@ -1501,7 +1504,7 @@ function openPaymentReminder(itemId, dueDate) {
   const event = paymentEventFor(itemId, dueDate);
   $('#paymentReminderTitle').textContent = item.name;
   $('#paymentReminderDescription').textContent = `${money(item.amount)} · splatnosť ${formatDate(dueDate)}`;
-  const paid = Boolean(event?.paidAt);
+  const paid = paymentEventIsPaidInSelectedMonth(event);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.remove('hidden');
   $('#markPaymentPaidBtn').disabled = false;
@@ -1576,7 +1579,7 @@ $('#markPaymentPaidBtn').onclick = async () => {
   if (!activePaymentReminder) return;
   const button = $('#markPaymentPaidBtn');
   const existing = paymentEventFor(activePaymentReminder.itemId, activePaymentReminder.dueDate);
-  const wasPaid = Boolean(existing?.paidAt);
+  const wasPaid = paymentEventIsPaidInSelectedMonth(existing);
   button.disabled = true;
   try {
     await savePaymentEvent(wasPaid
