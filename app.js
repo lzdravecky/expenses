@@ -1404,7 +1404,10 @@ function openRegular(id) {
   $('#regularDialogTitle').textContent = item ? 'Upraviť platbu' : 'Pridať platbu';
   $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
-  $('#regularNotifyTime').value = item?.notifyTime || '09:00';
+  const notifyTime = item?.notifyTime || '09:00';
+  const notifyTimeSelect = $('#regularNotifyTime');
+  if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
+  notifyTimeSelect.value = notifyTime;
   $('#regularNotifyOptions').classList.toggle('hidden', !$('#regularNotify').checked);
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
