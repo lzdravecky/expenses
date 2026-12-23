@@ -28,3 +28,21 @@ test('automatic allocation breakdown is informational and does not navigate', as
   await expect(breakdown.locator('button, a, [data-total-page]')).toHaveCount(0);
   await expect(breakdown.locator('.total-breakdown-static')).toHaveCount(3);
 });
+
+test('custom categories can save and display a selected icon', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('#addCategoryBtn').click();
+  await page.locator('#categoryName').fill('Cestovanie');
+  await page.locator('#categoryBudget').fill('250');
+  const travelIcon = page.locator('#categoryIconOptions [data-category-icon="✈️"]');
+  await travelIcon.click();
+  await expect(travelIcon).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#categoryForm button[type="submit"]').click();
+  await expect(page.locator('#categoryGrid [data-edit-category]')).toContainText('✈️');
+  await page.locator('#categoryGrid [data-edit-category]').click();
+  await expect(page.locator('#categoryIconOptions [data-category-icon="✈️"]')).toHaveAttribute('aria-pressed', 'true');
+});
