@@ -93,3 +93,42 @@ test('a paid occurrence does not mark the next monthly payment as paid', async (
   await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.01.2027');
   await expect(page.locator('#regularList .regular-payment-main')).not.toContainText('Zaplatené');
 });
+
+
+test('marking a future payment as paid remains visible on the list and when reopened', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-future',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2027-02-25',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('25.02.2027');
+  await row.locator('[data-open-payment-reminder]').click();
+  await page.locator('#markPaymentPaidBtn').click();
+
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(row).toContainText('Zaplatené');
+  await expect(row).toContainText('25.02.2027');
+
+  await row.locator('[data-open-payment-reminder]').click();
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
+  await expect(page.locator('#paymentReminderPaidStatus')).toBeVisible();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Zaplatené');
+  await expect(page.locator('#markPaymentPaidBtn')).toBeDisabled();
+});
