@@ -696,6 +696,14 @@ async function initializeAuthenticatedApp(session) {
     };
     databaseReady = true;
     lastSyncedState = structuredClone(state);
+    if (state.selectedSavingIds === null) {
+      const legacySelectedIds = selectedSavingIds().filter(id => state.savings.some(saving => saving.id === id));
+      if (legacySelectedIds.length) {
+        state.selectedSavingIds = legacySelectedIds;
+        lastSyncedState.selectedSavingIds = null;
+        void persistStateToDatabase().catch(error => console.error('Legacy savings selection sync failed:', error));
+      }
+    }
     initializingSessionId = null;
     try {
       subscribeToHouseholdChanges();
