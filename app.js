@@ -419,7 +419,8 @@ const emptyState = {
   allocations: { reserve: 0, investment: 0, savings: 0, items: [] },
   creditCardLimit: 250,
   creditCardSettled: {},
-  paymentEvents: []
+  paymentEvents: [],
+  selectedSavingIds: null
 };
 let state = structuredClone(emptyState);
 
@@ -474,10 +475,12 @@ async function persistStateToDatabase() {
     if (incomeMonthError) throw incomeMonthError;
   }
 
-  if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(snapshot.creditCardLimit)) {
-    const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by').eq('household_id', householdId).maybeSingle();
+  const selectedSavingsChanged = Array.isArray(snapshot.selectedSavingIds)
+    && JSON.stringify(snapshot.selectedSavingIds) !== JSON.stringify(lastSyncedState?.selectedSavingIds ?? null);
+  if (!lastSyncedState || Number(lastSyncedState.creditCardLimit) !== Number(snapshot.creditCardLimit) || selectedSavingsChanged) {
+    const { data: settings, error: settingsReadError } = await supabase.from('household_settings').select('created_by,credit_card_limit,selected_saving_ids').eq('household_id', householdId).maybeSingle();
     if (settingsReadError) throw settingsReadError;
-    const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(snapshot.creditCardLimit) || 0, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
+    const { error: settingsError } = await supabase.from('household_settings').upsert({ household_id: householdId, credit_card_limit: Number(snapshot.creditCardLimit) || 0, selected_saving_ids: snapshot.selectedSavingIds ?? settings?.selected_saving_ids ?? null, created_by: settings?.created_by || currentUser.id }, { onConflict: 'household_id' });
     if (settingsError) throw settingsError;
   }
 
@@ -507,7 +510,7 @@ async function reloadHouseholdFromDatabase() {
   for (const result of results) if (result.error) throw result.error;
   const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
   const [{ data: settings, error: settingsError }, { data: months, error: monthsError }, { data: incomeMonths, error: incomeMonthsError }] = await Promise.all([
-    supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle(),
+    supabase.from('household_settings').select('credit_card_limit,selected_saving_ids').eq('household_id', householdId).maybeSingle(),
     supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId),
     supabase.from('income_months').select('month,items,confirmed').eq('household_id', householdId)
   ]);
@@ -525,6 +528,7 @@ async function reloadHouseholdFromDatabase() {
     incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
+      selectedSavingIds: Array.isArray(settings?.selected_saving_ids) ? settings.selected_saving_ids : null,
     creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
   };
   lastSyncedState = structuredClone(state);
@@ -668,7 +672,7 @@ async function initializeAuthenticatedApp(session) {
     const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
     for (const result of results) if (result.error) throw result.error;
     const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
-    const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit').eq('household_id', householdId).maybeSingle();
+    const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit,selected_saving_ids').eq('household_id', householdId).maybeSingle();
     if (settingsError) throw settingsError;
     const [{ data: months, error: monthsError }, { data: incomeMonths, error: incomeMonthsError }] = await Promise.all([
       supabase.from('credit_card_monthly').select('month,settled').eq('household_id', householdId),
@@ -687,6 +691,7 @@ async function initializeAuthenticatedApp(session) {
       incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
       allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
       creditCardLimit: Number(settings?.credit_card_limit ?? 250),
+      selectedSavingIds: Array.isArray(settings?.selected_saving_ids) ? settings.selected_saving_ids : null,
       creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
     };
     databaseReady = true;
@@ -1270,6 +1275,7 @@ function renderReminders() {
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function selectedSavingIds() {
+  if (Array.isArray(state.selectedSavingIds)) return state.selectedSavingIds;
   try {
     const saved = JSON.parse(localStorage.getItem('expenses-selected-investments') || '[]');
     return Array.isArray(saved) ? saved : [];
@@ -1280,7 +1286,7 @@ function selectedSavingIds() {
 function renderSavings() {
   $('#savingsList').className = 'simple-list';
   const selectedIds = selectedSavingIds().filter(id => state.savings.some(saving => saving.id === id));
-  if (selectedIds.length !== selectedSavingIds().length) localStorage.setItem('expenses-selected-investments', JSON.stringify(selectedIds));
+  if (Array.isArray(state.selectedSavingIds) && selectedIds.length !== state.selectedSavingIds.length) state.selectedSavingIds = selectedIds;
   const selectedTotal = state.savings.filter(saving => selectedIds.includes(saving.id)).reduce((sum, saving) => sum + savingTotal(saving), 0);
   const items = [...state.savings].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' })).map(saving => `<div class="simple-item saving-select-row"><button type="button" class="saving-select-main" data-edit-saving="${saving.id}"><strong>${esc(saving.name)}</strong><small>Počiatočná suma: ${money(saving.balance)}</small><small>Mesačný vklad: ${money(saving.monthly)}</small></button><div class="saving-select-summary"><strong>${money(savingTotal(saving))}</strong></div><div class="saving-select-actions"><label class="saving-select-control"><input type="checkbox" data-select-saving="${saving.id}" aria-label="Započítať fond ${esc(saving.name)}" ${selectedIds.includes(saving.id) ? 'checked' : ''}></label></div></div>`).join('');
   const summary = selectedIds.length ? `<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>${money(selectedTotal)}</strong></div>` : '<div class="saving-selection-total"><span>Celkom vybrané investície</span><strong>0,00 €</strong></div>';
@@ -1291,8 +1297,10 @@ function renderSavings() {
     const next = new Set(selectedSavingIds());
     if (input.checked) next.add(input.dataset.selectSaving);
     else next.delete(input.dataset.selectSaving);
-    localStorage.setItem('expenses-selected-investments', JSON.stringify([...next]));
+    state.selectedSavingIds = [...next];
+    localStorage.setItem('expenses-selected-investments', JSON.stringify(state.selectedSavingIds));
     renderSavings();
+    void persistStateToDatabase().catch(error => console.error('Savings selection sync failed:', error));
   });
 }
 function renderTotalBreakdown() {
