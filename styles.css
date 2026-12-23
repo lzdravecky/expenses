@@ -2446,15 +2446,17 @@ button.outline-btn:active,
   gap:12px;
 }
 #reminderList .reminder-notify-icon{
-  display:grid;
-  place-items:center;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   width:20px;
-  height:22px;
+  height:20px;
+  flex:0 0 20px;
 }
 #reminderList .reminder-notify-icon svg{
   display:block;
-  width:18px;
-  height:18px;
+  width:20px;
+  height:20px;
   fill:none;
   stroke:currentColor;
   stroke-width:1.8;
@@ -2483,8 +2485,6 @@ button.outline-btn:active,
     gap:9px;
     padding:14px 13px;
   }
-  #reminderList .reminder-notify-icon svg{width:17px;height:17px}
-  #reminderList .reminder-notification-summary{font-size:10px}
 }
 
 /* Reminder form uses the same bell and slider control as recurring payments. */
