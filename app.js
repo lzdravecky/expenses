@@ -1239,7 +1239,7 @@ function renderRegular() {
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $('#regularList .regular-payment-row').forEach(row => {
+  $$('#regularList .regular-payment-row').forEach(row => {
     row.onclick = event => {
       if (event.target.closest('[data-open-payment-reminder]')) return;
       const editButton = row.querySelector('[data-edit-regular]');
