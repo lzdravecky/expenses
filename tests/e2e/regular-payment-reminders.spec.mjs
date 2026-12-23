@@ -512,13 +512,8 @@ test('closing an expense detail clears the mobile focus highlight from the trans
     householdMembers: [
       { household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' },
       { household_id: 'house-1', role: 'member', user_id: 'user-2', email: 'member@example.com' }
-    ]
-  });
-
-  await page.route('https://*.supabase.co/rest/v1/expenses**', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify([{
+    ],
+    expenses: [{
       id: 'expense-focus-test',
       date: '2026-12-14',
       description: 'Nakup Lidl',
@@ -527,8 +522,8 @@ test('closing an expense detail clears the mobile focus highlight from the trans
       created_by: 'user-1',
       created_at: '2026-12-14T10:00:00.000Z',
       credit_card: false
-    }])
-  }));
+    }]
+  });
 
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
