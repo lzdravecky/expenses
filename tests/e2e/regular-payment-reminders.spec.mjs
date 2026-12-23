@@ -454,3 +454,52 @@ test('unmarking a paid monthly occurrence clears the paid badge', async ({ page 
   await row.locator('[data-open-payment-reminder]').click();
   await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako zaplatené');
 });
+
+
+test('a payment marked paid in December is not shown as paid in January even when its due date is in January', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-paid-early',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-paid-in-december',
+      regular_item_id: 'payment-paid-early',
+      due_date: '2027-01-25',
+      snoozed_until: null,
+      snooze_count: 0,
+      paid_at: '2026-12-23T10:00:00.000Z',
+      paid_by: 'user-1'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+
+  await expect(row).toContainText('Zaplatené');
+  await row.locator('[data-open-payment-reminder]').click();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await page.locator('#paymentReminderDialog button.close-btn').click();
+
+  await page.locator('#nextMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('Január 2027');
+  await expect(row).not.toContainText('Zaplatené');
+  await expect(row.locator('[data-open-payment-reminder]')).not.toHaveAttribute('data-due-date', '2027-01-25');
+
+  await page.locator('#prevMonth').click();
+  await expect(page.locator('#monthLabel')).toContainText('December 2026');
+  await expect(row).toContainText('Zaplatené');
+});
