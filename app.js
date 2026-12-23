@@ -1216,24 +1216,18 @@ function renderRegular() {
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
-    const latestPaidOccurrence = state.paymentEvents
-      .filter(row => row.regularItemId === item.id && row.paidAt && row.dueDate >= localDateISO())
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
-    const displayDate = latestPaidOccurrence?.dueDate || nextDate;
-    const displayEvent = displayDate ? paymentEventFor(item.id, displayDate) : null;
-    const paidLabel = Boolean(displayEvent?.paidAt);
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
     const notificationIcon = item.notify
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>';
     const bell = item.notify && nextDate
-      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${displayDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
+      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
       : `<span class="regular-notify-icon is-disabled" title="Upozornenie vypnuté" aria-label="Upozornenie vypnuté">${notificationIcon}</span>`;
     return `<div class="simple-item regular-payment-row">
       ${bell}
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
         <div><strong>${esc(item.name)}</strong>
-        <small>${item.frequency}${displayDate ? ' · ' + formatDate(displayDate) : ''}${paidLabel ? ' · <span class="payment-paid-inline">Zaplatené</span>' : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
+        <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
@@ -1446,7 +1440,9 @@ function openPaymentReminder(itemId, dueDate) {
   const now = new Date();
   $('#snoozePayment18Btn').textContent = now.getHours() < 18 ? 'Dnes o 18:00' : 'Zajtra o 18:00';
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-  $('#paymentSnoozeAt').value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}T18:00`;
+  $('#paymentSnoozeDate').dataset.isoDate = localDateISO(tomorrow);
+  $('#paymentSnoozeDate').value = formatDate(localDateISO(tomorrow));
+  $('#paymentSnoozeTime').value = '18:00';
   showDialog('#paymentReminderDialog');
 }
 async function savePaymentEvent(patch) {
@@ -1479,16 +1475,31 @@ async function snoozePayment(until) {
 }
 $('#snoozePayment2hBtn').onclick = () => void snoozePayment(new Date(Date.now() + 2 * 60 * 60 * 1000));
 $('#snoozePayment18Btn').onclick = () => {
-  const now = new Date(), target = new Date(now); target.setHours(18, 0, 0, 0);
-  if (target <= now) target.setDate(target.getDate() + 1);
+  const target = new Date(); target.setDate(target.getDate() + 1); target.setHours(18, 0, 0, 0);
   void snoozePayment(target);
 };
 $('#snoozePaymentTomorrowBtn').onclick = () => {
   const target = new Date(); target.setDate(target.getDate() + 1); target.setHours(9, 0, 0, 0); void snoozePayment(target);
 };
+function openPaymentSnoozeCalendar() {
+  const dateInput = $('#paymentSnoozeDate');
+  const initialDate = dateInput.dataset.isoDate || localDateISO();
+  const proxy = {
+    dataset: { isoDate: initialDate },
+    value: initialDate,
+    dispatchEvent() {
+      dateInput.dataset.isoDate = this.dataset.isoDate;
+      dateInput.value = formatDate(this.dataset.isoDate);
+    }
+  };
+  openCalendar(proxy);
+}
+$('#paymentSnoozeDate').onclick = openPaymentSnoozeCalendar;
 $('#paymentSnoozeCustomBtn').onclick = () => {
-  const value = $('#paymentSnoozeAt').value; if (!value) return;
-  const target = new Date(value);
+  const date = $('#paymentSnoozeDate').dataset.isoDate;
+  const time = $('#paymentSnoozeTime').value;
+  if (!date || !time) { alert('Vyber dátum a čas odloženia.'); return; }
+  const target = new Date(date + 'T' + time + ':00');
   if (Number.isNaN(target.getTime()) || target <= new Date()) { alert('Vyber čas v budúcnosti.'); return; }
   void snoozePayment(target);
 };
