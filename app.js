@@ -528,7 +528,7 @@ async function reloadHouseholdFromDatabase() {
     incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
     allocations: { ...emptyState.allocations, items: data.allocations.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) })) },
     creditCardLimit: Number(settings?.credit_card_limit ?? 250),
-      selectedSavingIds: Array.isArray(settings?.selected_saving_ids) ? settings.selected_saving_ids : null,
+    selectedSavingIds: Array.isArray(settings?.selected_saving_ids) ? settings.selected_saving_ids : null,
     creditCardSettled: Object.fromEntries((months || []).map(row => [row.month.slice(0, 7), Boolean(row.settled)]))
   };
   lastSyncedState = structuredClone(state);
