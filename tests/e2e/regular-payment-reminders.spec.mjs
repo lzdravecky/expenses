@@ -37,5 +37,19 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await page.locator('#regularList [data-open-payment-reminder="payment-1"]').click();
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
   await expect(page.locator('#paymentReminderDialog')).toContainText('O 2 hodiny');
-  await expect(page.locator('#markPaymentPaidBtn')).toBeVisible();
+  await expect(page.locator('#snoozePayment2hBtn')).toHaveText('O 2 hodiny');
+  await expect(page.locator('#snoozePaymentTomorrowBtn')).toHaveText('Zajtra o 09:00');
+  await expect(page.locator('#snoozePayment18Btn')).toHaveText('Zajtra o 18:00');
+  await expect(page.locator('#paymentSnoozeDate')).toHaveValue(/\d{2}\.\d{2}\.\d{4}/);
+  await expect(page.locator('#paymentSnoozeTime')).toHaveValue('18:00');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(0)).toHaveText('Odložiť na vybraný čas');
+  await expect(page.locator('#paymentReminderDialog .payment-reminder-footer button').nth(1)).toHaveText('Označiť ako zaplatené');
+
+  await page.locator('#paymentSnoozeDate').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await expect(page.locator('#calendarDays')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date="2026-12-28"]').click();
+  await expect(page.locator('#calendarDialog')).toBeHidden();
+  await expect(page.locator('#paymentSnoozeDate')).toHaveValue('28.12.2026');
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
 });
