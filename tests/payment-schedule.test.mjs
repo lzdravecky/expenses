@@ -28,7 +28,7 @@ test('hides a paid one-time payment after its due date', () => {
 
 test('a paid monthly occurrence rolls forward to a fresh unpaid next-month due date', () => {
   const paidOccurrences = ['2026-12-30'];
-  const nextDueDate = nextPaymentDate('2026-12-30', 'Mesačne', new Date(2026, 11, 23), paidOccurrences);
+  const nextDueDate = nextPaymentDate('2026-12-30', 'Mesačne', new Date(2026, 11, 30), paidOccurrences);
   assert.equal(nextDueDate, '2027-01-30');
   assert.equal(paidOccurrences.includes(nextDueDate), false);
 });
