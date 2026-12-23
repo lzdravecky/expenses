@@ -324,3 +324,42 @@ test('recurring payment and reminder dialogs use the same compact notification s
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 });
+
+
+test('paid monthly occurrence stays visible until the calendar month changes', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-15T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-month-boundary',
+      name: 'Internet',
+      amount: 25,
+      frequency: 'Mesačne',
+      date: '2026-12-15',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Internet' });
+  await expect(row).toContainText('15.12.2026');
+  await row.locator('[data-open-payment-reminder]').click();
+  await page.locator('#markPaymentPaidBtn').click();
+
+  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(row).toContainText('15.01.2027');
+  await expect(row).toContainText('Zaplatené');
+
+  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'));
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await expect(row).toContainText('15.01.2027');
+  await expect(row).not.toContainText('Zaplatené');
+});
