@@ -1,6 +1,50 @@
 import { test, expect } from '@playwright/test';
 import { installSupabaseMock } from './helpers/supabase-mock.mjs';
 
+test('reminder list shows only a consistently sized notification bell', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'reminder-1',
+      name: 'Poistka dom',
+      amount: 202.46,
+      frequency: 'Jednorazovo',
+      date: '2027-11-10',
+      kind: 'reminder',
+      include: true,
+      note: 'Uniqa',
+      notify: true,
+      notify_date: '2026-12-23',
+      notify_time: '11:00'
+    }, {
+      id: 'payment-compare',
+      name: 'SLSP',
+      amount: 303.69,
+      frequency: 'Mesačne',
+      date: '2027-11-21',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: '2026-12-23',
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const reminder = page.locator('#reminderList [data-edit-reminder="reminder-1"]');
+  await expect(reminder).toBeVisible();
+  await expect(reminder).not.toContainText('Notifikácia');
+  await expect(reminder).toContainText('10.11.2027');
+  const bellSize = await reminder.locator('.reminder-notify-icon').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(bellSize).toEqual({ width: 20, height: 20 });
+});
+
 test('recurring payments show reminder status and allow snooze or paid actions', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
