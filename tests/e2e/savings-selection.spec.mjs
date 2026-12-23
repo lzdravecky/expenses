@@ -44,9 +44,9 @@ test('custom categories can save and display a selected icon', async ({ page }) 
   await expect(travelIcon.locator('svg path')).toBeVisible();
   await expect(travelIcon.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   await page.locator('#categoryForm button[type="submit"]').click();
-  const categoryCard = page.locator('#categoryGrid [data-edit-category]');
+  const categoryCard = page.locator('#categoryGrid [data-edit-category]').filter({ hasText: 'Cestovanie' });
   await expect(categoryCard.locator('.category-icon svg path')).toBeVisible();
   await expect(categoryCard.locator('.category-icon svg')).toHaveAttribute('aria-hidden', 'true');
-  await page.locator('#categoryGrid [data-edit-category]').click();
+  await categoryCard.click();
   await expect(page.locator('#categoryIconOptions [data-category-icon="plane"]')).toHaveAttribute('aria-pressed', 'true');
 });
