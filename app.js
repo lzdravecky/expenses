@@ -1234,9 +1234,11 @@ function paymentEventFor(itemId, dueDate) {
 }
 function currentMonthPaidPaymentEvent(item, displayedMonth = currentMonth) {
   const displayedMonthKey = monthKey(displayedMonth);
+  // A payment is recorded in the month the user marks it paid, not the
+  // future due-date month. This prevents a December action from pre-paying January.
   return state.paymentEvents
-    .filter(event => event.regularItemId === item.id && event.paidAt && monthKey(new Date(event.dueDate + 'T12:00:00')) === displayedMonthKey)
-    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0] || null;
+    .filter(event => event.regularItemId === item.id && event.paidAt && monthKey(new Date(event.paidAt)) === displayedMonthKey)
+    .sort((a, b) => b.paidAt.localeCompare(a.paidAt) || a.dueDate.localeCompare(b.dueDate))[0] || null;
 }
 function nextPaymentDate(item, fromDate = new Date()) {
   const paidDates = state.paymentEvents.filter(event => event.regularItemId === item.id && event.paidAt).map(event => event.dueDate);
