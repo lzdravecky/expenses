@@ -1239,8 +1239,8 @@ function renderRegular() {
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
-  $('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
+  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
+  $$('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
   const notifications = sortedItems.filter(row => row.item.notify && row.nextDate).slice(0, 4);
   $('#paymentNotificationsPanel').classList.toggle('hidden', notifications.length === 0);
   $('#paymentNotificationsList').innerHTML = notifications.map(({ item, nextDate }) => {
