@@ -754,6 +754,8 @@ let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let scope = 'life';
 let editingExpenseId = null;
 let editingCategoryId = null;
+let selectedCategoryIcon = '▣';
+const CATEGORY_ICONS = ['▣', '🛒', '🏠', '🚗', '🍽️', '❤️', '🎓', '✈️', '🎁', '🐾', '💻', '💡', '🛍️', '🏋️', '🎮', '🌿'];
 let editingRegularId = null;
 let editingSavingId = null;
 let editingIncomeId = null;
@@ -1100,7 +1102,7 @@ function renderCategories() {
     const percent = budget ? spent / budget * 100 : 0;
     const progressPercent = Math.min(100, Math.max(0, percent));
     return `<article class="category-card category-card-clickable life-category-reference" data-edit-category="${category.id}" tabindex="0" role="button" aria-label="Upraviť kategóriu ${esc(category.name)}">
-      <div class="life-category-main"><div class="category-icon">▣</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div></div>
+      <div class="life-category-main"><div class="category-icon" aria-hidden="true">${esc(category.icon || "▣")}</div><div class="life-category-name"><strong>${esc(category.name)}</strong></div></div>
       <span class="life-category-divider" aria-hidden="true"></span>
       <div class="life-category-progress"><div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%"></div></div><strong>${money(spent)} <span>/ ${money(budget)}</span></strong></div>
       <div class="life-category-remaining"><span>Zostáva</span><strong>${money(budget - spent)}</strong></div>
@@ -1399,12 +1401,25 @@ function setMoneyInput(input, value) {
   input.value = value == null || Number(value) === 0 ? '' : value;
 }
 
+function renderCategoryIconOptions() {
+  const container = $('#categoryIconOptions');
+  if (!container) return;
+  container.innerHTML = CATEGORY_ICONS.map((icon, index) => `<button type="button" class="category-icon-option" data-category-icon="${esc(icon)}" aria-label="Ikona ${index + 1}" aria-pressed="${String(icon === selectedCategoryIcon)}">${icon}</button>`).join('');
+  container.querySelectorAll('[data-category-icon]').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedCategoryIcon = button.dataset.categoryIcon;
+      container.querySelectorAll('[data-category-icon]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    });
+  });
+}
 function openCategory(id) {
   editingCategoryId = id || null;
   const category = id ? categoryById(id) : null;
   $('#categoryDialogTitle').textContent = category ? 'Upraviť kategóriu' : 'Pridať kategóriu';
   $('#categoryName').value = category?.name || '';
   setMoneyInput($('#categoryBudget'), category?.budget);
+  selectedCategoryIcon = category?.icon || '▣';
+  renderCategoryIconOptions();
   $('#deleteCategoryBtn').classList.toggle('hidden', !category);
   showDialog('#categoryDialog');
 }
@@ -1795,7 +1810,7 @@ $('#deleteCategoryBtn').onclick = () => {
 };
 $('#categoryForm').onsubmit = event => {
   event.preventDefault();
-  const category = { name: $('#categoryName').value.trim(), budget: Number($('#categoryBudget').value) || 0 };
+  const category = { name: $('#categoryName').value.trim(), budget: Number($('#categoryBudget').value) || 0, icon: selectedCategoryIcon || '▣' };
   if (editingCategoryId) Object.assign(categoryById(editingCategoryId), category);
   else state.categories.push({ id: uid(), ...category });
   editingCategoryId = null; event.target.reset(); closeDialogs(); save();
