@@ -19,8 +19,11 @@ test('does not repeat one-time payments after their due date', () => {
 test('skips a payment occurrence marked as paid', () => {
   assert.equal(nextPaymentDate('2026-12-30', 'Mesačne', new Date(2026, 11, 30), ['2026-12-30']), '2027-01-30');
 });
-test('does not return a one-time payment already marked as paid', () => {
-  assert.equal(nextPaymentDate('2026-12-30', 'Jednorazovo', new Date(2026, 11, 1), ['2026-12-30']), '');
+test('keeps a future one-time payment visible when it has been paid', () => {
+  assert.equal(nextPaymentDate('2026-12-30', 'Jednorazovo', new Date(2026, 11, 1), ['2026-12-30']), '2026-12-30');
+});
+test('hides a paid one-time payment after its due date', () => {
+  assert.equal(nextPaymentDate('2026-12-30', 'Jednorazovo', new Date(2026, 11, 31), ['2026-12-30']), '');
 });
 
 test('a paid monthly occurrence rolls forward to a fresh unpaid next-month due date', () => {
@@ -28,4 +31,8 @@ test('a paid monthly occurrence rolls forward to a fresh unpaid next-month due d
   const nextDueDate = nextPaymentDate('2026-12-30', 'Mesačne', new Date(2026, 11, 23), paidOccurrences);
   assert.equal(nextDueDate, '2027-01-30');
   assert.equal(paidOccurrences.includes(nextDueDate), false);
+});
+
+test('keeps a future monthly occurrence visible when it has been paid', () => {
+  assert.equal(nextPaymentDate('2027-02-25', 'Mesačne', new Date(2026, 11, 23), ['2027-02-25']), '2027-02-25');
 });
