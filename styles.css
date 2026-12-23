@@ -1946,14 +1946,14 @@ button.outline-btn:active,
 .payment-notification-bell,.regular-notify-icon{color:var(--green);font-size:19px;font-weight:700}
 .payment-notification-copy{display:grid;gap:3px;min-width:0}
 .payment-notification-copy small{color:var(--muted)}
-.regular-payment-row{display:flex;align-items:center;gap:10px;padding:0 12px}
+.regular-payment-row{display:flex;align-items:center;gap:12px;padding:0 12px}
 .regular-payment-main{display:block;flex:1;min-width:0;padding:13px 0;border:0;background:transparent;color:inherit;text-align:left}
 .regular-payment-main>div{display:grid;gap:4px}
 .regular-payment-main strong{display:flex;align-items:center;gap:7px}
 .regular-payment-main small{color:var(--muted)}
-.regular-payment-row .right-side{display:flex;align-items:center;gap:12px}
-.payment-reminder-action{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:19px}
-.payment-reminder-action.is-enabled{border-color:var(--green);color:var(--green);background:var(--soft)}
+.regular-payment-row .right-side{display:flex;align-items:center;flex:0 0 auto}
+.regular-notify-icon.is-enabled{color:var(--green)}
+.regular-notify-icon.is-disabled{color:var(--muted)}
 .payment-snooze-label{color:var(--green)!important}
 .regular-notification-control{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .regular-notification-options{display:grid;gap:7px;padding-left:28px}
@@ -1977,8 +1977,7 @@ button.outline-btn:active,
 }
 
 .regular-notify-icon,.payment-notification-bell{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
-.regular-notify-icon svg,.payment-notification-bell svg,.payment-reminder-action svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.payment-reminder-action span{display:inline-flex;width:18px;height:18px}
+.regular-notify-icon svg,.payment-notification-bell svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 
 /* Reference-matched recurring payment UI — scoped to this module only. */
@@ -2110,11 +2109,17 @@ button.outline-btn:active,
 /* Compact recurring-payment rows follow the supplied mobile reference. */
 #regularList .regular-payment-row{
   min-height:66px;
+  gap:12px;
   padding:0 12px;
   border:1px solid var(--line);
   border-radius:15px;
   background:var(--card);
   box-shadow:none;
+}
+#regularList .regular-notify-icon{
+  width:20px;
+  height:20px;
+  flex:0 0 20px;
 }
 #regularList .regular-payment-main{
   padding:11px 0;
@@ -2132,25 +2137,9 @@ button.outline-btn:active,
   font-size:11px;
   line-height:1.25;
 }
-#regularList .regular-payment-row .right-side{
-  gap:12px;
-}
 #regularList .regular-payment-row .right-side>strong{
   font-size:14px;
   white-space:nowrap;
-}
-#regularList .payment-reminder-action{
-  width:34px;
-  height:34px;
-  flex:0 0 34px;
-  border:1px solid var(--line);
-  background:transparent;
-  color:var(--muted);
-}
-#regularList .payment-reminder-action.is-enabled{
-  border-color:var(--green);
-  background:var(--soft);
-  color:var(--green);
 }
 
 /* Payment action dialog: paired full-width actions, matching the reference. */
