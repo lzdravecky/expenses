@@ -550,6 +550,7 @@ test('a January occurrence paid in December is unpaid in January and can be mark
   await expect(row).toContainText('Zaplatené');
 
   await page.locator('#nextMonth').click();
+  await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
   await row.locator('[data-open-payment-reminder]').click();
   await page.locator('#markPaymentPaidBtn').click();
   await expect(page.locator('#paymentReminderDialog')).toBeHidden();
