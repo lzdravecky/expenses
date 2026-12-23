@@ -116,7 +116,7 @@ test('overview remaining balance is informational and does not navigate or scrol
   const errors = await openAuthenticatedApp(page);
   await page.locator('.nav-btn[data-page="expenses"]').click();
   await page.locator('[data-scope="total"]').click();
-  const balanceRow = page.locator('#totalBreakdown .total-breakdown-static');
+  const balanceRow = page.locator('#totalBreakdown .total-breakdown-static').filter({ hasText: 'Zostatok' });
   await expect(balanceRow).toBeVisible();
   await expect(balanceRow).toContainText('Zostatok');
   const before = await page.evaluate(() => ({ y: window.scrollY, page: document.querySelector('.page.active')?.id }));
