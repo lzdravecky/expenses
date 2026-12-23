@@ -1,6 +1,50 @@
 import { test, expect } from '@playwright/test';
 import { installSupabaseMock } from './helpers/supabase-mock.mjs';
 
+test('reminder list shows only a consistently sized notification bell', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'reminder-1',
+      name: 'Poistka dom',
+      amount: 202.46,
+      frequency: 'Jednorazovo',
+      date: '2027-11-10',
+      kind: 'reminder',
+      include: true,
+      note: 'Uniqa',
+      notify: true,
+      notify_date: '2026-12-23',
+      notify_time: '11:00'
+    }, {
+      id: 'payment-compare',
+      name: 'SLSP',
+      amount: 303.69,
+      frequency: 'Mesačne',
+      date: '2027-11-21',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: '2026-12-23',
+      notify_time: '09:00'
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const reminder = page.locator('#reminderList [data-edit-reminder="reminder-1"]');
+  await expect(reminder).toBeVisible();
+  await expect(reminder).not.toContainText('Notifikácia');
+  await expect(reminder).toContainText('10.11.2027');
+  const bellSize = await reminder.locator('.reminder-notify-icon').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(bellSize).toEqual({ width: 20, height: 20 });
+});
+
 test('recurring payments show reminder status and allow snooze or paid actions', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
@@ -29,6 +73,12 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await page.locator('[data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
+  const switchStyle = await page.locator('#regularDialog .regular-notification-switch').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, borderRadius: style.borderRadius };
+  });
+  expect(switchStyle).toEqual({ width: '40px', height: '23px', borderRadius: '20px' });
+  await expect(page.locator('#regularDialog .regular-notification-toggle')).toHaveCSS('display', 'flex');
   // The checkbox is intentionally visually hidden behind the custom switch.
   await page.locator('label[for="regularNotify"] .regular-notification-switch').click();
   await expect(page.locator('#regularNotifyOptions')).toBeHidden();
@@ -174,4 +224,46 @@ test('editing a recurring payment preserves its saved anchor date after a paid o
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   await expect(row).toContainText('30.12.2026');
   await expect(row).not.toContainText('Zaplatené');
+});
+
+test('recurring payment and reminder dialogs use the same compact notification switch', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await expect(page.locator('#regularPage')).toHaveClass(/active/);
+  await page.locator('#addRegularBtn').click();
+  const regularSwitch = page.locator('#regularNotify + .notification-switch-track');
+  await expect(regularSwitch).toBeVisible();
+  const regularSize = await regularSwitch.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(regularSize).toEqual({ width: 40, height: 23 });
+  await page.locator('#regularDialog button.close-btn').click();
+
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await expect(page.locator('#remindersPage')).toHaveClass(/active/);
+  await page.locator('#addReminderBtn').click();
+  const reminderSwitch = page.locator('#reminderNotify + .notification-switch-track');
+  await expect(reminderSwitch).toBeVisible();
+  const reminderSize = await reminderSwitch.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(reminderSize).toEqual({ width: 40, height: 23 });
+  const regularInputStyle = await page.locator('#regularNotify').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, clipPath: style.clipPath };
+  });
+  const reminderInputStyle = await page.locator('#reminderNotify').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, clipPath: style.clipPath };
+  });
+  // Both native inputs remain accessible while being visually clipped behind the custom track.
+  expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
+  expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 });
