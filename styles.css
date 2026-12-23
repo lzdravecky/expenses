@@ -1941,7 +1941,7 @@ button.outline-btn:active,
 /* Recurring payment reminders */
 .payment-notifications-panel{margin:14px 0;padding:16px}
 .payment-notifications-list{display:grid;gap:8px}
-.payment-notification-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);text-align:left}
+.payment-notification-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left}
 .payment-notification-row>strong{margin-left:auto;white-space:nowrap}
 .payment-notification-bell,.regular-notify-icon{color:var(--green);font-size:19px;font-weight:700}
 .payment-notification-copy{display:grid;gap:3px;min-width:0}
@@ -1952,10 +1952,10 @@ button.outline-btn:active,
 .regular-payment-main strong{display:flex;align-items:center;gap:7px}
 .regular-payment-main small{color:var(--muted)}
 .regular-payment-row .right-side{display:flex;align-items:center;gap:12px}
-.payment-reminder-action{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--muted);font-size:19px}
+.payment-reminder-action{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:19px}
 .payment-reminder-action.is-enabled{border-color:var(--green);color:var(--green);background:var(--soft)}
 .payment-snooze-label{color:var(--green)!important}
-.regular-notification-control{display:grid;gap:9px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}
+.regular-notification-control{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .regular-notification-options{display:grid;gap:7px;padding-left:28px}
 .regular-notification-options label{max-width:180px}
 .regular-notification-options small{color:var(--muted);font-size:12px;line-height:1.4}
@@ -1975,3 +1975,7 @@ button.outline-btn:active,
   .payment-reminder-footer{flex-wrap:wrap}
   .payment-reminder-footer button{flex:1}
 }
+
+.regular-notify-icon,.payment-notification-bell{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
+.regular-notify-icon svg,.payment-notification-bell svg,.payment-reminder-action svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.payment-reminder-action span{display:inline-flex;width:18px;height:18px}
