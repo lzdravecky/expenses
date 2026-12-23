@@ -1138,7 +1138,20 @@ function renderCategories() {
   if (state.categories.some(category => category.id === previousCategory)) $('#expenseCategory').value = previousCategory;
   $('#expenseCategory').disabled = state.categories.length === 0;
 }
+let expenseDetailOpener = null;
+$('#expenseDetailDialog').addEventListener('close', () => {
+  // Native dialogs restore focus to the opener. On touch devices this can leave
+  // the recent-expense row looking permanently selected after closing details.
+  const opener = expenseDetailOpener;
+  expenseDetailOpener = null;
+  if (opener?.isConnected) opener.blur();
+});
+
 function openExpenseDetail(expenseId) {
+  const activeElement = document.activeElement;
+  expenseDetailOpener = activeElement?.classList?.contains('transaction-track-clickable')
+    ? activeElement
+    : null;
   const expense = state.expenses.find(row => row.id === expenseId);
   if (!expense) return;
   const category = categoryById(expense.categoryId);
