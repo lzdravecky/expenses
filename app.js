@@ -1219,11 +1219,11 @@ function renderRegular() {
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
     return `<div class="simple-item regular-payment-row">
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
-        <div><strong>${esc(item.name)} ${item.notify ? '<span class="regular-notify-icon" title="Upozornenie zapnuté" aria-label="Upozornenie zapnuté">♧</span>' : ''}</strong>
+        <div><strong>${esc(item.name)} ${item.notify ? '<span class="regular-notify-icon" title="Upozornenie zapnuté" aria-label="Upozornenie zapnuté"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>' : ''}</strong>
         <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
       </button>
-      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><button type="button" class="payment-reminder-action ${item.notify ? 'is-enabled' : ''}" data-open-payment-reminder="${item.id}" data-due-date="${nextDate || ''}" aria-label="Spravovať upozornenie a stav platby"><span aria-hidden="true">${item.notify ? '♧' : '◷'}</span></button></div>
+      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong><button type="button" class="payment-reminder-action ${item.notify ? 'is-enabled' : ''}" data-open-payment-reminder="${item.id}" data-due-date="${nextDate || ''}" aria-label="Spravovať upozornenie a stav platby"><span aria-hidden="true">${item.notify ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>' : '◷'}</span></button></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
@@ -1236,7 +1236,7 @@ function renderRegular() {
       ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil))
       : formatDate(nextDate) + ' · ' + (item.notifyTime || '09:00');
     return `<button type="button" class="payment-notification-row" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}">
-      <span class="payment-notification-bell" aria-hidden="true">♧</span><span class="payment-notification-copy"><strong>${esc(item.name)}</strong><small>${esc(label)}</small></span><strong>${money(item.amount)}</strong>
+      <span class="payment-notification-bell" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="payment-notification-copy"><strong>${esc(item.name)}</strong><small>${esc(label)}</small></span><strong>${money(item.amount)}</strong>
     </button>`;
   }).join('');
   $$('#paymentNotificationsList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
@@ -1416,7 +1416,7 @@ function openPaymentReminder(itemId, dueDate) {
   const paid = Boolean(event?.paidAt);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.toggle('hidden', paid);
-  $('#paymentSnoozeActions').classList.toggle('hidden', paid);
+  $('#paymentSnoozeActions').classList.toggle('hidden', paid || !item.notify);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   $('#paymentSnoozeAt').value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}T18:00`;
   showDialog('#paymentReminderDialog');
