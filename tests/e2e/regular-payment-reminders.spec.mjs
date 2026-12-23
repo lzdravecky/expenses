@@ -503,3 +503,37 @@ test('a payment marked paid in December is not shown as paid in January even whe
   await expect(page.locator('#monthLabel')).toContainText('December 2026');
   await expect(row).toContainText('Zaplatené');
 });
+
+
+test('closing an expense detail clears the mobile focus highlight from the transaction row', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    householdMembers: [
+      { household_id: 'house-1', role: 'owner', user_id: 'user-1', email: 'owner@example.com' },
+      { household_id: 'house-1', role: 'member', user_id: 'user-2', email: 'member@example.com' }
+    ],
+    expenses: [{
+      id: 'expense-focus-test',
+      date: '2026-12-14',
+      description: 'Nakup Lidl',
+      amount: 56.34,
+      category_id: 'category-1',
+      created_by: 'user-1',
+      created_at: '2026-12-14T10:00:00.000Z',
+      credit_card: false
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  const row = page.locator('#transactionList [data-expense-id="expense-focus-test"] .transaction-track');
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.locator('#expenseDetailDialog')).toBeVisible();
+
+  await page.locator('#expenseDetailDialog [data-close]').first().click();
+  await expect(page.locator('#expenseDetailDialog')).toBeHidden();
+  await expect(row).not.toBeFocused();
+  await expect(row).toHaveCSS('outline-style', 'none');
+});
