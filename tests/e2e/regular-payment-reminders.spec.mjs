@@ -32,7 +32,7 @@ test('recurring payments show reminder status and allow snooze or paid actions',
   await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
   await page.locator('#regularNotify').uncheck();
   await expect(page.locator('#regularNotifyOptions')).toBeHidden();
-  await page.locator('#regularDialog [data-close]').click();
+  await page.locator('#regularDialog .modal-foot [data-close]').click();
 
   await page.locator('#regularList [data-open-payment-reminder="payment-1"]').click();
   await expect(page.locator('#paymentReminderDialog')).toBeVisible();
