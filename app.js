@@ -1216,21 +1216,31 @@ function renderRegular() {
   $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const event = nextDate ? paymentEventFor(item.id, nextDate) : null;
+    const latestPaidOccurrence = state.paymentEvents
+      .filter(row => row.regularItemId === item.id && row.paidAt && row.dueDate >= localDateISO())
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+    const displayDate = latestPaidOccurrence?.dueDate || nextDate;
+    const displayEvent = displayDate ? paymentEventFor(item.id, displayDate) : null;
+    const paidLabel = Boolean(displayEvent?.paidAt);
     const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
     const notificationIcon = item.notify
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>';
+    const bell = item.notify && nextDate
+      ? `<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="${item.id}" data-due-date="${nextDate}" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ${esc(item.name)}">${notificationIcon}</button>`
+      : `<span class="regular-notify-icon is-disabled" title="Upozornenie vypnuté" aria-label="Upozornenie vypnuté">${notificationIcon}</span>`;
     return `<div class="simple-item regular-payment-row">
-      <span class="regular-notify-icon ${item.notify ? 'is-enabled' : 'is-disabled'}" title="${item.notify ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté'}" aria-label="${item.notify ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté'}">${notificationIcon}</span>
+      ${bell}
       <button type="button" class="regular-payment-main" data-edit-regular="${item.id}">
         <div><strong>${esc(item.name)}</strong>
-        <small>${item.frequency}${nextDate ? ' · ' + formatDate(nextDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
+        <small>${item.frequency}${displayDate ? ' · ' + formatDate(displayDate) : ''}${paidLabel ? ' · <span class="payment-paid-inline">Zaplatené</span>' : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
         ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}</div>
       </button>
       <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
     </div>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
+  $('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
+  $('#regularList [data-open-payment-reminder]').forEach(button => button.onclick = () => openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate));
   const notifications = sortedItems.filter(row => row.item.notify && row.nextDate).slice(0, 4);
   $('#paymentNotificationsPanel').classList.toggle('hidden', notifications.length === 0);
   $('#paymentNotificationsList').innerHTML = notifications.map(({ item, nextDate }) => {
