@@ -255,15 +255,15 @@ test('recurring payment and reminder dialogs use the same compact notification s
     return { width: rect.width, height: rect.height };
   });
   expect(reminderSize).toEqual({ width: 40, height: 23 });
-  const regularInputSize = await page.locator('#regularNotify').evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
+  const regularInputStyle = await page.locator('#regularNotify').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, clipPath: style.clipPath };
   });
-  const reminderInputSize = await page.locator('#reminderNotify').evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
+  const reminderInputStyle = await page.locator('#reminderNotify').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { width: style.width, height: style.height, clipPath: style.clipPath };
   });
-  // The shared switch keeps a 1px clipped checkbox for keyboard and screen-reader access.
-  expect(regularInputSize).toEqual({ width: 1, height: 1 });
-  expect(reminderInputSize).toEqual({ width: 1, height: 1 });
+  // Both native inputs remain accessible while being visually clipped behind the custom track.
+  expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
+  expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 });
