@@ -3092,3 +3092,213 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
   #regularDetailPage{padding:15px}
   #regularDetailPage .regular-detail-title h2{font-size:21px}
 }
+
+
+/* Final mobile layout for recurring payment detail. */
+#regularDetailPage{
+  display:none;
+  width:100%;
+  max-width:560px;
+  max-height:none;
+  margin:0 auto 24px;
+  padding:0 0 24px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+}
+#regularDetailPage.active{display:block}
+#regularDetailPage .regular-detail-header{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  min-height:42px;
+  margin:0 0 20px;
+  color:var(--ink);
+  font-size:14px;
+}
+#regularDetailPage .regular-detail-back{
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:var(--card);
+  color:var(--green);
+  font-size:23px;
+  line-height:1;
+}
+#regularDetailPage .regular-detail-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 18px;
+}
+#regularDetailPage .regular-detail-title h2{
+  margin:0;
+  font-size:26px;
+  font-weight:800;
+  line-height:1.2;
+  color:var(--ink);
+}
+#regularDetailPage .payment-status-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:auto;
+  margin:0;
+  padding:5px 11px;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.25;
+  white-space:nowrap;
+}
+#regularDetailPage .regular-detail-info{
+  display:block;
+  width:100%;
+  margin:0 0 16px;
+  padding:7px 14px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--card);
+}
+#regularDetailPage .regular-detail-info>div{
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  min-height:43px;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+#regularDetailPage .regular-detail-info>div:last-child{border-bottom:0}
+#regularDetailPage .regular-detail-info>div>span:nth-child(2){color:var(--muted)}
+#regularDetailPage .regular-detail-info>div>strong{
+  font-size:13px;
+  font-weight:700;
+  text-align:right;
+  white-space:nowrap;
+}
+#regularDetailPage .detail-info-icon{
+  color:var(--green);
+  font-size:17px;
+  text-align:center;
+}
+#regularDetailPage .regular-detail-action{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100%;
+  min-height:44px;
+  margin:0 0 10px;
+  padding:10px 14px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:700;
+  white-space:normal;
+}
+#regularDetailPage #regularDetailPaidBtn{
+  border:1px solid var(--green);
+  background:color-mix(in srgb,var(--green) 16%,var(--card));
+  color:var(--green);
+}
+#regularDetailPage #regularDetailEditBtn{
+  border:1px solid var(--green);
+  background:transparent;
+  color:var(--green);
+}
+#regularDetailPage .regular-detail-section{
+  display:block;
+  width:100%;
+  margin:14px 0 0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--card);
+}
+#regularDetailPage .regular-detail-section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:24px;
+  font-size:14px;
+  font-weight:700;
+}
+#regularDetailPage .regular-detail-section-head>span{
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+}
+#regularDetailPage .regular-detail-section p{
+  margin:8px 0 12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.45;
+}
+#regularDetailPage .regular-detail-section .regular-detail-action{
+  min-height:38px;
+  margin:0;
+  padding:8px 12px;
+  font-size:12px;
+}
+#regularDetailPage .regular-detail-history{display:block;margin:8px 0 0}
+#regularDetailPage .regular-detail-history-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 20px;
+  align-items:center;
+  gap:10px;
+  min-height:36px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+}
+#regularDetailPage .regular-detail-history-row strong{font-size:12px;text-align:right}
+#regularDetailPage .history-paid-check{
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#52c982;
+  color:#082b18;
+  font-size:11px;
+  font-weight:800;
+}
+#regularDetailPage .regular-detail-note{
+  display:block;
+  margin:12px 2px 0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.45;
+}
+#regularList .regular-payment-meta{
+  width:112px!important;
+  max-width:42%!important;
+  margin-left:8px!important;
+  align-items:flex-end!important;
+  text-align:right!important;
+}
+#regularList .regular-payment-meta>strong{
+  display:block;
+  width:100%;
+  text-align:right!important;
+}
+#regularList .regular-payment-meta .payment-status-pill{align-self:flex-end}
+@media(max-width:390px){
+  #regularDetailPage{padding-bottom:20px}
+  #regularDetailPage .regular-detail-title h2{font-size:23px}
+  #regularDetailPage .regular-detail-info{padding:5px 11px}
+  #regularDetailPage .regular-detail-info>div{min-height:41px;gap:8px;font-size:12px}
+  #regularDetailPage .regular-detail-info>div>strong{font-size:12px}
+  #regularList .regular-payment-meta{width:108px!important;max-width:45%!important}
+}
