@@ -1291,7 +1291,7 @@ function renderRegular() {
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'undated') + '" class="' + (activeRegularPaymentView === 'undated' ? 'active' : '') + '" data-regular-view="undated">Bez dátumu <span>' + undatedItems.length + '</span></button></div>';
   const sections = [];
   if (activeRegularPaymentView !== 'undated' && datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2></div><div class="simple-list">' + datedHtml + '</div></section>');
-  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu (' + undatedItems.length + ')</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
+  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
   if (!items.length) sections.push('<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>');
   else if (activeRegularPaymentView === 'dated' && !datedItems.length) sections.push('<p class="hint">Nemáš žiadne platby s pevným dátumom.</p>');
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
