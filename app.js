@@ -1251,6 +1251,7 @@ function nextPaymentDate(item, fromDate = new Date()) {
 function undatedPaymentMarkerDate(displayedMonth = currentMonth) {
   return monthKey(displayedMonth) + '-01';
 }
+let activeRegularPaymentView = 'dated';
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
   const datedItems = items.filter(item => Boolean(item.date)).map(item => ({ item, nextDate: nextPaymentDate(item) })).sort((a, b) => {
@@ -1272,13 +1273,20 @@ function renderRegular() {
     const isPaid = Boolean(currentMonthPaidPaymentEvent(item));
     return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '"><button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.note ? ' · ' + esc(item.note) : '') + '</small></span></button><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
   }).join('');
-  const sections = [];
-  if (datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2><span>Podľa dátumu</span></div><div class="simple-list">' + datedHtml + '</div></section>');
-  if (undatedItems.length) {
-    const countLabel = undatedItems.length === 1 ? 'platba' : undatedItems.length < 5 ? 'platby' : 'platieb';
-    sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu</h2><span>' + undatedItems.length + ' ' + countLabel + '</span></div><div class="simple-list">' + undatedHtml + '</div></section>');
-  }
-  $('#regularList').innerHTML = sections.join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  if (!datedItems.length && undatedItems.length) activeRegularPaymentView = 'undated';
+  if (activeRegularPaymentView === 'dated' && !datedItems.length && undatedItems.length) activeRegularPaymentView = 'undated';
+  const datedActive = activeRegularPaymentView === 'dated';
+  const tabs = '<div class="regular-payment-tabs" role="tablist" aria-label="Typ pravidelných platieb">' +
+    '<button type="button" role="tab" aria-selected="' + datedActive + '" class="' + (datedActive ? 'active' : '') + '" data-regular-view="dated">S dátumom <span>' + datedItems.length + '</span></button>' +
+    '<button type="button" role="tab" aria-selected="' + !datedActive + '" class="' + (!datedActive ? 'active' : '') + '" data-regular-view="undated">Bez dátumu <span>' + undatedItems.length + '</span></button></div>';
+  const content = datedActive
+    ? (datedItems.length ? '<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2><span>Podľa dátumu</span></div><div class="simple-list">' + datedHtml + '</div></section>' : '<p class="hint">Nemáš žiadne platby s pevným dátumom.</p>')
+    : (undatedItems.length ? '<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Platby bez pevného dátumu</h2><span>Uhradenie sleduješ mesačne</span></div><div class="simple-list">' + undatedHtml + '</div></section>' : '<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
+  $('#regularList').innerHTML = tabs + content;
+  $('#regularList [data-regular-view]').forEach(button => button.onclick = () => {
+    activeRegularPaymentView = button.dataset.regularView;
+    renderRegular();
+  });
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegularDetail(button.dataset.editRegular));
   $$('#regularList [data-toggle-undated-paid]').forEach(button => button.onclick = async event => {
     event.stopPropagation();
