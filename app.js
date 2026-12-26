@@ -1254,6 +1254,11 @@ function undatedPaymentMarkerDate(displayedMonth = currentMonth) {
 let activeRegularPaymentView = 'all';
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
+  const monthlyTotal = regularMonthlyTotal();
+  const nextDatedPayment = items.map(item => ({ item, nextDate: item.date ? nextPaymentDate(item) : null })).filter(row => row.nextDate).sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
+  $('#regularTotal').textContent = money(monthlyTotal);
+  $('#regularCount').textContent = items.length;
+  $('#nextReminder').textContent = nextDatedPayment ? formatDate(nextDatedPayment.nextDate) : '—';
   const datedItems = items.filter(item => Boolean(item.date)).map(item => ({ item, nextDate: nextPaymentDate(item) })).sort((a, b) => {
     if (!a.nextDate && !b.nextDate) return (a.item.name || '').localeCompare(b.item.name || '', 'sk', { sensitivity: 'base' });
     if (!a.nextDate) return 1;
@@ -1278,8 +1283,8 @@ function renderRegular() {
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'dated') + '" class="' + (activeRegularPaymentView === 'dated' ? 'active' : '') + '" data-regular-view="dated">S dátumom <span>' + datedItems.length + '</span></button>' +
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'undated') + '" class="' + (activeRegularPaymentView === 'undated' ? 'active' : '') + '" data-regular-view="undated">Bez dátumu <span>' + undatedItems.length + '</span></button></div>';
   const sections = [];
-  if (activeRegularPaymentView !== 'undated' && datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>▦ Najbližšie platby</h2></div><div class="simple-list">' + datedHtml + '</div></section>');
-  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>▧ Bez pevného dátumu (' + undatedItems.length + ')</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
+  if (activeRegularPaymentView !== 'undated' && datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2></div><div class="simple-list">' + datedHtml + '</div></section>');
+  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu (' + undatedItems.length + ')</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
   if (!items.length) sections.push('<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>');
   else if (activeRegularPaymentView === 'dated' && !datedItems.length) sections.push('<p class="hint">Nemáš žiadne platby s pevným dátumom.</p>');
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
