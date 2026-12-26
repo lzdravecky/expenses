@@ -1321,7 +1321,7 @@ $('#regularDetailEditBtn').onclick = () => {
   if (itemId) openRegular(itemId);
 };
 $('#regularDetailNotifyEditBtn').onclick = () => {
-  const itemId = activePaymentReminder?.itemId;
+  const itemId = activeRegularDetailItemId;
   $('#regularDetailDialog').close();
   if (itemId) openRegular(itemId);
 };
