@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=recurring-detail-icons-20261226" />
+  <link rel="stylesheet" href="styles.css?v=reminders-detail-layout-20261226" />
   <title>Expenses</title>
 </head>
 <body>
@@ -142,6 +142,31 @@
 </section>
 
       <section id="remindersPage" class="page"><div class="page-heading"><div><h1>Termíny</h1></div><button class="primary-btn" id="addReminderBtn">Pridať termín</button></div><div id="reminderList" class="simple-list"></div></section>
+
+      <section id="reminderDetailPage" class="page regular-detail-page reminder-detail-page">
+        <div class="regular-detail-header">
+          <button type="button" class="regular-detail-back" id="reminderDetailBack" aria-label="Späť na termíny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+          <strong>Termín</strong>
+        </div>
+        <div class="regular-detail-title"><h2 id="reminderDetailName"></h2></div>
+        <section class="regular-detail-info">
+          <div><span class="detail-info-icon" aria-hidden="true">▤</span><span>Suma</span><strong id="reminderDetailAmount"></strong></div>
+          <div><span class="detail-info-icon" aria-hidden="true">▦</span><span>Dátum</span><strong id="reminderDetailDate"></strong></div>
+        </section>
+        <button type="button" class="outline-btn regular-detail-action" id="reminderDetailEditBtn">✎ &nbsp; Upraviť termín</button>
+        <section class="regular-detail-section regular-detail-notification">
+          <div class="regular-detail-section-head">
+            <strong class="regular-detail-section-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Upozornenie</span></strong>
+            <span id="reminderDetailNotifyState"></span>
+          </div>
+          <p id="reminderDetailNotifyDescription"></p>
+          <button type="button" class="outline-btn regular-detail-action" id="reminderDetailNotifyEditBtn">Upraviť upozornenie</button>
+        </section>
+        <section class="regular-detail-section reminder-detail-note-section" id="reminderDetailNoteSection">
+          <div class="regular-detail-section-head"><strong>Poznámka</strong></div>
+          <p id="reminderDetailNote"></p>
+        </section>
+      </section>
 
       <section id="savingsPage" class="page"><div class="page-heading"><div><h1>Sporenie a investície</h1></div><button class="primary-btn" id="addSavingBtn">Pridať fond</button></div><div id="savingsList" class="savings-grid"></div></section>
 
