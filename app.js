@@ -1955,6 +1955,7 @@ function updateRegularNotificationUI() {
   const day = $('#regularNotifyDay').value || '10';
   const time = $('#regularNotifyTime').value || '09:00';
   $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
+  $('#regularNotifyLabel').innerHTML = dueDate ? 'Zapnúť upozornenie<br>v deň splatnosti' : 'Zapnúť mesačnú<br>pripomienku';
   $('#regularNotifyDayField').classList.toggle('hidden', Boolean(dueDate));
   $('#regularNotifyStatusText').textContent = (dueDate ? formatDate(dueDate) : 'Každý mesiac ' + day + '.') + ' · ' + time;
 }
