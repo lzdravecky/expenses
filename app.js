@@ -1252,7 +1252,6 @@ function undatedPaymentMarkerDate(displayedMonth = currentMonth) {
   return monthKey(displayedMonth) + '-01';
 }
 let activeRegularPaymentView = 'all';
-let activeRegularPaymentView = 'all';
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
   const monthlyTotal = regularMonthlyTotal();
