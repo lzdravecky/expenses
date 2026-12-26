@@ -1312,7 +1312,7 @@ function openRegularDetail(itemId) {
   $('#regularDetailHistory').innerHTML = history.length
     ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${money(item.amount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
     : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
-  openPage('regularDetail');
+  openPage('regularDetail', true);
   $('.nav-btn[data-page="regular"]').classList.add('active');
 }
 $('#regularDetailBack').onclick = () => openPage('regular', true);
