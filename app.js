@@ -1300,7 +1300,7 @@ function openRegularDetail(itemId) {
   if (!item) return;
   const paidEvent = currentMonthPaidPaymentEvent(item);
   const nextDate = nextPaymentDate(item);
-  const dueDate = nextDate ? (paidEvent?.dueDate || nextDate) : null;
+  const dueDate = item.date ? (paidEvent?.dueDate || nextDate || item.date) : null;
   const eventDueDate = dueDate || (paidEvent?.dueDate || undatedPaymentMarkerDate());
   const event = paymentEventFor(item.id, eventDueDate);
   const isPaid = Boolean(paidEvent && (!dueDate || paidEvent.dueDate === dueDate));
