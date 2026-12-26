@@ -57,7 +57,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
-  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(0);
+  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(1);
   await page.locator('#regularList [data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
@@ -178,6 +178,8 @@ test('disabling notifications automatically clears the paid status for the curre
   await expect(row).toContainText('Zaplatené');
 
   await row.locator('[data-edit-regular="payment-disable-notify"]').click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await page.locator('#regularDialog .regular-notification-toggle .regular-notification-switch').click();
   await expect(page.locator('#regularNotify')).not.toBeChecked();
@@ -220,12 +222,12 @@ test('editing a recurring payment preserves its saved anchor date after a paid o
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await page.locator('[data-edit-regular="payment-anchor"]').click();
+  await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDate')).toHaveValue('30.12.2026');
   await page.locator('#regularDialog .modal-foot [data-close]').click();
   await page.locator('#regularList [data-edit-regular="payment-anchor"]').click();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await page.locator('#markPaymentPaidBtn').click();
-  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await page.locator('#regularDetailPaidBtn').click();
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   await expect(row).toContainText('30.12.2026');
   await expect(row).not.toContainText('Zaplatené');
@@ -351,6 +353,8 @@ test('reminder notification label and switch stay on one row on mobile', async (
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="reminders"]:visible').click();
   await page.locator('[data-edit-reminder="reminder-mobile-layout"]').click();
+  await expect(page.locator('#reminderDetailPage')).toHaveClass(/active/);
+  await page.locator('#reminderDetailEditBtn').click();
 
   const label = page.locator('#reminderDialog .reminder-notification-toggle');
   const bell = page.locator('#reminderDialog .reminder-notification-bell');
@@ -412,6 +416,9 @@ test('unmarking a paid monthly occurrence clears the paid badge', async ({ page 
   await expect(row.locator('[data-open-payment-reminder]')).toHaveAttribute('data-due-date', '2026-12-30');
 
   await row.locator('[data-open-payment-reminder]').click();
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
+  await page.locator('#paymentReminderDialog button.close-btn').click();
+  await row.locator('[data-edit-regular]').click();
   await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako zaplatené');
 });
 
@@ -452,7 +459,7 @@ test('a payment marked paid in December is not shown as paid in January even whe
   await expect(row).toContainText('Zaplatené');
   await row.locator('[data-open-payment-reminder]').click();
   await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await page.locator('#regularDetailBack').click();
+  await page.locator('#paymentReminderDialog button.close-btn').click();
 
   await page.locator('#nextMonth').click();
   await expect(page.locator('#monthLabel')).toContainText('Január 2027');
@@ -567,6 +574,8 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await expect(page.locator('#regularList [data-edit-regular="dated-1"]')).toHaveCount(0);
 
   await page.locator('#regularList [data-edit-regular="undated-1"]').click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await page.locator('#regularNotifyStatus').click();
