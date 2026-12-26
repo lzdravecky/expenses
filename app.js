@@ -1636,7 +1636,7 @@ function updateReminderNotificationUI() {
   const time = $('#reminderNotifyDate').dataset.time || '09:00';
   $('#reminderNotifyLabel').textContent = 'Zapnúť upozornenie';
   $('#reminderNotifyStatus').classList.toggle('hidden', !enabled || !date);
-  $('#reminderNotifyStatusText').textContent = date ? 'Notifikácia nastavená ' + formatDate(date) + ' o ' + time : '';
+  $('#reminderNotifyStatusText').textContent = date ? formatDate(date) + ' · ' + time : '';
 }
 let activeReminderDetailId = null;
 function openReminderDetail(id) {
