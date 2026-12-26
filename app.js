@@ -1268,10 +1268,12 @@ function renderRegular() {
           <strong>${esc(item.name)}</strong>
           <small>${item.frequency}${displayedDueDate ? ' · ' + formatDate(displayedDueDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
           ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
-          <span class="payment-status-pill ${isPaid ? 'is-paid' : 'is-pending'}">${isPaid ? 'Zaplatené' : 'Čaká na úhradu'}</span>
         </span>
       </span>
-      <span class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></span>
+      <span class="regular-payment-meta">
+        <strong>${item.amount ? money(item.amount) : '—'}</strong>
+        <span class="payment-status-pill ${isPaid ? 'is-paid' : 'is-pending'}">${isPaid ? 'Zaplatené' : 'Čaká na úhradu'}</span>
+      </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
