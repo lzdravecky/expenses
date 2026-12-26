@@ -130,17 +130,20 @@ test('marking a future payment as paid remains visible on the list and when reop
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   await expect(row).toContainText('25.02.2027');
   await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailPaidBtn').click();
 
-  await expect(page.locator('#regularDetailPage')).not.toHaveClass(/active/);
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailStatus')).toContainText('Zaplatené');
+  await page.locator('#regularDetailBack').click();
   await expect(row).toContainText('Zaplatené');
   await expect(row).toContainText('25.02.2027');
 
   await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
   await expect(page.locator('#paymentReminderPaidStatus')).toBeVisible();
-  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await expect(page.locator('#regularDetailPaidBtn')).toBeEnabled();
+  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await expect(page.locator('#markPaymentPaidBtn')).toBeEnabled();
 });
 
 
