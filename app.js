@@ -1297,8 +1297,8 @@ function renderRegular() {
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
-  for (const button of $('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
-  for (const button of $('#regularList [data-open-payment-reminder]')) button.onclick = event => { event.stopPropagation(); openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate); };
+  for (const button of $('##regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
+  for (const button of $('##regularList [data-open-payment-reminder]')) button.onclick = event => { event.stopPropagation(); openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate); };
   for (const button of $$('#regularList [data-toggle-undated-paid]')) button.onclick = async event => {
     event.stopPropagation();
     const itemId = button.dataset.toggleUndatedPaid;
