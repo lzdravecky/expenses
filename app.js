@@ -1364,7 +1364,7 @@ function renderReminders() {
       </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
-  $('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminderDetail(button.dataset.editReminder));
+  $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminderDetail(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function selectedSavingIds() {
