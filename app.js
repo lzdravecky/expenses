@@ -1968,9 +1968,11 @@ function updateRegularNotificationUI() {
   const day = $('#regularNotifyDay').value || '10';
   const time = $('#regularNotifyTime').value || '09:00';
   $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
-  $('#regularNotifyLabel').innerHTML = dueDate ? 'Zapnúť upozornenie<br>v deň splatnosti' : 'Zapnúť mesačnú<br>pripomienku';
+  $('#regularNotifyLabel').innerHTML = dueDate ? 'Zapnúť upozornenie<br>v deň splatnosti' : 'Zapnúť mesačné<br>upozornenie';
   $('#regularNotifyDayField').classList.toggle('hidden', Boolean(dueDate));
   $('#regularNotifyStatusText').textContent = (dueDate ? formatDate(dueDate) : 'Každý mesiac ' + day + '.') + ' · ' + time;
+  $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
+  $('#regularNotifyTimeLabel').textContent = time;
 }
 $('#regularNotify').onchange = () => {
   updateRegularNotificationUI();
@@ -1981,6 +1983,26 @@ $('#regularNotifyStatus').onclick = () => {
 };
 $('#regularNotifyTime').onchange = updateRegularNotificationUI;
 $('#regularNotifyDay').onchange = updateRegularNotificationUI;
+$('#regularNotifyDayPicker').onclick = () => {
+  const day = Number($('#regularNotifyDay').value || 10);
+  const now = new Date();
+  const iso = localDateISO(new Date(now.getFullYear(), now.getMonth(), Math.min(28, Math.max(1, day))));
+  const proxy = {
+    dataset: { isoDate: iso }, value: iso,
+    dispatchEvent() {
+      const selectedDay = Math.min(28, Number(this.dataset.isoDate.slice(-2)) || 10);
+      $('#regularNotifyDay').value = String(selectedDay);
+      updateRegularNotificationUI();
+    }
+  };
+  openCalendar(proxy);
+};
+let pendingRegularNotifyTime = false;
+$('#regularNotifyTimePicker').onclick = () => {
+  pendingRegularNotifyTime = true;
+  $('#reminderTimeInput').value = $('#regularNotifyTime').value || '09:00';
+  showDialog('#reminderTimeDialog');
+};
 $('#regularDate').addEventListener('change', updateRegularNotificationUI);
 $('#regularForm').onsubmit = async event => {
   event.preventDefault();
@@ -2365,8 +2387,16 @@ $('#reminderNotifyStatus').onclick = () => {
 };
 $('#reminderTimeForm').onsubmit = event => {
   event.preventDefault();
+  const selectedTime = $('#reminderTimeInput').value || '09:00';
+  if (pendingRegularNotifyTime) {
+    $('#regularNotifyTime').value = selectedTime;
+    pendingRegularNotifyTime = false;
+    $('#reminderTimeDialog').close();
+    updateRegularNotificationUI();
+    return;
+  }
   $('#reminderNotifyDate').dataset.date = pendingReminderNotifyDate;
-  $('#reminderNotifyDate').dataset.time = $('#reminderTimeInput').value || '09:00';
+  $('#reminderNotifyDate').dataset.time = selectedTime;
   $('#reminderNotify').checked = true;
   $('#reminderTimeDialog').close();
   updateReminderNotificationUI();
