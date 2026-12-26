@@ -11,7 +11,8 @@ Personalizable monthly budget and expense tracker built with Vite, plain HTML, C
 ## Tests and build
 
 - `npm test` runs the synchronization unit tests using Node's built-in test runner.
-- GitHub Actions also runs a Playwright browser smoke test and a production build on branch pushes and pull requests.
+- The CI workflow runs unit tests, Playwright browser tests, and a production build on pull requests targeting `main` and on feature-branch pushes.
+- The GitHub Pages deployment workflow repeats validation and deploys `dist/` after changes reach `main`.
 - `npm run build` creates the production site in `dist/`.
 
 ## Household data and synchronization
