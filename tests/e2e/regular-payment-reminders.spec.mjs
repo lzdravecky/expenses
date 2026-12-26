@@ -47,11 +47,7 @@ test('reminder list shows only a consistently sized notification bell', async ({
   });
   expect(Math.abs(reminderAlignment.amountTop - reminderAlignment.titleTop)).toBeLessThanOrEqual(2);
   expect(reminderAlignment.statusTop).toBeGreaterThan(reminderAlignment.amountTop);
-  const bellSize = await reminder.locator('.reminder-notify-icon').evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
-  });
-  expect(bellSize).toEqual({ width: 20, height: 20 });
+  await expect(reminder.locator('.reminder-notify-icon')).toHaveCount(0);
 });
 
 test('recurring payment rows open a detail page with payment and reminder actions', async ({ page }) => {
@@ -66,7 +62,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
-  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(1);
+  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(0);
   await page.locator('#regularList [data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
