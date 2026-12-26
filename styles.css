@@ -3728,3 +3728,95 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     gap:9px;
   }
 }
+
+
+/* Recurring payment detail: notification panel matches the reminder detail visual. */
+#regularDetailPage .regular-detail-notification-panel{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  margin:14px 0 0;
+  padding:0 12px 9px;
+  border:1.5px solid #8bd6a7;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDetailPage .regular-detail-notification-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:40px;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+}
+#regularDetailPage .regular-detail-notification-bell{
+  display:block;
+  flex:0 0 17px;
+  width:17px;
+  height:17px;
+  fill:none;
+  stroke:#8bd6a7;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularDetailPage .regular-detail-notification-top>strong{flex:1;min-width:0}
+#regularDetailPage .regular-detail-notification-switch{
+  position:relative;
+  display:block;
+  flex:0 0 40px;
+  width:40px;
+  height:23px;
+  border-radius:20px;
+  background:#52c982;
+}
+#regularDetailPage .regular-detail-notification-switch::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:20px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0003;
+}
+#regularDetailPage .regular-detail-notification-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:24px;
+  padding-top:5px;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+  font-size:10px;
+  line-height:1.35;
+}
+#regularDetailPage .regular-detail-notification-meta>strong{color:var(--ink);white-space:nowrap}
+#regularDetailPage .regular-detail-notification-meta>span{min-width:0;color:var(--muted);white-space:nowrap}
+#regularDetailPage .regular-detail-notification-meta>button{
+  flex:0 0 auto;
+  margin-left:auto;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font:700 10px inherit;
+  white-space:nowrap;
+  cursor:pointer;
+}
+#regularDetailPage .regular-detail-notification-panel.is-disabled{
+  border-color:var(--line);
+  opacity:.8;
+}
+#regularDetailPage .regular-detail-notification-panel.is-disabled .regular-detail-notification-switch{
+  background:#64736b;
+}
+#regularDetailPage .regular-detail-notification-panel.is-disabled .regular-detail-notification-switch::after{
+  left:3px;
+}
+@media(max-width:390px){
+  #regularDetailPage .regular-detail-notification-panel{padding:0 10px 8px}
+  #regularDetailPage .regular-detail-notification-meta{gap:6px;font-size:9px}
+  #regularDetailPage .regular-detail-notification-meta>button{font-size:9px}
+}
