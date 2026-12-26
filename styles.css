@@ -3354,3 +3354,137 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
   stroke-linecap:round;
   stroke-linejoin:round;
 }
+
+
+/* Reminder list and detail share the recurring-payment visual language,
+   while retaining reminder-specific date and notification semantics. */
+#reminderList .reminder-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:76px;
+  padding:11px 14px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--card);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+  box-shadow:none;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+#reminderList .reminder-card:active{transform:scale(.99)}
+#reminderList .reminder-card:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#reminderList .reminder-copy{
+  display:grid;
+  flex:1 1 auto;
+  gap:4px;
+  min-width:0;
+}
+#reminderList .reminder-copy>strong{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+#reminderList .reminder-copy>small{font-size:11px;line-height:1.3;color:var(--muted)}
+#reminderList .reminder-meta{
+  display:flex;
+  flex:0 0 124px;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:6px;
+  min-width:0;
+  text-align:right;
+}
+#reminderList .reminder-meta>strong{width:100%;font-size:15px;line-height:1.2;text-align:right;white-space:nowrap}
+#reminderList .reminder-notify-state{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  max-width:100%;
+  font-size:10px;
+  font-weight:650;
+  line-height:1.2;
+  text-align:right;
+  white-space:nowrap;
+}
+#reminderList .reminder-notify-state svg{
+  display:block;
+  flex:0 0 15px;
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#reminderList .reminder-notify-state.is-enabled{color:var(--green)}
+#reminderList .reminder-notify-state.is-disabled{color:var(--muted)}
+#reminderDetailPage{
+  display:none;
+  width:100%;
+  max-width:560px;
+  margin:0 auto 24px;
+  padding:0 0 24px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+}
+#reminderDetailPage.active{display:block}
+#reminderDetailPage .regular-detail-header{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  min-height:42px;
+  margin:0 0 20px;
+  color:var(--ink);
+  font-size:14px;
+}
+#reminderDetailPage .regular-detail-back{
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));
+  border-radius:50%;
+  background:color-mix(in srgb,var(--green) 8%,var(--card));
+  color:var(--green);
+  box-shadow:0 2px 7px rgba(0,0,0,.06);
+  transition:background .16s ease,transform .16s ease,border-color .16s ease;
+}
+#reminderDetailPage .regular-detail-back:hover{background:color-mix(in srgb,var(--green) 15%,var(--card));border-color:var(--green);transform:translateX(-1px)}
+#reminderDetailPage .regular-detail-back:active{transform:scale(.96)}
+#reminderDetailPage .regular-detail-back svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#reminderDetailPage .regular-detail-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#reminderDetailPage .regular-detail-title h2{margin:0;font-size:25px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+#reminderDetailPage .regular-detail-info{display:block;width:100%;margin:0 0 16px;padding:7px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#reminderDetailPage .regular-detail-info>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:43px;border-bottom:1px solid var(--line);font-size:13px}
+#reminderDetailPage .regular-detail-info>div:last-child{border-bottom:0}
+#reminderDetailPage .regular-detail-info>div>span:nth-child(2){color:var(--muted)}
+#reminderDetailPage .regular-detail-info>div>strong{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+#reminderDetailPage .detail-info-icon{color:var(--green);font-size:17px;text-align:center}
+#reminderDetailPage .regular-detail-action{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border-radius:13px;font-size:13px;font-weight:700}
+#reminderDetailPage .regular-detail-section{display:block;width:100%;margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#reminderDetailPage .regular-detail-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px;font-size:14px;font-weight:700}
+#reminderDetailPage .regular-detail-section-head>span{color:var(--green);font-size:11px;font-weight:700}
+#reminderDetailPage .regular-detail-section-title{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;font-weight:700}
+#reminderDetailPage .regular-detail-section-title svg{display:block;flex:0 0 19px;width:19px;height:19px;fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#reminderDetailPage .regular-detail-section p{margin:8px 0 12px;color:var(--muted);font-size:12px;line-height:1.45}
+#reminderDetailPage .regular-detail-section .regular-detail-action{min-height:38px;margin:0;padding:8px 12px;font-size:12px}
+#reminderDetailPage .reminder-detail-note-section p{margin-bottom:0}
+@media(max-width:390px){
+  #reminderList .reminder-card{min-height:72px;padding:10px 12px;gap:8px}
+  #reminderList .reminder-copy>strong{font-size:14px}
+  #reminderList .reminder-meta{flex-basis:116px}
+  #reminderList .reminder-meta>strong{font-size:14px}
+  #reminderList .reminder-notify-state{font-size:9px}
+  #reminderDetailPage .regular-detail-title h2{font-size:23px}
+  #reminderDetailPage .regular-detail-info{padding:5px 11px}
+  #reminderDetailPage .regular-detail-info>div{min-height:41px;gap:8px;font-size:12px}
+}
