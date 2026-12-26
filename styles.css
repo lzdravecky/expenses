@@ -2895,3 +2895,24 @@ html[data-theme="light"] #regularList .payment-status-pill.is-pending{color:#687
   #regularList .regular-payment-meta>strong{font-size:14px}
   #regularList .payment-status-pill{font-size:9px;padding:4px 7px}
 }
+
+
+/* Align amount and status to the exact same right edge. */
+#regularList .regular-payment-meta{
+  box-sizing:border-box;
+  width:112px;
+  max-width:42%;
+  align-items:flex-end;
+  text-align:right;
+}
+#regularList .regular-payment-meta>strong{
+  display:block;
+  width:100%;
+  text-align:right;
+}
+#regularList .payment-status-pill{
+  align-self:flex-end;
+}
+@media(max-width:390px){
+  #regularList .regular-payment-meta{width:108px;max-width:45%}
+}
