@@ -3618,3 +3618,25 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   #reminderNotifyStatus #reminderNotifyStatusText{font-size:10px}
   #reminderNotifyStatus .notification-edit{font-size:10px}
 }
+
+
+/* Keep the monthly-equivalent option compact on one line. */
+.regular-include-label{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:7px;
+  width:100%;
+  max-width:100%;
+  white-space:nowrap;
+  font-size:11px;
+  line-height:1.25;
+}
+.regular-include-label input{
+  flex:0 0 auto;
+  margin:0;
+}
+@media(max-width:390px){
+  .regular-include-label{font-size:10px;letter-spacing:-.01em;gap:6px}
+}
