@@ -1203,7 +1203,7 @@ function renderTransactions() {
       const deltaY = event.clientY - startY;
       if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) return;
       if (deltaX < 0) {
-        $$('#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
+        $$( '#transactionList .transaction-swipe.is-open').forEach(item => item.classList.remove('is-open'));
         row.classList.add('is-open');
       } else {
         row.classList.remove('is-open');
