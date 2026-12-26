@@ -1250,17 +1250,12 @@ function nextPaymentDate(item, fromDate = new Date()) {
 
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
-  const monthly = regularMonthlyTotal();
-  $('#regularTotal').textContent = money(monthly);
-  $('#regularCount').textContent = items.length;
   const sortedItems = items.map(item => ({ item, nextDate: nextPaymentDate(item) })).sort((a, b) => {
     if (!a.nextDate && !b.nextDate) return (a.item.name || '').localeCompare(b.item.name || '', 'sk', { sensitivity: 'base' });
     if (!a.nextDate) return 1;
     if (!b.nextDate) return -1;
     return a.nextDate.localeCompare(b.nextDate);
   });
-  const upcoming = sortedItems.find(row => row.nextDate);
-  $('#nextReminder').textContent = upcoming ? formatDate(upcoming.nextDate) : '—';
   $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
     const paidEventThisMonth = currentMonthPaidPaymentEvent(item);
     const displayedDueDate = paidEventThisMonth?.dueDate || nextDate;
