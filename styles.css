@@ -3525,3 +3525,43 @@ html[data-theme="light"] #reminderList .reminder-meta .reminder-notify-pill.is-p
 @media(max-width:390px){
   #reminderList .reminder-meta .reminder-notify-pill{font-size:9px;padding:4px 7px}
 }
+
+
+/* Force reminder notification state to remain a single-line badge. */
+#reminderList .reminder-card .reminder-meta{
+  flex:0 0 132px;
+  width:132px;
+  max-width:46%;
+  min-width:0;
+  align-items:flex-end;
+}
+#reminderList .reminder-card .reminder-meta .reminder-notify-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:max-content!important;
+  max-width:none!important;
+  min-width:max-content!important;
+  align-self:flex-end!important;
+  box-sizing:border-box!important;
+  padding:4px 8px!important;
+  border:1px solid #70c994!important;
+  border-radius:999px!important;
+  background:color-mix(in srgb,#52c982 18%,var(--card))!important;
+  color:#78dda0!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-pending{
+  border-color:#aebd72!important;
+  background:color-mix(in srgb,#c5d66b 19%,var(--card))!important;
+  color:#dce98c!important;
+}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-paid{color:#237a48!important}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-pending{color:#68751e!important}
+@media(max-width:390px){
+  #reminderList .reminder-card .reminder-meta{flex-basis:132px;width:132px;max-width:48%}
+  #reminderList .reminder-card .reminder-meta .reminder-notify-pill{font-size:8.5px!important;padding:4px 7px!important}
+}
