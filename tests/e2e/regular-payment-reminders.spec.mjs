@@ -83,6 +83,8 @@ test('recurring payment rows open a detail page with payment and reminder action
   });
   expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
   expect(paymentAlignment.statusTop).toBeGreaterThan(paymentAlignment.amountTop);
+  await paymentRow.locator('[data-edit-regular="payment-1"]').click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
