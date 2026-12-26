@@ -1563,10 +1563,11 @@ let activePaymentReminder = null;
 function openPaymentReminder(itemId, dueDate) {
   const item = state.regular.find(row => row.id === itemId && row.kind === 'payment');
   if (!item || !dueDate) return;
-  activePaymentReminder = { itemId, dueDate };
-  const event = paymentEventFor(itemId, dueDate);
+  const eventDueDate = item.date ? dueDate : undatedPaymentMarkerDate();
+  activePaymentReminder = { itemId, dueDate: eventDueDate };
+  const event = paymentEventFor(itemId, eventDueDate);
   $('#paymentReminderTitle').textContent = item.name;
-  $('#paymentReminderDescription').textContent = `${money(item.amount)} · splatnosť ${formatDate(dueDate)}`;
+  $('#paymentReminderDescription').textContent = item.date ? `${money(item.amount)} · splatnosť ${formatDate(dueDate)}` : `${money(item.amount)} · mesačná pripomienka`;
   const paid = paymentEventIsPaidInSelectedMonth(event);
   $('#paymentReminderPaidStatus').classList.toggle('hidden', !paid);
   $('#markPaymentPaidBtn').classList.remove('hidden');
