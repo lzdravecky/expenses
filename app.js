@@ -1353,17 +1353,18 @@ function renderReminders() {
   });
   $('#reminderList').innerHTML = items.map(item => {
     const notificationEnabled = Boolean(item.notify && item.notifyDate);
-    const bell = `<span class="reminder-notify-icon ${notificationEnabled ? 'is-enabled' : 'is-disabled'}" role="img" aria-label="${notificationEnabled ? 'Upozornenie nastavené' : 'Upozornenie nenastavené'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>${notificationEnabled ? '' : '<path d="m3 3 18 18"/>'}</svg></span>`;
-    return `<button type="button" class="simple-item simple-item-button reminder-item" data-edit-reminder="${item.id}">
-      ${bell}
-      <div class="reminder-copy"><strong>${esc(item.name)}</strong>
+    const notifyLabel = notificationEnabled ? 'Upozornenie zapnuté' : 'Bez upozornenia';
+    return `<button type="button" class="simple-item simple-item-button reminder-item reminder-card" data-edit-reminder="${item.id}">
+      <span class="reminder-copy"><strong>${esc(item.name)}</strong>
         ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
         <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
-      </div>
-      <div class="right-side"><strong>${item.amount ? money(item.amount) : '—'}</strong></div>
+      </span>
+      <span class="reminder-meta"><strong>${item.amount ? money(item.amount) : '—'}</strong>
+        <span class="reminder-notify-state ${notificationEnabled ? 'is-enabled' : 'is-disabled'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>${notifyLabel}</span>
+      </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
-  $$('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminder(button.dataset.editReminder));
+  $('#reminderList [data-edit-reminder]').forEach(button => button.onclick = () => openReminderDetail(button.dataset.editReminder));
 }
 function savingTotal(saving) { return Number(saving.balance || 0) + (saving.contributions || []).reduce((sum, item) => sum + Number(item.amount || 0), 0); }
 function selectedSavingIds() {
@@ -1637,6 +1638,35 @@ function updateReminderNotificationUI() {
   $('#reminderNotifyStatus').classList.toggle('hidden', !enabled || !date);
   $('#reminderNotifyStatusText').textContent = date ? 'Notifikácia nastavená ' + formatDate(date) + ' o ' + time : '';
 }
+let activeReminderDetailId = null;
+function openReminderDetail(id) {
+  const item = state.regular.find(row => row.id === id && row.kind === 'reminder');
+  if (!item) return;
+  activeReminderDetailId = id;
+  const notificationEnabled = Boolean(item.notify && item.notifyDate);
+  $('#reminderDetailName').textContent = item.name || 'Termín';
+  $('#reminderDetailAmount').textContent = item.amount ? money(item.amount) : '—';
+  $('#reminderDetailDate').textContent = item.date ? formatDate(item.date) : 'Bez dátumu';
+  $('#reminderDetailNotifyState').textContent = notificationEnabled ? 'Zapnuté' : 'Vypnuté';
+  $('#reminderDetailNotifyDescription').textContent = notificationEnabled
+    ? 'Pripomenúť ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '.'
+    : 'Pre tento termín nie je nastavené upozornenie.';
+  $('#reminderDetailNote').textContent = item.note || 'Bez poznámky.';
+  $('#reminderDetailNoteSection').classList.toggle('hidden', !item.note);
+  openPage('reminderDetail');
+  $('.nav-btn[data-page="reminders"]').classList.add('active');
+}
+$('#reminderDetailBack').onclick = () => openPage('reminders', true);
+$('#reminderDetailEditBtn').onclick = () => {
+  const id = activeReminderDetailId;
+  openPage('reminders');
+  if (id) openReminder(id);
+};
+$('#reminderDetailNotifyEditBtn').onclick = () => {
+  const id = activeReminderDetailId;
+  openPage('reminders');
+  if (id) openReminder(id);
+};
 function openReminder(id) {
   editingRegularId = id || null; const item = id ? state.regular.find(row => row.id === id && row.kind === 'reminder') : null;
   $('#reminderDialogTitle').textContent = item ? 'Upraviť termín' : 'Pridať pripomienku';
