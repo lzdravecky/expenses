@@ -1280,7 +1280,9 @@ function renderRegular() {
 
 }
 
+let activeRegularDetailItemId = null;
 function openRegularDetail(itemId) {
+  activeRegularDetailItemId = itemId;
   const item = state.regular.find(row => row.id === itemId && row.kind === 'payment');
   if (!item) return;
   const paidEvent = currentMonthPaidPaymentEvent(item);
@@ -1314,7 +1316,7 @@ function openRegularDetail(itemId) {
 }
 $('#regularDetailBack').onclick = () => $('#regularDetailDialog').close();
 $('#regularDetailEditBtn').onclick = () => {
-  const itemId = activePaymentReminder?.itemId;
+  const itemId = activeRegularDetailItemId;
   $('#regularDetailDialog').close();
   if (itemId) openRegular(itemId);
 };
