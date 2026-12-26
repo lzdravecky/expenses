@@ -24,7 +24,14 @@ Deleting an account requires password reauthentication. The household and its fi
 
 ## Reminders and push notifications
 
-Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function sends due reminders to registered devices at the selected local time (Europe/Bratislava), checked every minute. Notification taps open the app's GitHub Pages path (`/expenses/`), not the domain root.
+Reminder push notifications require browser notification permission and a supported browser with Push API and service-worker support. On iPhone and iPad, add Expenses to the Home Screen and open it as a web app before enabling push notifications. The deployed Supabase Edge Function checks registered devices every minute and sends reminders at the selected local time (Europe/Bratislava).
+
+- **Dated reminders:** recurring payments and one-off terms can notify on their due date at the selected time.
+- **Undated recurring payments:** enable a monthly reminder and choose a day from the 1st to the 28th and a time. The reminder is skipped for the current month once that payment is marked as paid.
+- **Payment tracking:** recurring payments are grouped into dated and undated views. Undated payments have a monthly paid/unpaid status; the status resets with the calendar month. The overview shows the planned monthly amount, payment count and next dated payment.
+- **History and notes:** payment details show payment history, reminder settings and a separately labeled note card when a note is present.
+
+Notification taps open the app's GitHub Pages path (`/expenses/`), not the domain root.
 
 ## GitHub Pages
 
