@@ -3681,3 +3681,50 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   #reminderDialog .reminder-notification-control{padding:0 11px 9px}
   #reminderDialog .reminder-notification-toggle-row{gap:9px!important}
 }
+
+
+/* Unified notification panels: full app width, content-driven height.
+   The reminder dialog is the visual reference for both forms. */
+#regularDialog .regular-notification-control,
+#reminderDialog .reminder-notification-control{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  height:auto;
+  margin:4px 0 8px;
+  padding:0 14px 10px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDialog .regular-notification-toggle-row,
+#reminderDialog .reminder-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:48px;
+}
+#regularDialog .regular-notification-control .regular-notification-toggle,
+#reminderDialog .reminder-notification-control .reminder-notification-toggle{
+  min-width:0;
+}
+#regularDialog .regular-notification-control .regular-notification-options{
+  width:100%;
+}
+#reminderDialog #reminderNotifyStatus{
+  width:100%;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control,
+  #reminderDialog .reminder-notification-control{
+    padding:0 11px 9px;
+  }
+  #regularDialog .regular-notification-toggle-row,
+  #reminderDialog .reminder-notification-toggle-row{
+    gap:9px;
+  }
+}
