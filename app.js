@@ -1276,9 +1276,71 @@ function renderRegular() {
       </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegular(button.dataset.editRegular));
+  $('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegularDetail(button.dataset.editRegular));
 
 }
+
+function openRegularDetail(itemId) {
+  const item = state.regular.find(row => row.id === itemId && row.kind === 'payment');
+  if (!item) return;
+  const paidEvent = currentMonthPaidPaymentEvent(item);
+  const dueDate = paidEvent?.dueDate || nextPaymentDate(item);
+  const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
+  const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
+  activePaymentReminder = dueDate ? { itemId, dueDate } : null;
+  $('#regularDetailName').textContent = item.name;
+  $('#regularDetailAmount').textContent = money(item.amount);
+  $('#regularDetailDue').textContent = dueDate ? formatDate(dueDate) : 'Neuvedená';
+  $('#regularDetailFrequency').textContent = item.frequency || '—';
+  $('#regularDetailStatus').textContent = isPaid ? 'Zaplatené' : 'Čaká na úhradu';
+  $('#regularDetailStatus').className = 'payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending');
+  $('#regularDetailStatusText').textContent = isPaid ? 'Zaplatené' : 'Čaká na úhradu';
+  $('#regularDetailPaidBtn').textContent = isPaid ? 'Označiť ako nezaplatené' : 'Označiť ako zaplatené';
+  $('#regularDetailPaidBtn').disabled = !dueDate;
+  $('#regularDetailNotifyState').textContent = item.notify ? 'Zapnuté' : 'Vypnuté';
+  $('#regularDetailNotifyDescription').textContent = item.notify
+    ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.'
+    : 'Upozornenie pre túto platbu je vypnuté.';
+  $('#regularDetailNote').textContent = item.note || '';
+  $('#regularDetailNote').classList.toggle('hidden', !item.note);
+  const history = state.paymentEvents
+    .filter(row => row.regularItemId === itemId && row.paidAt)
+    .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
+    .slice(0, 5);
+  $('#regularDetailHistory').innerHTML = history.length
+    ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${money(item.amount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
+    : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
+  showDialog('#regularDetailDialog');
+}
+$('#regularDetailBack').onclick = () => $('#regularDetailDialog').close();
+$('#regularDetailEditBtn').onclick = () => {
+  const itemId = activePaymentReminder?.itemId;
+  $('#regularDetailDialog').close();
+  if (itemId) openRegular(itemId);
+};
+$('#regularDetailNotifyEditBtn').onclick = () => {
+  const itemId = activePaymentReminder?.itemId;
+  $('#regularDetailDialog').close();
+  if (itemId) openRegular(itemId);
+};
+$('#regularDetailPaidBtn').onclick = async () => {
+  if (!activePaymentReminder) return;
+  const button = $('#regularDetailPaidBtn');
+  const existing = paymentEventFor(activePaymentReminder.itemId, activePaymentReminder.dueDate);
+  const wasPaid = paymentEventIsPaidInSelectedMonth(existing);
+  button.disabled = true;
+  try {
+    await savePaymentEvent(wasPaid
+      ? { paid_at: null, paid_by: null }
+      : { paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
+    $('#regularDetailDialog').close();
+  } catch (error) {
+    alert('Stav platby sa nepodarilo zmeniť. ' + (error.message || 'Skús to znova.'));
+  } finally {
+    button.disabled = false;
+  }
+};
+
 function renderReminders() {
   const items = state.regular.filter(item => item.kind === 'reminder').sort((a, b) => {
     if (!a.date && !b.date) return (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' });
