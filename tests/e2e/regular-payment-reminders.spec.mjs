@@ -538,3 +538,38 @@ test('clicking the income balance does not jump or scroll the income page', asyn
   expect(after).toBe(before);
   await expect(page.locator('#incomePage')).toBeVisible();
 });
+
+
+test('recurring payments have all, dated and undated tabs and monthly reminder day', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [
+      { id: 'dated-1', name: 'Netflix', amount: 9.49, frequency: 'Mesačne', date: '2026-12-30', kind: 'payment', include: true, note: '', notify: false, notify_date: null, notify_time: '09:00' },
+      { id: 'dated-2', name: 'Hypotéka', amount: 760, frequency: 'Mesačne', date: '2026-12-31', kind: 'payment', include: true, note: '', notify: false, notify_date: null, notify_time: '09:00' },
+      { id: 'undated-1', name: 'Potraviny', amount: 300, frequency: 'Mesačne', date: null, kind: 'payment', include: true, note: '', notify: true, notify_date: '2000-01-15', notify_time: '09:00' }
+    ]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+
+  const tabs = page.locator('#regularList .regular-payment-tabs');
+  await expect(tabs.locator('[data-regular-view="all"]')).toContainText('Všetky');
+  await expect(tabs.locator('[data-regular-view="all"]')).toContainText('3');
+  await expect(tabs.locator('[data-regular-view="dated"]')).toContainText('2');
+  await expect(tabs.locator('[data-regular-view="undated"]')).toContainText('1');
+  await expect(page.locator('#regularList [data-edit-regular="dated-1"]')).toBeVisible();
+  await expect(page.locator('#regularList [data-edit-regular="undated-1"]')).toBeVisible();
+
+  await tabs.locator('[data-regular-view="undated"]').click();
+  await expect(page.locator('#regularList [data-edit-regular="undated-1"]')).toBeVisible();
+  await expect(page.locator('#regularList [data-edit-regular="dated-1"]')).toHaveCount(0);
+
+  await page.locator('#regularList [data-edit-regular="undated-1"]').click();
+  await expect(page.locator('#regularDialog')).toBeVisible();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await page.locator('#regularNotifyStatus').click();
+  await expect(page.locator('#regularNotifyDayField')).toBeVisible();
+  await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
+});
