@@ -74,7 +74,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   const paymentAlignment = await paymentRow.evaluate(element => {
     const title = element.querySelector('.regular-payment-copy > strong').getBoundingClientRect();
     const amount = element.querySelector('.regular-payment-meta > strong').getBoundingClientRect();
-    const status = element.querySelector('.regular-payment-meta > span').getBoundingClientRect();
+    const status = element.querySelector('.regular-payment-meta > .payment-status-pill').getBoundingClientRect();
     return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
   });
   expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
