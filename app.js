@@ -1218,7 +1218,7 @@ function renderTransactions() {
       });
     } else if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       track.addEventListener('click', () => {
-        $('#transactionList .transaction-swipe.is-open').forEach(item => {
+        $$('#transactionList .transaction-swipe.is-open').forEach(item => {
           if (item !== row) item.classList.remove('is-open');
         });
         row.classList.toggle('is-open');
@@ -1276,7 +1276,7 @@ function renderRegular() {
       </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
-  $('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegularDetail(button.dataset.editRegular));
+  $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegularDetail(button.dataset.editRegular));
 
 }
 
