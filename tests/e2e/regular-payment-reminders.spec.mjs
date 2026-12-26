@@ -601,4 +601,18 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await page.locator('#regularNotifyStatus').click();
   await expect(page.locator('#regularNotifyDayField')).toBeVisible();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
+  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('15. deň v mesiaci');
+
+  await page.locator('#regularNotifyDayPicker').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-18"]:not(.muted-day)').click();
+  await expect(page.locator('#regularNotifyDay')).toHaveValue('18');
+  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('18. deň v mesiaci');
+
+  await page.locator('#regularNotifyTimePicker').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('10:30');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('10:30');
+  await expect(page.locator('#regularNotifyTimeLabel')).toHaveText('10:30');
 });
