@@ -4145,3 +4145,17 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     padding-top:11px;
   }
 }
+
+
+/* List cards no longer reserve space for decorative notification bells. */
+#reminderList .reminder-item{
+  grid-template-columns:minmax(0,1fr) minmax(90px,32%);
+}
+@media(max-width:520px){
+  #reminderList .reminder-item{
+    grid-template-columns:minmax(0,1fr) minmax(82px,32%);
+  }
+}
+#regularList .regular-payment-row{
+  gap:12px;
+}
