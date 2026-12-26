@@ -1532,7 +1532,8 @@ function openRegular(id) {
   const notifyTimeSelect = $('#regularNotifyTime');
   if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
   notifyTimeSelect.value = notifyTime;
-  $('#regularNotifyOptions').classList.toggle('hidden', !$('#regularNotify').checked);
+  updateRegularNotificationUI();
+  $('#regularNotifyOptions').classList.add('hidden');
   $('#deleteRegularBtn').classList.toggle('hidden', !item); showDialog('#regularDialog');
 }
 let activePaymentReminder = null;
@@ -1924,7 +1925,22 @@ $('#categoryForm').onsubmit = event => {
   else state.categories.push({ id: uid(), ...category });
   editingCategoryId = null; event.target.reset(); closeDialogs(); save();
 };
-$('#regularNotify').onchange = () => $('#regularNotifyOptions').classList.toggle('hidden', !$('#regularNotify').checked);
+function updateRegularNotificationUI() {
+  const enabled = $('#regularNotify').checked;
+  const dueDate = getDateInput($('#regularDate'));
+  const time = $('#regularNotifyTime').value || '09:00';
+  $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
+  $('#regularNotifyStatusText').textContent = (dueDate ? formatDate(dueDate) : 'Dátum neurčený') + ' · ' + time;
+}
+$('#regularNotify').onchange = () => {
+  updateRegularNotificationUI();
+  if (!$('#regularNotify').checked) $('#regularNotifyOptions').classList.add('hidden');
+};
+$('#regularNotifyStatus').onclick = () => {
+  $('#regularNotifyOptions').classList.toggle('hidden');
+};
+$('#regularNotifyTime').onchange = updateRegularNotificationUI;
+$('#regularDate').addEventListener('change', updateRegularNotificationUI);
 $('#regularForm').onsubmit = async event => {
   event.preventDefault();
   const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: getDateInput($('#regularDate')), kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim(), notify: $('#regularNotify').checked, notifyDate: null, notifyTime: $('#regularNotifyTime').value || '09:00' };
