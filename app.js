@@ -1360,7 +1360,7 @@ function renderReminders() {
         <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </span>
       <span class="reminder-meta"><strong>${item.amount ? money(item.amount) : '—'}</strong>
-        <span class="reminder-notify-state ${notificationEnabled ? 'is-enabled' : 'is-disabled'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>${notifyLabel}</span>
+        <span class="payment-status-pill reminder-notify-pill ${notificationEnabled ? 'is-paid' : 'is-pending'}">${notifyLabel}</span>
       </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
