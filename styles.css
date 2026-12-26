@@ -4122,3 +4122,26 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     font-size:9.5px;
   }
 }
+
+
+/* Keep the amount and status anchored to the first line of the left-hand copy.
+   Their vertical position must not depend on whether a note or extra line exists. */
+#reminderList .reminder-card{
+  align-items:flex-start;
+}
+#reminderList .reminder-meta{
+  align-self:flex-start;
+  justify-content:flex-start;
+}
+#regularList .regular-payment-row{
+  align-items:flex-start;
+}
+#regularList .regular-payment-meta{
+  align-self:flex-start;
+  padding-top:11px;
+}
+@media(max-width:390px){
+  #regularList .regular-payment-meta{
+    padding-top:11px;
+  }
+}
