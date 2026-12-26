@@ -3754,3 +3754,83 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
 @media(max-width:390px){
   #regularDialog .regular-notification-control{padding:0 11px 8px}
 }
+
+
+/* Regular payment edit notification: mirror the Terminy notification card. */
+#regularDialog .regular-notification-control{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  height:auto;
+  margin:4px 0 8px;
+  padding:0 12px 9px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:40px;
+}
+#regularDialog .regular-notification-toggle{
+  min-width:0;
+}
+#regularDialog .regular-notification-status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:25px;
+  margin:0;
+  padding:5px 0 0;
+  border:0;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+  background:transparent;
+  color:var(--muted);
+  font-family:inherit;
+  font-size:10px;
+  line-height:1.35;
+  text-align:left;
+  cursor:pointer;
+}
+#regularDialog .regular-notification-status.hidden{display:none!important}
+#regularDialog .regular-notification-status>strong{
+  color:var(--ink);
+  font-size:11px;
+  white-space:nowrap;
+}
+#regularDialog .regular-notification-status>span:nth-child(2){
+  min-width:0;
+  white-space:nowrap;
+}
+#regularDialog .regular-notification-status .regular-notification-edit{
+  flex:0 0 auto;
+  margin-left:auto;
+  color:var(--green);
+  font-size:10px;
+  font-weight:700;
+  white-space:nowrap;
+}
+#regularDialog .regular-notification-options{
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr) 88px;
+  align-items:center;
+  gap:10px;
+  min-height:42px;
+  margin:7px 0 0;
+  padding:7px 0 0;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+}
+#regularDialog .regular-notification-options.hidden{display:none!important}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 10px 8px}
+  #regularDialog .regular-notification-toggle-row{gap:9px}
+  #regularDialog .regular-notification-status{gap:6px;font-size:9px}
+  #regularDialog .regular-notification-status>strong,
+  #regularDialog .regular-notification-status .regular-notification-edit{font-size:9px}
+}
