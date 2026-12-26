@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=income-rows-unified-20261223" />
+  <link rel="stylesheet" href="styles.css?v=recurring-detail-layout-20261226" />
   <title>Expenses</title>
 </head>
 <body>
@@ -115,24 +115,27 @@
       <section id="regularDetailPage" class="page regular-detail-page">
   <div class="regular-detail-header">
     <button type="button" class="regular-detail-back" id="regularDetailBack" aria-label="Späť na pravidelné platby">←</button>
-    <div><p class="eyebrow">PRAVIDELNÁ PLATBA</p><h2>Detail platby</h2></div>
+    <strong>Pravidelná platba</strong>
   </div>
-  <div class="regular-detail-title"><h2 id="regularDetailName"></h2><span id="regularDetailStatus" class="payment-status-pill"></span></div>
+  <div class="regular-detail-title">
+    <h2 id="regularDetailName"></h2>
+    <span id="regularDetailStatus" class="payment-status-pill"></span>
+  </div>
   <section class="regular-detail-info">
-    <div><span class="detail-info-icon">◉</span><span>Suma</span><strong id="regularDetailAmount"></strong></div>
-    <div><span class="detail-info-icon">▦</span><span>Najbližšia splatnosť</span><strong id="regularDetailDue"></strong></div>
-    <div><span class="detail-info-icon">↻</span><span>Periodicita</span><strong id="regularDetailFrequency"></strong></div>
-    <div><span class="detail-info-icon">✓</span><span>Stav</span><strong id="regularDetailStatusText"></strong></div>
+    <div><span class="detail-info-icon" aria-hidden="true">▤</span><span>Suma</span><strong id="regularDetailAmount"></strong></div>
+    <div><span class="detail-info-icon" aria-hidden="true">▦</span><span>Splatnosť</span><strong id="regularDetailDue"></strong></div>
+    <div><span class="detail-info-icon" aria-hidden="true">↻</span><span>Periodicita</span><strong id="regularDetailFrequency"></strong></div>
+    <div><span class="detail-info-icon" aria-hidden="true">✓</span><span>Stav</span><strong id="regularDetailStatusText"></strong></div>
   </section>
   <button type="button" class="primary-btn regular-detail-action" id="regularDetailPaidBtn">Označiť ako zaplatené</button>
-  <button type="button" class="outline-btn regular-detail-action" id="regularDetailEditBtn">Upraviť platbu</button>
-  <section class="regular-detail-section">
-    <div class="regular-detail-section-head"><strong>Upozornenie</strong><span id="regularDetailNotifyState"></span></div>
+  <button type="button" class="outline-btn regular-detail-action" id="regularDetailEditBtn">✎ &nbsp; Upraviť platbu</button>
+  <section class="regular-detail-section regular-detail-notification">
+    <div class="regular-detail-section-head"><strong>♧ &nbsp; Upozornenie</strong><span id="regularDetailNotifyState"></span></div>
     <p id="regularDetailNotifyDescription"></p>
     <button type="button" class="outline-btn regular-detail-action" id="regularDetailNotifyEditBtn">Upraviť upozornenie</button>
   </section>
-  <section class="regular-detail-section">
-    <div class="regular-detail-section-head"><strong>História platieb</strong></div>
+  <section class="regular-detail-section regular-detail-history-section">
+    <div class="regular-detail-section-head"><strong>◷ &nbsp; História platieb</strong></div>
     <div id="regularDetailHistory" class="regular-detail-history"></div>
   </section>
   <p id="regularDetailNote" class="regular-detail-note hidden"></p>
