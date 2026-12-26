@@ -1312,17 +1312,18 @@ function openRegularDetail(itemId) {
   $('#regularDetailHistory').innerHTML = history.length
     ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${money(item.amount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
     : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
-  showDialog('#regularDetailDialog');
+  openPage('regularDetail');
+  $('.nav-btn[data-page="regular"]').classList.add('active');
 }
-$('#regularDetailBack').onclick = () => $('#regularDetailDialog').close();
+$('#regularDetailBack').onclick = () => openPage('regular', true);
 $('#regularDetailEditBtn').onclick = () => {
   const itemId = activeRegularDetailItemId;
-  $('#regularDetailDialog').close();
+  openPage('regular');
   if (itemId) openRegular(itemId);
 };
 $('#regularDetailNotifyEditBtn').onclick = () => {
   const itemId = activeRegularDetailItemId;
-  $('#regularDetailDialog').close();
+  openPage('regular');
   if (itemId) openRegular(itemId);
 };
 $('#regularDetailPaidBtn').onclick = async () => {
@@ -1335,7 +1336,7 @@ $('#regularDetailPaidBtn').onclick = async () => {
     await savePaymentEvent(wasPaid
       ? { paid_at: null, paid_by: null }
       : { paid_at: new Date().toISOString(), paid_by: currentUser.id, snoozed_until: null });
-    $('#regularDetailDialog').close();
+    openRegularDetail(activeRegularDetailItemId);
   } catch (error) {
     alert('Stav platby sa nepodarilo zmeniť. ' + (error.message || 'Skús to znova.'));
   } finally {
