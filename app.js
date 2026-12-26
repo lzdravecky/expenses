@@ -1563,7 +1563,7 @@ function openRegular(id) {
   $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyDay = item?.notifyDate ? Number(item.notifyDate.slice(-2)) : 10;
-  $('#regularNotifyDay').value = String(Math.min(28, Math.max(1, notifyDay || 10)));
+  $('#regularNotifyDay').value = String(Math.min(31, Math.max(1, notifyDay || 10)));
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
   if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
@@ -1986,11 +1986,11 @@ $('#regularNotifyDay').onchange = updateRegularNotificationUI;
 $('#regularNotifyDayPicker').onclick = () => {
   const day = Number($('#regularNotifyDay').value || 10);
   const now = new Date();
-  const iso = localDateISO(new Date(now.getFullYear(), now.getMonth(), Math.min(28, Math.max(1, day))));
+  const iso = localDateISO(new Date(now.getFullYear(), 0, Math.min(31, Math.max(1, day))));
   const proxy = {
     dataset: { isoDate: iso }, value: iso,
     dispatchEvent() {
-      const selectedDay = Math.min(28, Number(this.dataset.isoDate.slice(-2)) || 10);
+      const selectedDay = Math.min(31, Number(this.dataset.isoDate.slice(-2)) || 10);
       $('#regularNotifyDay').value = String(selectedDay);
       updateRegularNotificationUI();
     }
