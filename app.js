@@ -1330,7 +1330,7 @@ function openRegularDetail(itemId) {
     ? (item.date ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.' : 'Mesačná pripomienka ' + (item.notifyDate ? Number(item.notifyDate.slice(-2)) + '. deň' : '') + ' o ' + (item.notifyTime || '09:00') + '.')
     : 'Upozornenie pre túto platbu je vypnuté.';
   $('#regularDetailNote').textContent = item.note || '';
-  $('#regularDetailNote').classList.toggle('hidden', !item.note);
+  $('#regularDetailNoteSection').classList.toggle('hidden', !item.note);
   const history = state.paymentEvents
     .filter(row => row.regularItemId === itemId && row.paidAt)
     .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
