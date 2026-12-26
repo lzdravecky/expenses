@@ -2404,6 +2404,7 @@ $('#reminderTimeForm').onsubmit = event => {
 $('#cancelReminderTimeBtnAlt').onclick = () => $('#cancelReminderTimeBtn').click();
 $('#cancelReminderTimeBtn').onclick = () => {
   $('#reminderTimeDialog').close();
+  pendingRegularNotifyTime = false;
   if (!$('#reminderNotifyDate').dataset.date) $('#reminderNotify').checked = false;
   updateReminderNotificationUI();
 };
