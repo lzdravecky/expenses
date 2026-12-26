@@ -4077,3 +4077,19 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   #regularDialog .regular-notification-day-field,
   #regularDialog .regular-notification-time-field{grid-template-columns:16px minmax(0,1fr) 100px;gap:6px}
 }
+
+/* Clearly labeled note card in recurring payment detail. */
+#regularDetailPage .regular-detail-note-section{
+  margin-top:12px;
+}
+#regularDetailPage .regular-detail-note-section .regular-detail-section-head{
+  margin-bottom:8px;
+}
+#regularDetailPage .regular-detail-note-section .regular-detail-note{
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
