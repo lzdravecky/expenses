@@ -1252,6 +1252,7 @@ function undatedPaymentMarkerDate(displayedMonth = currentMonth) {
   return monthKey(displayedMonth) + '-01';
 }
 let activeRegularPaymentView = 'all';
+let activeRegularPaymentView = 'all';
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
   const monthlyTotal = regularMonthlyTotal();
@@ -1267,16 +1268,27 @@ function renderRegular() {
   });
   const undatedItems = items.filter(item => !item.date).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' }));
   const datedHtml = datedItems.map(({ item, nextDate }) => {
-    const paid = currentMonthPaidPaymentEvent(item);
-    const due = paid?.dueDate || nextDate || item.date;
-    const event = due ? paymentEventFor(item.id, due) : null;
-    const isPaid = Boolean(paid && paid.dueDate === due);
+    const paidEvent = currentMonthPaidPaymentEvent(item);
+    const dueDate = paidEvent?.dueDate || nextDate || item.date;
+    const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
+    const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
     const snooze = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
-    return '<button type="button" class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '" data-edit-regular="' + item.id + '"><span class="regular-payment-main"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (due ? ' · ' + formatDate(due) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></span><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></button>';
+    const bellSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+    const bell = item.notify && dueDate ? '<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="' + item.id + '" data-due-date="' + dueDate + '" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ' + esc(item.name) + '">' + bellSvg + '</button>' : '<span class="regular-notify-icon is-disabled" title="Upozornenie vypnuté" aria-label="Upozornenie vypnuté">' + bellSvg + '</span>';
+    return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + bell +
+      '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
+      (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></button>' +
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></div>';
   }).join('');
   const undatedHtml = undatedItems.map(item => {
-    const isPaid = Boolean(currentMonthPaidPaymentEvent(item));
-    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '"><button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small></span></button><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
+    const paidEvent = currentMonthPaidPaymentEvent(item);
+    const isPaid = Boolean(paidEvent);
+    const marker = undatedPaymentMarkerDate();
+    const bellSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+    const bell = item.notify ? '<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="' + item.id + '" data-due-date="' + marker + '" title="Otvoriť mesačnú pripomienku" aria-label="Otvoriť pripomienku pre ' + esc(item.name) + '">' + bellSvg + '</button>' : '<span class="regular-notify-icon is-disabled" aria-label="Upozornenie vypnuté">' + bellSvg + '</span>';
+    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + bell +
+      '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (isPaid ? '<small class="payment-paid-inline">Uhradené tento mesiac</small>' : '') + '</span></button>' +
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
   }).join('');
   const tabs = '<div class="regular-payment-tabs" role="tablist" aria-label="Zobrazenie pravidelných platieb">' +
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'all') + '" class="' + (activeRegularPaymentView === 'all' ? 'active' : '') + '" data-regular-view="all">Všetky <span>' + items.length + '</span></button>' +
@@ -1291,6 +1303,7 @@ function renderRegular() {
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
   for (const button of $$('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
+  for (const button of $$('#regularList [data-open-payment-reminder]')) button.onclick = event => { event.stopPropagation(); openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate); };
   for (const button of $$('#regularList [data-toggle-undated-paid]')) button.onclick = async event => {
     event.stopPropagation();
     const itemId = button.dataset.toggleUndatedPaid;
@@ -1380,8 +1393,9 @@ function renderReminders() {
   $('#reminderList').innerHTML = items.map(item => {
     const notificationEnabled = Boolean(item.notify && item.notifyDate);
     const notifyLabel = notificationEnabled ? 'Upozornenie zapnuté' : 'Bez upozornenia';
+    const bell = '<span class="reminder-notify-icon ' + (notificationEnabled ? 'is-enabled' : 'is-disabled') + '" role="img" aria-label="' + notifyLabel + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>';
     return `<button type="button" class="simple-item simple-item-button reminder-item reminder-card" data-edit-reminder="${item.id}">
-      <span class="reminder-copy"><strong>${esc(item.name)}</strong>
+      ${bell}<span class="reminder-copy"><strong>${esc(item.name)}</strong>
         ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
         <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </span>
