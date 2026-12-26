@@ -3877,3 +3877,62 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   #savingsList .saving-selection-total span{font-size:11px}
   #savingsList .saving-selection-total strong{font-size:16px}
 }
+
+/* Separate recurring payments with a due date from undated monthly items. */
+#regularList{
+  display:grid;
+  gap:22px;
+}
+#regularList .regular-payment-group{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+#regularList .regular-payment-group-heading{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 4px 2px;
+}
+#regularList .regular-payment-group-heading h2{
+  margin:0;
+  color:var(--ink);
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-.35px;
+}
+#regularList .regular-payment-group-heading>span{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  white-space:nowrap;
+}
+#regularList .regular-payment-undated{
+  cursor:default;
+}
+#regularList .regular-payment-undated .regular-payment-main{
+  flex:1 1 auto;
+  min-width:0;
+}
+#regularList .regular-payment-undated .regular-payment-meta{
+  width:auto;
+  max-width:52%;
+}
+#regularList .regular-undated-paid-btn{
+  min-height:25px;
+  padding:5px 9px;
+  font-family:inherit;
+  cursor:pointer;
+}
+#regularList .regular-undated-paid-btn:disabled{
+  opacity:.65;
+  cursor:wait;
+}
+@media(max-width:390px){
+  #regularList{gap:19px}
+  #regularList .regular-payment-group-heading h2{font-size:16px}
+  #regularList .regular-payment-group-heading>span{font-size:10px}
+  #regularList .regular-payment-undated .regular-payment-meta{max-width:55%}
+  #regularList .regular-undated-paid-btn{font-size:8.5px;padding:4px 6px}
+}
