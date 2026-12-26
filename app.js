@@ -1271,7 +1271,7 @@ function renderRegular() {
   }).join('');
   const undatedHtml = undatedItems.map(item => {
     const isPaid = Boolean(currentMonthPaidPaymentEvent(item));
-    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '"><button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.note ? ' · ' + esc(item.note) : '') + '</small></span></button><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
+    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '"><button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small></span></button><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
   }).join('');
   const tabs = '<div class="regular-payment-tabs" role="tablist" aria-label="Zobrazenie pravidelných platieb">' +
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'all') + '" class="' + (activeRegularPaymentView === 'all' ? 'active' : '') + '" data-regular-view="all">Všetky <span>' + items.length + '</span></button>' +
@@ -1322,7 +1322,7 @@ function openRegularDetail(itemId) {
   $('#regularDetailPaidBtn').disabled = false;
   $('#regularDetailNotifyState').textContent = item.notify ? 'Zapnuté' : 'Vypnuté';
   $('#regularDetailNotifyDescription').textContent = item.notify
-    ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.'
+    ? (item.date ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.' : 'Mesačná pripomienka ' + (item.notifyDate ? Number(item.notifyDate.slice(-2)) + '. deň' : '') + ' o ' + (item.notifyTime || '09:00') + '.')
     : 'Upozornenie pre túto platbu je vypnuté.';
   $('#regularDetailNote').textContent = item.note || '';
   $('#regularDetailNote').classList.toggle('hidden', !item.note);
