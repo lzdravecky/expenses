@@ -3565,3 +3565,56 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   #reminderList .reminder-card .reminder-meta{flex-basis:132px;width:132px;max-width:48%}
   #reminderList .reminder-card .reminder-meta .reminder-notify-pill{font-size:8.5px!important;padding:4px 7px!important}
 }
+
+
+
+/* Reminder notification status: concise label, date/time and edit on one line. */
+#reminderNotifyStatus{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  max-width:100%;
+  margin-top:7px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  text-align:left;
+  white-space:normal;
+}
+#reminderNotifyStatus::before{
+  content:"Notifikácia";
+  flex:0 0 auto;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:650;
+}
+#reminderNotifyStatus #reminderNotifyStatusText{
+  flex:1 1 auto;
+  min-width:0;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  line-height:1.25;
+  white-space:nowrap;
+}
+#reminderNotifyStatus .notification-edit{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex:0 0 auto;
+  gap:4px;
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+#reminderNotifyStatus.hidden{display:none!important}
+@media(max-width:390px){
+  #reminderNotifyStatus{gap:7px}
+  #reminderNotifyStatus::before{font-size:11px}
+  #reminderNotifyStatus #reminderNotifyStatusText{font-size:10px}
+  #reminderNotifyStatus .notification-edit{font-size:10px}
+}
