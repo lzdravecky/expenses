@@ -38,6 +38,15 @@ test('reminder list shows only a consistently sized notification bell', async ({
   await expect(reminder).toBeVisible();
   await expect(reminder).not.toContainText('Notifikácia');
   await expect(reminder).toContainText('10.11.2027');
+  await expect(page.locator('#reminderList')).not.toContainText('SLSP');
+  const reminderAlignment = await reminder.evaluate(element => {
+    const title = element.querySelector('.reminder-copy > strong').getBoundingClientRect();
+    const amount = element.querySelector('.reminder-meta > strong').getBoundingClientRect();
+    const status = element.querySelector('.reminder-meta > span').getBoundingClientRect();
+    return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
+  });
+  expect(Math.abs(reminderAlignment.amountTop - reminderAlignment.titleTop)).toBeLessThanOrEqual(2);
+  expect(reminderAlignment.statusTop).toBeGreaterThan(reminderAlignment.amountTop);
   const bellSize = await reminder.locator('.reminder-notify-icon').evaluate(element => {
     const rect = element.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -64,6 +73,16 @@ test('recurring payment rows open a detail page with payment and reminder action
   await expect(page.locator('#regularDetailAmount')).toHaveText(/9,49/);
   await expect(page.locator('#regularDetailDue')).toHaveText('30.12.2026');
   await expect(page.locator('#regularDetailNotifyState')).toHaveText('Zapnuté');
+  await page.locator('#regularDetailBack').click();
+  const paymentRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  const paymentAlignment = await paymentRow.evaluate(element => {
+    const title = element.querySelector('.regular-payment-copy > strong').getBoundingClientRect();
+    const amount = element.querySelector('.regular-payment-meta > strong').getBoundingClientRect();
+    const status = element.querySelector('.regular-payment-meta > span').getBoundingClientRect();
+    return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
+  });
+  expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
+  expect(paymentAlignment.statusTop).toBeGreaterThan(paymentAlignment.amountTop);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
