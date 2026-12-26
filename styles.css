@@ -4199,7 +4199,10 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   border-radius:9px;
   background:var(--card);
   color:var(--ink);
-  font:700 13px/1.2 inherit;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.2;
   text-align:left;
   cursor:pointer;
 }
