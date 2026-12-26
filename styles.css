@@ -3302,3 +3302,55 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
   #regularDetailPage .regular-detail-info>div>strong{font-size:12px}
   #regularList .regular-payment-meta{width:108px!important;max-width:45%!important}
 }
+
+
+/* Shared outline icon language for recurring payment detail. */
+#regularDetailPage .regular-detail-back{
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));
+  border-radius:50%;
+  background:color-mix(in srgb,var(--green) 8%,var(--card));
+  color:var(--green);
+  box-shadow:0 2px 7px rgba(0,0,0,.06);
+  transition:background .16s ease,transform .16s ease,border-color .16s ease;
+}
+#regularDetailPage .regular-detail-back:hover{
+  background:color-mix(in srgb,var(--green) 15%,var(--card));
+  border-color:var(--green);
+  transform:translateX(-1px);
+}
+#regularDetailPage .regular-detail-back:active{transform:scale(.96)}
+#regularDetailPage .regular-detail-back svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularDetailPage .regular-detail-section-title{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+}
+#regularDetailPage .regular-detail-section-title svg{
+  display:block;
+  flex:0 0 19px;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:var(--green);
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
