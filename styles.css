@@ -2822,3 +2822,61 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
   flex:0 0 40px!important;
   margin:0!important;
 }
+
+
+/* Recurring payments list refresh: full-width tappable rows, no bell or overflow menu. */
+#regularList .regular-payment-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:82px;
+  padding:13px 15px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--card);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+  box-shadow:none;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+#regularList .regular-payment-row:active{transform:scale(.99)}
+#regularList .regular-payment-row:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#regularList .regular-payment-main{display:block;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+#regularList .regular-payment-copy{display:grid;gap:3px;min-width:0}
+#regularList .regular-payment-copy>strong{font-size:15px;line-height:1.25}
+#regularList .regular-payment-copy>small{font-size:12px;line-height:1.3;color:var(--muted)}
+#regularList .regular-payment-row .right-side{flex:0 0 auto;margin-left:8px}
+#regularList .regular-payment-row .right-side>strong{font-size:16px;white-space:nowrap}
+#regularList .payment-status-pill{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  margin-top:5px;
+  padding:4px 10px;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+}
+#regularList .payment-status-pill.is-paid{
+  border-color:#65cf91;
+  background:color-mix(in srgb,#52c982 18%,var(--card));
+  color:#78dda0;
+}
+#regularList .payment-status-pill.is-pending{
+  border-color:#c5d66b;
+  background:color-mix(in srgb,#c5d66b 22%,var(--card));
+  color:#dce98c;
+}
+html[data-theme="light"] #regularList .payment-status-pill.is-paid{color:#237a48}
+html[data-theme="light"] #regularList .payment-status-pill.is-pending{color:#68751e}
+@media(max-width:390px){
+  #regularList .regular-payment-row{min-height:78px;padding:12px 13px;gap:8px}
+  #regularList .regular-payment-copy>strong{font-size:14px}
+  #regularList .regular-payment-row .right-side>strong{font-size:14px}
+}
