@@ -1299,11 +1299,10 @@ function openRegularDetail(itemId) {
   $('#regularDetailStatusText').textContent = isPaid ? 'Zaplatené' : 'Čaká na úhradu';
   $('#regularDetailPaidBtn').textContent = isPaid ? 'Označiť ako nezaplatené' : 'Označiť ako zaplatené';
   $('#regularDetailPaidBtn').disabled = !dueDate;
-  $('#regularDetailNotificationPanel').classList.toggle('is-disabled', !item.notify);
-  $('#regularDetailNotifySwitch').setAttribute('aria-label', item.notify ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté');
+  $('#regularDetailNotifyState').textContent = item.notify ? 'Zapnuté' : 'Vypnuté';
   $('#regularDetailNotifyDescription').textContent = item.notify
-    ? `${dueDate ? formatDate(dueDate) : 'Dátum neurčený'} · ${item.notifyTime || '09:00'}`
-    : 'Vypnuté';
+    ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.'
+    : 'Upozornenie pre túto platbu je vypnuté.';
   $('#regularDetailNote').textContent = item.note || '';
   $('#regularDetailNote').classList.toggle('hidden', !item.note);
   const history = state.paymentEvents
