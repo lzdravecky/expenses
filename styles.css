@@ -4138,11 +4138,11 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
 }
 #regularList .regular-payment-meta{
   align-self:flex-start;
-  padding-top:11px;
+  padding-top:0;
 }
 @media(max-width:390px){
   #regularList .regular-payment-meta{
-    padding-top:11px;
+    padding-top:0;
   }
 }
 
