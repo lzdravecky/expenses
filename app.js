@@ -1248,36 +1248,49 @@ function nextPaymentDate(item, fromDate = new Date()) {
   return calculateNextPaymentDate(item.date, item.frequency, fromDate, paidDates);
 }
 
+function undatedPaymentMarkerDate(displayedMonth = currentMonth) {
+  return monthKey(displayedMonth) + '-01';
+}
 function renderRegular() {
   const items = state.regular.filter(item => item.kind === 'payment');
-  const sortedItems = items.map(item => ({ item, nextDate: nextPaymentDate(item) })).sort((a, b) => {
+  const datedItems = items.filter(item => Boolean(item.date)).map(item => ({ item, nextDate: nextPaymentDate(item) })).sort((a, b) => {
     if (!a.nextDate && !b.nextDate) return (a.item.name || '').localeCompare(b.item.name || '', 'sk', { sensitivity: 'base' });
     if (!a.nextDate) return 1;
     if (!b.nextDate) return -1;
     return a.nextDate.localeCompare(b.nextDate);
   });
-  $('#regularList').innerHTML = sortedItems.map(({ item, nextDate }) => {
-    const paidEventThisMonth = currentMonthPaidPaymentEvent(item);
-    const displayedDueDate = paidEventThisMonth?.dueDate || nextDate;
-    const event = displayedDueDate ? paymentEventFor(item.id, displayedDueDate) : null;
-    const snoozeLabel = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour: '2-digit', minute: '2-digit' }).format(new Date(event.snoozedUntil)) : '';
-    const isPaid = paidEventThisMonth?.dueDate === displayedDueDate;
-    return `<button type="button" class="simple-item regular-payment-row ${isPaid ? 'is-paid' : 'is-pending'}" data-edit-regular="${item.id}">
-      <span class="regular-payment-main">
-        <span class="regular-payment-copy">
-          <strong>${esc(item.name)}</strong>
-          <small>${item.frequency}${displayedDueDate ? ' · ' + formatDate(displayedDueDate) : ''}${item.note ? ' · ' + esc(item.note) : ''}</small>
-          ${snoozeLabel ? '<small class="payment-snooze-label">' + esc(snoozeLabel) + '</small>' : ''}
-        </span>
-      </span>
-      <span class="regular-payment-meta">
-        <strong>${item.amount ? money(item.amount) : '—'}</strong>
-        <span class="payment-status-pill ${isPaid ? 'is-paid' : 'is-pending'}">${isPaid ? 'Zaplatené' : 'Čaká na úhradu'}</span>
-      </span>
-    </button>`;
-  }).join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
+  const undatedItems = items.filter(item => !item.date).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sk', { sensitivity: 'base' }));
+  const datedHtml = datedItems.map(({ item, nextDate }) => {
+    const paid = currentMonthPaidPaymentEvent(item);
+    const due = paid?.dueDate || nextDate || item.date;
+    const event = due ? paymentEventFor(item.id, due) : null;
+    const isPaid = Boolean(paid && paid.dueDate === due);
+    const snooze = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
+    return '<button type="button" class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '" data-edit-regular="' + item.id + '"><span class="regular-payment-main"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (due ? ' · ' + formatDate(due) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></span><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></button>';
+  }).join('');
+  const undatedHtml = undatedItems.map(item => {
+    const isPaid = Boolean(currentMonthPaidPaymentEvent(item));
+    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '"><button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.note ? ' · ' + esc(item.note) : '') + '</small></span></button><span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
+  }).join('');
+  const sections = [];
+  if (datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2><span>Podľa dátumu</span></div><div class="simple-list">' + datedHtml + '</div></section>');
+  if (undatedItems.length) {
+    const countLabel = undatedItems.length === 1 ? 'platba' : undatedItems.length < 5 ? 'platby' : 'platieb';
+    sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu</h2><span>' + undatedItems.length + ' ' + countLabel + '</span></div><div class="simple-list">' + undatedHtml + '</div></section>');
+  }
+  $('#regularList').innerHTML = sections.join('') || '<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>';
   $$('#regularList [data-edit-regular]').forEach(button => button.onclick = () => openRegularDetail(button.dataset.editRegular));
-
+  $$('#regularList [data-toggle-undated-paid]').forEach(button => button.onclick = async event => {
+    event.stopPropagation();
+    const itemId = button.dataset.toggleUndatedPaid;
+    const marker = undatedPaymentMarkerDate();
+    const existing = paymentEventFor(itemId, marker);
+    activePaymentReminder = { itemId, dueDate: marker };
+    button.disabled = true;
+    try { await savePaymentEvent(existing?.paidAt ? { paid_at:null, paid_by:null, snoozed_until:null } : { paid_at:new Date().toISOString(), paid_by:currentUser.id, snoozed_until:null }); }
+    catch (error) { alert('Stav platby sa nepodarilo zmeniť. ' + (error.message || 'Skús to znova.')); }
+    finally { button.disabled = false; }
+  });
 }
 
 let activeRegularDetailItemId = null;
@@ -1286,19 +1299,21 @@ function openRegularDetail(itemId) {
   const item = state.regular.find(row => row.id === itemId && row.kind === 'payment');
   if (!item) return;
   const paidEvent = currentMonthPaidPaymentEvent(item);
-  const dueDate = paidEvent?.dueDate || nextPaymentDate(item);
-  const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
-  const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
-  activePaymentReminder = dueDate ? { itemId, dueDate } : null;
+  const nextDate = nextPaymentDate(item);
+  const dueDate = nextDate ? (paidEvent?.dueDate || nextDate) : null;
+  const eventDueDate = dueDate || (paidEvent?.dueDate || undatedPaymentMarkerDate());
+  const event = paymentEventFor(item.id, eventDueDate);
+  const isPaid = Boolean(paidEvent && (!dueDate || paidEvent.dueDate === dueDate));
+  activePaymentReminder = { itemId, dueDate: eventDueDate };
   $('#regularDetailName').textContent = item.name;
   $('#regularDetailAmount').textContent = money(item.amount);
-  $('#regularDetailDue').textContent = dueDate ? formatDate(dueDate) : 'Neuvedená';
+  $('#regularDetailDue').textContent = dueDate ? formatDate(dueDate) : 'Bez pevného dátumu';
   $('#regularDetailFrequency').textContent = item.frequency || '—';
   $('#regularDetailStatus').textContent = isPaid ? 'Zaplatené' : 'Čaká na úhradu';
   $('#regularDetailStatus').className = 'payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending');
   $('#regularDetailStatusText').textContent = isPaid ? 'Zaplatené' : 'Čaká na úhradu';
   $('#regularDetailPaidBtn').textContent = isPaid ? 'Označiť ako nezaplatené' : 'Označiť ako zaplatené';
-  $('#regularDetailPaidBtn').disabled = !dueDate;
+  $('#regularDetailPaidBtn').disabled = false;
   $('#regularDetailNotifyState').textContent = item.notify ? 'Zapnuté' : 'Vypnuté';
   $('#regularDetailNotifyDescription').textContent = item.notify
     ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.'
