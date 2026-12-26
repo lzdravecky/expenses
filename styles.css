@@ -3488,3 +3488,40 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
   #reminderDetailPage .regular-detail-info{padding:5px 11px}
   #reminderDetailPage .regular-detail-info>div{min-height:41px;gap:8px;font-size:12px}
 }
+
+
+/* Reminder notification uses the same compact status badge as recurring payments. */
+#reminderList .reminder-meta .reminder-notify-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:flex-end;
+  box-sizing:border-box;
+  width:auto;
+  max-width:100%;
+  min-height:22px;
+  margin:0;
+  padding:4px 9px;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.15;
+  text-align:center;
+  white-space:nowrap;
+}
+#reminderList .reminder-meta .reminder-notify-pill.is-paid{
+  border-color:#70c994;
+  background:color-mix(in srgb,#52c982 18%,var(--card));
+  color:#78dda0;
+}
+#reminderList .reminder-meta .reminder-notify-pill.is-pending{
+  border-color:#aebd72;
+  background:color-mix(in srgb,#c5d66b 19%,var(--card));
+  color:#dce98c;
+}
+html[data-theme="light"] #reminderList .reminder-meta .reminder-notify-pill.is-paid{color:#237a48}
+html[data-theme="light"] #reminderList .reminder-meta .reminder-notify-pill.is-pending{color:#68751e}
+@media(max-width:390px){
+  #reminderList .reminder-meta .reminder-notify-pill{font-size:9px;padding:4px 7px}
+}
