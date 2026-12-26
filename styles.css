@@ -4122,3 +4122,114 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     font-size:9.5px;
   }
 }
+
+
+/* Keep the amount and status anchored to the first line of the left-hand copy.
+   Their vertical position must not depend on whether a note or extra line exists. */
+#reminderList .reminder-card{
+  align-items:flex-start;
+}
+#reminderList .reminder-meta{
+  align-self:flex-start;
+  justify-content:flex-start;
+}
+#regularList .regular-payment-row{
+  align-items:flex-start;
+}
+#regularList .regular-payment-meta{
+  align-self:flex-start;
+  padding-top:0;
+}
+@media(max-width:390px){
+  #regularList .regular-payment-meta{
+    padding-top:0;
+  }
+}
+
+
+/* List cards no longer reserve space for decorative notification bells. */
+#reminderList .reminder-item{
+  grid-template-columns:minmax(0,1fr) minmax(90px,32%);
+}
+@media(max-width:520px){
+  #reminderList .reminder-item{
+    grid-template-columns:minmax(0,1fr) minmax(82px,32%);
+  }
+}
+#regularList .regular-payment-row{
+  gap:12px;
+}
+
+
+/* Recurring-payment notification controls use the same modal pickers as the rest of the app. */
+#regularDialog .regular-notification-options{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:10px;
+  min-height:0;
+  padding:12px 0 2px;
+}
+#regularDialog .regular-notification-day-field,
+#regularDialog .regular-notification-time-field{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+  min-width:0;
+}
+#regularDialog .regular-notification-time-field{
+  display:flex;
+}
+#regularDialog .regular-notification-clock{
+  display:none;
+}
+#regularDialog .regular-notification-picker-button{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  margin:0;
+  padding:9px 11px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.2;
+  text-align:left;
+  cursor:pointer;
+}
+#regularDialog .regular-notification-picker-button:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:2px;
+}
+#regularDialog .regular-notification-picker-button .picker-chevron{
+  flex:0 0 auto;
+  color:var(--green);
+  font-size:17px;
+  line-height:1;
+}
+#regularDialog .regular-notification-picker-button:hover{
+  border-color:var(--green);
+}
+#regularDialog #regularNotifyDayField.hidden{
+  display:none!important;
+}
+#regularDialog #regularNotifyDayField select,
+#regularDialog #regularNotifyTime{
+  display:none!important;
+}
+#regularDialog .regular-notification-status strong{
+  color:var(--green);
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-options{gap:8px}
+  #regularDialog .regular-notification-picker-button{padding:9px 8px;font-size:12px}
+}

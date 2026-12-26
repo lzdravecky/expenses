@@ -38,11 +38,16 @@ test('reminder list shows only a consistently sized notification bell', async ({
   await expect(reminder).toBeVisible();
   await expect(reminder).not.toContainText('Notifikácia');
   await expect(reminder).toContainText('10.11.2027');
-  const bellSize = await reminder.locator('.reminder-notify-icon').evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
+  await expect(page.locator('#reminderList')).not.toContainText('SLSP');
+  const reminderAlignment = await reminder.evaluate(element => {
+    const title = element.querySelector('.reminder-copy > strong').getBoundingClientRect();
+    const amount = element.querySelector('.reminder-meta > strong').getBoundingClientRect();
+    const status = element.querySelector('.reminder-meta > span').getBoundingClientRect();
+    return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
   });
-  expect(bellSize).toEqual({ width: 20, height: 20 });
+  expect(Math.abs(reminderAlignment.amountTop - reminderAlignment.titleTop)).toBeLessThanOrEqual(2);
+  expect(reminderAlignment.statusTop).toBeGreaterThan(reminderAlignment.amountTop);
+  await expect(reminder.locator('.reminder-notify-icon')).toHaveCount(0);
 });
 
 test('recurring payment rows open a detail page with payment and reminder actions', async ({ page }) => {
@@ -57,13 +62,25 @@ test('recurring payment rows open a detail page with payment and reminder action
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
-  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(1);
+  await expect(page.locator('#regularList .regular-notify-icon')).toHaveCount(0);
   await page.locator('#regularList [data-edit-regular="payment-1"]').click();
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
   await expect(page.locator('#regularDetailAmount')).toHaveText(/9,49/);
   await expect(page.locator('#regularDetailDue')).toHaveText('30.12.2026');
   await expect(page.locator('#regularDetailNotifyState')).toHaveText('Zapnuté');
+  await page.locator('#regularDetailBack').click();
+  const paymentRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  const paymentAlignment = await paymentRow.evaluate(element => {
+    const title = element.querySelector('.regular-payment-copy > strong').getBoundingClientRect();
+    const amount = element.querySelector('.regular-payment-meta > strong').getBoundingClientRect();
+    const status = element.querySelector('.regular-payment-meta > .payment-status-pill').getBoundingClientRect();
+    return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
+  });
+  expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
+  expect(paymentAlignment.statusTop).toBeGreaterThan(paymentAlignment.amountTop);
+  await paymentRow.locator('[data-edit-regular="payment-1"]').click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
@@ -584,4 +601,25 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await page.locator('#regularNotifyStatus').click();
   await expect(page.locator('#regularNotifyDayField')).toBeVisible();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
+  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('15. deň v mesiaci');
+
+  await page.locator('#regularNotifyDayPicker').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-18"]:not(.muted-day)').click();
+  await expect(page.locator('#regularNotifyDay')).toHaveValue('18');
+  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('18. deň v mesiaci');
+  await expect(page.locator('#regularNotifyDay option')).toHaveCount(31);
+
+  await page.locator('#regularNotifyDayPicker').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-31"]:not(.muted-day)').click();
+  await expect(page.locator('#regularNotifyDay')).toHaveValue('31');
+  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('31. deň v mesiaci');
+
+  await page.locator('#regularNotifyTimePicker').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('10:30');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('10:30');
+  await expect(page.locator('#regularNotifyTimeLabel')).toHaveText('10:30');
 });

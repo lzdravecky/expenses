@@ -1272,20 +1272,16 @@ function renderRegular() {
     const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
     const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
     const snooze = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
-    const bellSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
-    const bell = item.notify && dueDate ? '<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="' + item.id + '" data-due-date="' + dueDate + '" title="Otvoriť upozornenie" aria-label="Otvoriť upozornenie pre ' + esc(item.name) + '">' + bellSvg + '</button>' : '';
-    return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + bell +
+    return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
       '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
       (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></button>' +
-      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></div>';
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '" data-open-payment-reminder="' + item.id + '" data-due-date="' + dueDate + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</button></span></div>';
   }).join('');
   const undatedHtml = undatedItems.map(item => {
     const paidEvent = currentMonthPaidPaymentEvent(item);
     const isPaid = Boolean(paidEvent);
     const marker = undatedPaymentMarkerDate();
-    const bellSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
-    const bell = item.notify ? '<button type="button" class="regular-notify-icon is-enabled regular-notify-action" data-open-payment-reminder="' + item.id + '" data-due-date="' + marker + '" title="Otvoriť mesačnú pripomienku" aria-label="Otvoriť pripomienku pre ' + esc(item.name) + '">' + bellSvg + '</button>' : '';
-    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + bell +
+    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
       '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (isPaid ? '<small class="payment-paid-inline">Uhradené tento mesiac</small>' : '') + '</span></button>' +
       '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
   }).join('');
@@ -1295,7 +1291,7 @@ function renderRegular() {
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'undated') + '" class="' + (activeRegularPaymentView === 'undated' ? 'active' : '') + '" data-regular-view="undated">Bez dátumu <span>' + undatedItems.length + '</span></button></div>';
   const sections = [];
   if (activeRegularPaymentView !== 'undated' && datedItems.length) sections.push('<section class="regular-payment-group"><div class="regular-payment-group-heading"><h2>Najbližšie platby</h2></div><div class="simple-list">' + datedHtml + '</div></section>');
-  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu (' + undatedItems.length + ')</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
+  if (activeRegularPaymentView !== 'dated' && undatedItems.length) sections.push('<section class="regular-payment-group regular-payment-undated-group"><div class="regular-payment-group-heading"><h2>Bez pevného dátumu</h2></div><div class="simple-list">' + undatedHtml + '</div></section>');
   if (!items.length) sections.push('<p class="hint">Zatiaľ nemáš pridané pravidelné platby.</p>');
   else if (activeRegularPaymentView === 'dated' && !datedItems.length) sections.push('<p class="hint">Nemáš žiadne platby s pevným dátumom.</p>');
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
@@ -1392,9 +1388,8 @@ function renderReminders() {
   $('#reminderList').innerHTML = items.map(item => {
     const notificationEnabled = Boolean(item.notify && item.notifyDate);
     const notifyLabel = notificationEnabled ? 'Upozornenie zapnuté' : 'Bez upozornenia';
-    const bell = '<span class="reminder-notify-icon ' + (notificationEnabled ? 'is-enabled' : 'is-disabled') + '" role="img" aria-label="' + notifyLabel + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>';
     return `<button type="button" class="simple-item simple-item-button reminder-item reminder-card" data-edit-reminder="${item.id}">
-      ${bell}<span class="reminder-copy"><strong>${esc(item.name)}</strong>
+      <span class="reminder-copy"><strong>${esc(item.name)}</strong>
         ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
         <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </span>
@@ -1568,7 +1563,7 @@ function openRegular(id) {
   $('#regularName').value = item?.name || ''; setMoneyInput($('#regularAmount'), item?.amount); $('#regularFrequency').value = item?.frequency || 'Mesačne'; setDateInput($('#regularDate'), item?.date || ''); $('#regularNote').value = item?.note || ''; $('#regularInclude').checked = item ? Boolean(item.include) : true;
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyDay = item?.notifyDate ? Number(item.notifyDate.slice(-2)) : 10;
-  $('#regularNotifyDay').value = String(Math.min(28, Math.max(1, notifyDay || 10)));
+  $('#regularNotifyDay').value = String(Math.min(31, Math.max(1, notifyDay || 10)));
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
   if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
@@ -1973,9 +1968,11 @@ function updateRegularNotificationUI() {
   const day = $('#regularNotifyDay').value || '10';
   const time = $('#regularNotifyTime').value || '09:00';
   $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
-  $('#regularNotifyLabel').innerHTML = dueDate ? 'Zapnúť upozornenie<br>v deň splatnosti' : 'Zapnúť mesačnú<br>pripomienku';
+  $('#regularNotifyLabel').innerHTML = dueDate ? 'Zapnúť upozornenie<br>v deň splatnosti' : 'Zapnúť mesačné<br>upozornenie';
   $('#regularNotifyDayField').classList.toggle('hidden', Boolean(dueDate));
   $('#regularNotifyStatusText').textContent = (dueDate ? formatDate(dueDate) : 'Každý mesiac ' + day + '.') + ' · ' + time;
+  $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
+  $('#regularNotifyTimeLabel').textContent = time;
 }
 $('#regularNotify').onchange = () => {
   updateRegularNotificationUI();
@@ -1986,6 +1983,26 @@ $('#regularNotifyStatus').onclick = () => {
 };
 $('#regularNotifyTime').onchange = updateRegularNotificationUI;
 $('#regularNotifyDay').onchange = updateRegularNotificationUI;
+$('#regularNotifyDayPicker').onclick = () => {
+  const day = Number($('#regularNotifyDay').value || 10);
+  const now = new Date();
+  const iso = localDateISO(new Date(now.getFullYear(), 0, Math.min(31, Math.max(1, day))));
+  const proxy = {
+    dataset: { isoDate: iso }, value: iso,
+    dispatchEvent() {
+      const selectedDay = Math.min(31, Number(this.dataset.isoDate.slice(-2)) || 10);
+      $('#regularNotifyDay').value = String(selectedDay);
+      updateRegularNotificationUI();
+    }
+  };
+  openCalendar(proxy);
+};
+let pendingRegularNotifyTime = false;
+$('#regularNotifyTimePicker').onclick = () => {
+  pendingRegularNotifyTime = true;
+  $('#reminderTimeInput').value = $('#regularNotifyTime').value || '09:00';
+  showDialog('#reminderTimeDialog');
+};
 $('#regularDate').addEventListener('change', updateRegularNotificationUI);
 $('#regularForm').onsubmit = async event => {
   event.preventDefault();
@@ -2370,8 +2387,16 @@ $('#reminderNotifyStatus').onclick = () => {
 };
 $('#reminderTimeForm').onsubmit = event => {
   event.preventDefault();
+  const selectedTime = $('#reminderTimeInput').value || '09:00';
+  if (pendingRegularNotifyTime) {
+    $('#regularNotifyTime').value = selectedTime;
+    pendingRegularNotifyTime = false;
+    $('#reminderTimeDialog').close();
+    updateRegularNotificationUI();
+    return;
+  }
   $('#reminderNotifyDate').dataset.date = pendingReminderNotifyDate;
-  $('#reminderNotifyDate').dataset.time = $('#reminderTimeInput').value || '09:00';
+  $('#reminderNotifyDate').dataset.time = selectedTime;
   $('#reminderNotify').checked = true;
   $('#reminderTimeDialog').close();
   updateReminderNotificationUI();
@@ -2379,6 +2404,7 @@ $('#reminderTimeForm').onsubmit = event => {
 $('#cancelReminderTimeBtnAlt').onclick = () => $('#cancelReminderTimeBtn').click();
 $('#cancelReminderTimeBtn').onclick = () => {
   $('#reminderTimeDialog').close();
+  pendingRegularNotifyTime = false;
   if (!$('#reminderNotifyDate').dataset.date) $('#reminderNotify').checked = false;
   updateReminderNotificationUI();
 };
