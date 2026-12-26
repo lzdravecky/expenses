@@ -2824,17 +2824,17 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
 }
 
 
-/* Recurring payments list refresh: full-width tappable rows, no bell or overflow menu. */
+/* Compact two-column recurring payment rows: details left, amount and status right. */
 #regularList .regular-payment-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
   width:100%;
-  min-height:82px;
-  padding:13px 15px;
+  min-height:76px;
+  padding:11px 14px;
   border:1px solid var(--line);
-  border-radius:16px;
+  border-radius:15px;
   background:var(--card);
   color:var(--ink);
   text-align:left;
@@ -2844,24 +2844,37 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
 }
 #regularList .regular-payment-row:active{transform:scale(.99)}
 #regularList .regular-payment-row:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-#regularList .regular-payment-main{display:block;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
-#regularList .regular-payment-copy{display:grid;gap:3px;min-width:0}
-#regularList .regular-payment-copy>strong{font-size:15px;line-height:1.25}
-#regularList .regular-payment-copy>small{font-size:12px;line-height:1.3;color:var(--muted)}
-#regularList .regular-payment-row .right-side{flex:0 0 auto;margin-left:8px}
-#regularList .regular-payment-row .right-side>strong{font-size:16px;white-space:nowrap}
+#regularList .regular-payment-main{display:block;flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+#regularList .regular-payment-copy{display:grid;gap:4px;min-width:0}
+#regularList .regular-payment-copy>strong{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+#regularList .regular-payment-copy>small{font-size:11px;line-height:1.3;color:var(--muted)}
+#regularList .regular-payment-meta{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:5px;
+  max-width:48%;
+  margin-left:8px;
+  text-align:right;
+}
+#regularList .regular-payment-meta>strong{font-size:15px;line-height:1.25;white-space:nowrap}
 #regularList .payment-status-pill{
   display:inline-flex;
   align-items:center;
+  justify-content:center;
   width:max-content;
   max-width:100%;
-  margin-top:5px;
-  padding:4px 10px;
+  margin:0;
+  padding:4px 9px;
   border:1px solid transparent;
   border-radius:999px;
-  font-size:11px;
+  font-size:10px;
   font-weight:700;
   line-height:1.2;
+  white-space:normal;
+  text-align:center;
 }
 #regularList .payment-status-pill.is-paid{
   border-color:#65cf91;
@@ -2876,7 +2889,9 @@ html[data-theme="dark-green"] .category-icon{color:var(--green2)}
 html[data-theme="light"] #regularList .payment-status-pill.is-paid{color:#237a48}
 html[data-theme="light"] #regularList .payment-status-pill.is-pending{color:#68751e}
 @media(max-width:390px){
-  #regularList .regular-payment-row{min-height:78px;padding:12px 13px;gap:8px}
+  #regularList .regular-payment-row{min-height:72px;padding:10px 12px;gap:8px}
   #regularList .regular-payment-copy>strong{font-size:14px}
-  #regularList .regular-payment-row .right-side>strong{font-size:14px}
+  #regularList .regular-payment-meta{max-width:47%;margin-left:4px}
+  #regularList .regular-payment-meta>strong{font-size:14px}
+  #regularList .payment-status-pill{font-size:9px;padding:4px 7px}
 }
