@@ -1275,7 +1275,7 @@ function renderRegular() {
     return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
       '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
       (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></button>' +
-      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></div>';
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '" data-open-payment-reminder="' + item.id + '" data-due-date="' + dueDate + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</button></span></div>';
   }).join('');
   const undatedHtml = undatedItems.map(item => {
     const paidEvent = currentMonthPaidPaymentEvent(item);
@@ -1297,7 +1297,8 @@ function renderRegular() {
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
-  for (const button of $$('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
+  for (const button of $('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
+  for (const button of $('#regularList [data-open-payment-reminder]')) button.onclick = event => { event.stopPropagation(); openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate); };
   for (const button of $$('#regularList [data-toggle-undated-paid]')) button.onclick = async event => {
     event.stopPropagation();
     const itemId = button.dataset.toggleUndatedPaid;
