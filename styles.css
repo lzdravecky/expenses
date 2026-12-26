@@ -3728,3 +3728,29 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     gap:9px;
   }
 }
+
+
+/* Regular-payment edit form uses the same notification-card styling as reminder edit. */
+#regularDialog .regular-notification-control{
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  height:auto;
+  margin:4px 0 8px;
+  padding:0 14px 9px;
+  border:1.5px solid #8bd6a7;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 12%,var(--card));
+}
+#regularDialog .regular-notification-toggle-row{
+  min-height:48px;
+}
+#regularDialog .regular-notification-options{
+  min-height:42px;
+  padding:7px 0 8px;
+  border-top:1px solid color-mix(in srgb,#8bd6a7 40%,transparent);
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 11px 8px}
+}
