@@ -2916,3 +2916,178 @@ html[data-theme="light"] #regularList .payment-status-pill.is-pending{color:#687
 @media(max-width:390px){
   #regularList .regular-payment-meta{width:108px;max-width:45%}
 }
+
+
+/* Recurring payment detail: full, readable single-screen layout matching Reminders. */
+#regularDetailDialog{
+  box-sizing:border-box;
+  width:min(430px,calc(100% - 28px));
+  max-width:430px;
+  max-height:min(88dvh,780px);
+  padding:18px;
+  overflow-y:auto;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--card);
+  color:var(--ink);
+}
+#regularDetailDialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+#regularDetailDialog .regular-detail-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+#regularDetailDialog .regular-detail-header>div{flex:1;min-width:0}
+#regularDetailDialog .regular-detail-header h2{margin:0;font-size:15px}
+#regularDetailDialog .regular-detail-header .eyebrow{margin:0 0 3px}
+#regularDetailDialog .regular-detail-back{
+  display:grid;
+  place-items:center;
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--soft);
+  color:var(--green);
+  font-size:25px;
+  cursor:pointer;
+}
+#regularDetailDialog .regular-detail-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 16px;
+}
+#regularDetailDialog .regular-detail-title h2{
+  min-width:0;
+  margin:0;
+  font-size:23px;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+#regularDetailDialog .payment-status-pill{
+  display:inline-flex;
+  flex:0 0 auto;
+  padding:5px 10px;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+}
+#regularDetailDialog .payment-status-pill.is-paid{
+  border-color:#65cf91;
+  background:color-mix(in srgb,#52c982 18%,var(--card));
+  color:#78dda0;
+}
+#regularDetailDialog .payment-status-pill.is-pending{
+  border-color:#c5d66b;
+  background:color-mix(in srgb,#c5d66b 22%,var(--card));
+  color:#dce98c;
+}
+html[data-theme="light"] #regularDetailDialog .payment-status-pill.is-paid{color:#237a48}
+html[data-theme="light"] #regularDetailDialog .payment-status-pill.is-pending{color:#68751e}
+#regularDetailDialog .regular-detail-info{
+  display:grid;
+  gap:0;
+  margin-bottom:16px;
+  padding:8px 13px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--green) 6%,var(--card));
+}
+#regularDetailDialog .regular-detail-info>div{
+  display:grid;
+  grid-template-columns:20px minmax(0,1fr) auto;
+  align-items:center;
+  gap:9px;
+  min-height:39px;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+#regularDetailDialog .regular-detail-info>div:last-child{border-bottom:0}
+#regularDetailDialog .regular-detail-info>div>span:nth-child(2){color:var(--muted)}
+#regularDetailDialog .regular-detail-info>div>strong{font-size:12px;text-align:right}
+#regularDetailDialog .detail-info-icon{color:var(--green);font-size:16px;text-align:center}
+#regularDetailDialog .regular-detail-action{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:42px;
+  margin:0 0 9px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:700;
+}
+#regularDetailDialog #regularDetailPaidBtn{
+  border:1px solid var(--green);
+  background:color-mix(in srgb,var(--green) 16%,var(--card));
+  color:var(--green);
+}
+#regularDetailDialog .regular-detail-section{
+  margin-top:13px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--green) 6%,var(--card));
+}
+#regularDetailDialog .regular-detail-section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13px;
+}
+#regularDetailDialog .regular-detail-section-head>span{
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+}
+#regularDetailDialog .regular-detail-section p{
+  margin:7px 0 10px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.45;
+}
+#regularDetailDialog .regular-detail-section .regular-detail-action{
+  min-height:36px;
+  margin:0;
+  padding:7px 10px;
+  font-size:12px;
+}
+#regularDetailDialog .regular-detail-history{margin-top:8px}
+#regularDetailDialog .regular-detail-history-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 20px;
+  align-items:center;
+  gap:9px;
+  min-height:31px;
+  border-top:1px solid var(--line);
+  font-size:11px;
+}
+#regularDetailDialog .regular-detail-history-row strong{font-size:11px}
+#regularDetailDialog .history-paid-check{
+  display:grid;
+  place-items:center;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#52c982;
+  color:#082b18;
+  font-size:11px;
+  font-weight:800;
+}
+#regularDetailDialog .regular-detail-note{
+  margin:12px 2px 0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.45;
+}
+@media(max-width:390px){
+  #regularDetailDialog{padding:15px}
+  #regularDetailDialog .regular-detail-title h2{font-size:21px}
+}
