@@ -2511,7 +2511,14 @@ $('#reminderTimeForm').onsubmit = event => {
   event.preventDefault();
   const selectedTime = $('#reminderTimeInput').value || '09:00';
   if (pendingRegularNotifyTime) {
-    $('#regularNotifyTime').value = selectedTime;
+    const regularTimeSelect = $('#regularNotifyTime');
+    // A custom time selected in the shared time dialog must exist as an option
+    // before assigning it to the recurring-payment select; otherwise the
+    // browser clears the value and the save flow silently falls back to 09:00.
+    if (![...regularTimeSelect.options].some(option => option.value === selectedTime)) {
+      regularTimeSelect.add(new Option(selectedTime, selectedTime));
+    }
+    regularTimeSelect.value = selectedTime;
     pendingRegularNotifyTime = false;
     $('#reminderTimeDialog').close();
     updateRegularNotificationUI();

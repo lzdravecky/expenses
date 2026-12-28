@@ -5057,3 +5057,37 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   stroke-width:1.8 !important;
   transform:none !important;
 }
+
+
+/* Keep the recurring-payment notification bell strictly icon-sized in every theme and layout. */
+#regularList .regular-payment-row .regular-payment-meta .payment-status-line .regular-payment-notify-icon{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  overflow:hidden !important;
+  line-height:0 !important;
+}
+#regularList .regular-payment-row .regular-payment-meta .payment-status-line .regular-payment-notify-icon svg{
+  display:block !important;
+  position:static !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  margin:0 !important;
+  padding:0 !important;
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:1.8 !important;
+  transform:none !important;
+}
