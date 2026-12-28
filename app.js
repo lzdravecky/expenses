@@ -1283,7 +1283,7 @@ function renderRegular() {
     const dueDate = paidEvent?.dueDate || nextDate || item.date;
     const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
     const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
-    const snooze = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
+    const snooze = item.notify && event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
     return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '" role="button" tabindex="0" data-edit-regular="' + item.id + '">' +
       '<span class="regular-payment-main"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
       (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></span>' +
@@ -1880,10 +1880,10 @@ async function saveRegularPaymentDraft(draft) {
     notifyDaysBefore: Math.max(0, Math.min(30, Number(draft.notifyDaysBefore) || 0))
   };
   const existingItem = draft.id ? state.regular.find(row => row.id === draft.id && row.kind === 'payment') : null;
-  const disablingNotification = Boolean(existingItem?.notify && !item.notify);
+  const disablingNotification = Boolean(existingItem && !item.notify);
   if (disablingNotification) {
     const { error } = await supabase.from('regular_payment_events')
-      .update({ snoozed_until: null })
+      .update({ snoozed_until: null, snooze_count: 0 })
       .eq('regular_item_id', existingItem.id)
       .not('snoozed_until', 'is', null);
     if (error) {
@@ -1891,7 +1891,7 @@ async function saveRegularPaymentDraft(draft) {
       return;
     }
     state.paymentEvents = state.paymentEvents.map(row => row.regularItemId === existingItem.id
-      ? { ...row, snoozedUntil: null }
+      ? { ...row, snoozedUntil: null, snoozeCount: 0 }
       : row);
   }
   const paidEventToClear = disablingNotification
