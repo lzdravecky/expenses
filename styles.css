@@ -4975,3 +4975,9 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   padding:10px 12px;
   font-size:12px;
 }
+
+
+/* The recurring-payment status label must use the same white text as reminders. */
+#regularDialog #regularNotifyStatus > strong{
+  color:var(--ink)!important;
+}
