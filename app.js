@@ -1400,7 +1400,7 @@ function renderReminders() {
         <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </span>
       <span class="reminder-meta"><strong>${item.amount ? money(item.amount) : '—'}</strong>
-        <span class="payment-status-pill reminder-notify-pill ${notificationEnabled ? 'is-paid' : 'is-pending'}">${notifyLabel}</span>
+        <span class="payment-status-pill ${notificationEnabled ? 'is-paid' : 'is-pending'}">${notifyLabel}</span>
       </span>
     </button>`;
   }).join('') || '<p class="hint">Zatiaľ nemáš žiadne pripomienky ani dôležité termíny.</p>';
