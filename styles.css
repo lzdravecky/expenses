@@ -4269,3 +4269,45 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .payment-st
   #regularDialog .regular-notification-options{gap:8px}
   #regularDialog .regular-notification-picker-button{padding:9px 8px;font-size:12px}
 }
+
+
+/* Keep the savings selection checkbox beside the balance to reduce card height. */
+#savingsList .saving-select-row{
+  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-rows:auto;
+  align-items:center;
+  column-gap:10px;
+  row-gap:0;
+  padding-top:11px;
+  padding-bottom:11px;
+}
+#savingsList .saving-select-main{
+  grid-column:1;
+  grid-row:1;
+  align-self:center;
+}
+#savingsList .saving-select-summary{
+  grid-column:2;
+  grid-row:1;
+  align-self:center;
+}
+#savingsList .saving-select-actions{
+  grid-column:3;
+  grid-row:1;
+  align-self:center;
+  margin-left:2px;
+}
+#savingsList .saving-select-control input{
+  width:19px;
+  height:19px;
+}
+@media(max-width:520px){
+  #savingsList .saving-select-row{
+    column-gap:8px;
+    padding:10px 12px;
+  }
+  #savingsList .saving-select-control input{
+    width:18px;
+    height:18px;
+  }
+}
