@@ -706,6 +706,6 @@ test('regular-payment notification switch label is one line and status row uses 
   const status = page.locator('#regularNotifyStatus');
   await expect(status).toBeVisible();
   await expect(status.locator('strong')).toHaveText('Upozornenie');
-  await expect(status.locator('strong')).toHaveCSS('font-size', '12px');
-  await expect(status.locator('.regular-notification-edit')).toHaveCSS('font-size', '12px');
+  await expect(status.locator('strong')).toHaveCSS('font-size', '11px');
+  await expect(status.locator('.regular-notification-edit')).toHaveCSS('font-size', '11px');
 });
