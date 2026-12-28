@@ -4373,3 +4373,45 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #reminderList .reminder-card .reminder-meta{flex-basis:116px!important;width:116px!important;max-width:48%!important}
   #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:8.5px!important;padding:4px 7px!important}
 }
+
+
+/* Shared savings balance panel: initial balance first, current balance second. */
+#savingDialog .saving-balance-panel{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin:18px 0 0;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+  color:var(--ink);
+}
+#savingDialog .saving-balance-panel .saving-current-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+#savingDialog .saving-balance-panel .saving-current-status span{
+  min-width:0;
+  font-size:13px;
+  color:var(--muted);
+}
+#savingDialog .saving-balance-panel .saving-current-status strong{
+  flex:0 0 auto;
+  font-size:21px;
+  color:var(--green);
+  white-space:nowrap;
+}
+@media(max-width:390px){
+  #savingDialog .saving-balance-panel{gap:10px;padding:13px}
+  #savingDialog .saving-balance-panel .saving-current-status span{font-size:12px}
+  #savingDialog .saving-balance-panel .saving-current-status strong{font-size:19px}
+}
