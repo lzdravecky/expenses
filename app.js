@@ -1935,34 +1935,57 @@ $('#reminderForm').onsubmit = async event => {
   };
   if ($('#reminderNotify').checked && draft.notifyDate) {
     pendingNotificationDraft = { kind: 'reminder', draft };
-    await refreshPushNotificationUI();
-    if (!pushNotificationsEnabled) {
+    if (!notificationPromptSkipped && !await isPushActiveOnThisDevice()) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
       $('#pushPromptMessage').textContent = 'Upozornenie pre termín sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
       showDialog('#pushPromptDialog');
       return;
     }
+    notificationPromptSkipped = false;
     await savePendingNotificationDraft();
     return;
   }
   saveReminderDraft(draft);
 };
+let notificationPromptContinue = null;
+let notificationPromptSkipped = false;
 $('#pushPromptEnableBtn').onclick = async () => {
   const button = $('#pushPromptEnableBtn');
   button.disabled = true;
   try {
     if (!await requestReminderPermission()) {
-      $('#pushPromptMessage').textContent = 'Notifikácie sa nepodarilo aktivovať. Nastavenie upozornenia môžeš aj tak uložiť cez Neskôr.';
+      $('#pushPromptMessage').textContent = 'Notifikácie sa nepodarilo aktivovať. Upozornenie si môžeš nastaviť aj tak a neskôr ich zapnúť v Nastavenia → Upozornenia.';
       return;
     }
-    await savePendingNotificationDraft();
+    const continueEditing = notificationPromptContinue;
+    notificationPromptContinue = null;
+    notificationPromptSkipped = false;
+    $('#pushPromptDialog').close();
+    if (continueEditing) continueEditing();
+    else await savePendingNotificationDraft();
   } finally {
     button.disabled = false;
   }
 };
-$('#pushPromptLaterBtn').onclick = () => { void savePendingNotificationDraft(); };
+$('#pushPromptLaterBtn').onclick = () => {
+  const continueEditing = notificationPromptContinue;
+  notificationPromptContinue = null;
+  notificationPromptSkipped = Boolean(continueEditing);
+  if (continueEditing) {
+    $('#pushPromptDialog').close();
+    continueEditing();
+  } else {
+    void savePendingNotificationDraft();
+  }
+};
 $('#pushPromptSettingsBtn').onclick = async () => {
-  await savePendingNotificationDraft();
+  if (notificationPromptContinue) {
+    notificationPromptSkipped = true;
+    notificationPromptContinue = null;
+    $('#pushPromptDialog').close();
+  } else {
+    await savePendingNotificationDraft();
+  }
   openPage('settings');
   void refreshPushNotificationUI();
 };
@@ -2039,10 +2062,18 @@ function updateRegularNotificationUI() {
   $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
   $('#regularNotifyTimeLabel').textContent = time;
 }
-$('#regularNotify').onchange = () => {
+$('#regularNotify').onchange = async () => {
   updateRegularNotificationUI();
   if (!$('#regularNotify').checked) {
     $('#regularNotifyOptions').classList.add('hidden');
+    notificationPromptSkipped = false;
+    return;
+  }
+  if (!await isPushActiveOnThisDevice()) {
+    notificationPromptContinue = openRegularNotifyDatePicker;
+    $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
+    $('#pushPromptMessage').textContent = 'Upozornenie na platbu si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+    showDialog('#pushPromptDialog');
     return;
   }
   openRegularNotifyDatePicker();
@@ -2106,13 +2137,13 @@ $('#regularForm').onsubmit = async event => {
   };
   if (draft.notify) {
     pendingNotificationDraft = { kind: 'payment', draft };
-    await refreshPushNotificationUI();
-    if (!pushNotificationsEnabled) {
+    if (!notificationPromptSkipped && !await isPushActiveOnThisDevice()) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
       $('#pushPromptMessage').textContent = 'Upozornenie pre platbu sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
       showDialog('#pushPromptDialog');
       return;
     }
+    notificationPromptSkipped = false;
     await savePendingNotificationDraft();
     return;
   }
@@ -2343,6 +2374,19 @@ async function subscribeToPush() {
   if (saveError) throw saveError;
 }
 
+async function isPushActiveOnThisDevice() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' ||
+      !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) return false;
+    return Boolean(await registration.pushManager.getSubscription());
+  } catch (error) {
+    console.warn('Could not verify push subscription:', error);
+    return false;
+  }
+}
+
 async function requestReminderPermission() {
   if (!('Notification' in window)) { $('#pushSettingsMessage').textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return false; }
   if (Notification.permission === 'default') {
@@ -2450,10 +2494,18 @@ function openReminderNotifyDatePicker() {
   // Notification permission is managed centrally in Settings.
   openCalendar(input);
 }
-$('#reminderNotify').onchange = () => {
+$('#reminderNotify').onchange = async () => {
   if ($('#reminderNotify').checked) {
+    if (!await isPushActiveOnThisDevice()) {
+      notificationPromptContinue = openReminderNotifyDatePicker;
+      $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
+      $('#pushPromptMessage').textContent = 'Upozornenie pre termín si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+      showDialog('#pushPromptDialog');
+      return;
+    }
     openReminderNotifyDatePicker();
   } else {
+    notificationPromptSkipped = false;
     $('#reminderNotifyDate').dataset.date = '';
     $('#reminderNotifyDate').dataset.time = '';
     updateReminderNotificationUI();
