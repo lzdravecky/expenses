@@ -2021,27 +2021,41 @@ $('#regularNotify').onchange = () => {
   updateRegularNotificationUI();
   if (!$('#regularNotify').checked) $('#regularNotifyOptions').classList.add('hidden');
 };
+let pendingRegularNotifyTime = false;
+function openRegularNotifyDatePicker() {
+  const dueDate = getDateInput($('#regularDate'));
+  const day = Math.min(31, Math.max(1, Number($('#regularNotifyDay').value || 10)));
+  const initialDate = dueDate
+    ? addDaysToISO(dueDate, -Math.max(0, Math.min(30, Number($('#regularNotifyDaysBefore').value) || 0)))
+    : localDateISO(new Date(today.getFullYear(), today.getMonth(), day));
+  const proxy = {
+    dataset: { isoDate: initialDate },
+    value: initialDate,
+    dispatchEvent() {
+      const selectedDate = this.dataset.isoDate;
+      if (dueDate) {
+        const [dueYear, dueMonth, dueDay] = dueDate.split('-').map(Number);
+        const [selectedYear, selectedMonth, selectedDay] = selectedDate.split('-').map(Number);
+        const dayDifference = Math.round((Date.UTC(dueYear, dueMonth - 1, dueDay) - Date.UTC(selectedYear, selectedMonth - 1, selectedDay)) / 86400000);
+        $('#regularNotifyDaysBefore').value = String(Math.max(0, Math.min(30, dayDifference)));
+      } else {
+        $('#regularNotifyDay').value = String(Math.min(31, Math.max(1, Number(selectedDate.slice(-2)) || 10)));
+      }
+      updateRegularNotificationUI();
+      pendingRegularNotifyTime = true;
+      $('#reminderTimeInput').value = $('#regularNotifyTime').value || '09:00';
+      showDialog('#reminderTimeDialog');
+    }
+  };
+  openCalendar(proxy);
+}
 $('#regularNotifyStatus').onclick = () => {
-  $('#regularNotifyOptions').classList.toggle('hidden');
+  if ($('#regularNotify').checked) openRegularNotifyDatePicker();
 };
 $('#regularNotifyTime').onchange = updateRegularNotificationUI;
 $('#regularNotifyDay').onchange = updateRegularNotificationUI;
 $('#regularNotifyDaysBefore').onchange = updateRegularNotificationUI;
-$('#regularNotifyDayPicker').onclick = () => {
-  const day = Number($('#regularNotifyDay').value || 10);
-  const now = new Date();
-  const iso = localDateISO(new Date(now.getFullYear(), 0, Math.min(31, Math.max(1, day))));
-  const proxy = {
-    dataset: { isoDate: iso }, value: iso,
-    dispatchEvent() {
-      const selectedDay = Math.min(31, Number(this.dataset.isoDate.slice(-2)) || 10);
-      $('#regularNotifyDay').value = String(selectedDay);
-      updateRegularNotificationUI();
-    }
-  };
-  openCalendar(proxy);
-};
-let pendingRegularNotifyTime = false;
+$('#regularNotifyDayPicker').onclick = openRegularNotifyDatePicker;
 $('#regularNotifyTimePicker').onclick = () => {
   pendingRegularNotifyTime = true;
   $('#reminderTimeInput').value = $('#regularNotifyTime').value || '09:00';
