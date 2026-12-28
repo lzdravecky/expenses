@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 const {
   paymentNotificationSchedule
-} = require('../reminder-schedule.mjs');
+} = require('../supabase/functions/expenses-push/reminder-schedule.mjs');
 
 test('monthly payment notification is scheduled the configured number of days before due date', () => {
   const schedule = paymentNotificationSchedule({
