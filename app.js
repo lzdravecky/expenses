@@ -1511,7 +1511,18 @@ function renderIncomes() {
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 }
-function showDialog(selector) { $(selector).showModal(); }
+function showDialog(selector) {
+  const dialog = $(selector);
+  if (selector === '#regularDialog') {
+    const form = dialog.querySelector('form');
+    form.inert = true;
+    dialog.showModal();
+    form.inert = false;
+    dialog.focus({ preventScroll: true });
+    return;
+  }
+  dialog.showModal();
+}
 function closeDialogs() { $$('dialog').forEach(dialog => dialog.close()); }
 function setMoneyInput(input, value) {
   input.value = value == null || Number(value) === 0 ? '' : value;
