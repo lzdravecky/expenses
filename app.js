@@ -1961,9 +1961,8 @@ $('#pushPromptEnableBtn').onclick = async () => {
   }
 };
 $('#pushPromptLaterBtn').onclick = () => { void savePendingNotificationDraft(); };
-$('#pushPromptSettingsBtn').onclick = () => {
-  pendingNotificationDraft = null;
-  $('#pushPromptDialog').close();
+$('#pushPromptSettingsBtn').onclick = async () => {
+  await savePendingNotificationDraft();
   openPage('settings');
   void refreshPushNotificationUI();
 };
