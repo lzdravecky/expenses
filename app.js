@@ -1719,6 +1719,7 @@ function openReminderDetail(id) {
   $('#reminderDetailNotifyDescription').textContent = notificationEnabled
     ? 'Pripomenúť ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '.'
     : 'Pre tento termín nie je nastavené upozornenie.';
+  $('#reminderDetailNotifyEditBtn').textContent = notificationEnabled ? 'Upraviť upozornenie' : 'Nastaviť upozornenie';
   $('#reminderDetailNote').textContent = item.note || 'Bez poznámky.';
   $('#reminderDetailNoteSection').classList.toggle('hidden', !item.note);
   openPage('reminderDetail');
