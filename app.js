@@ -1880,7 +1880,21 @@ async function saveRegularPaymentDraft(draft) {
     notifyDaysBefore: Math.max(0, Math.min(30, Number(draft.notifyDaysBefore) || 0))
   };
   const existingItem = draft.id ? state.regular.find(row => row.id === draft.id && row.kind === 'payment') : null;
-  const paidEventToClear = existingItem && existingItem.notify && !item.notify
+  const disablingNotification = Boolean(existingItem?.notify && !item.notify);
+  if (disablingNotification) {
+    const { error } = await supabase.from('regular_payment_events')
+      .update({ snoozed_until: null })
+      .eq('regular_item_id', existingItem.id)
+      .not('snoozed_until', 'is', null);
+    if (error) {
+      alert('Odložené upozornenie sa nepodarilo zrušiť. ' + (error.message || 'Skús to znova.'));
+      return;
+    }
+    state.paymentEvents = state.paymentEvents.map(row => row.regularItemId === existingItem.id
+      ? { ...row, snoozedUntil: null }
+      : row);
+  }
+  const paidEventToClear = disablingNotification
     ? currentMonthPaidPaymentEvent(existingItem) || paymentEventFor(existingItem.id, nextPaymentDate(existingItem))
     : null;
   if (existingItem) Object.assign(existingItem, item);
