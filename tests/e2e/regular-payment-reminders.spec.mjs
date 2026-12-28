@@ -648,3 +648,22 @@ test('fund dialog has a cancel action and dialog close icons are hidden', async 
   const statusBorder = await page.locator('#regularNotifyStatus').evaluate(el => getComputedStyle(el).borderTopWidth);
   expect(statusBorder).toBe('0px');
 });
+
+
+test('reminder list shows a compact one-line notification state', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regular: [
+      { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', amount: 208.92, date: '2027-03-04', notify: true, notifyDate: '2027-03-04', notifyTime: '09:00' },
+      { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', amount: 109.43, date: '2027-03-10', notify: false }
+    ]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const enabled = page.locator('#reminderList [data-edit-reminder="reminder-enabled"] .payment-status-pill');
+  const disabled = page.locator('#reminderList [data-edit-reminder="reminder-disabled"] .payment-status-pill');
+  await expect(enabled).toHaveText('Zapnuté');
+  await expect(disabled).toHaveText('Vypnuté');
+  await expect(enabled).toHaveCSS('white-space', 'nowrap');
+});

@@ -4430,3 +4430,16 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 #regularDialog .regular-notification-status .regular-notification-edit{
   font-size:12px;
 }
+
+
+/* Reminder list: keep the notification state as a short, single-line badge. */
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  box-sizing:border-box!important;
+  width:max-content!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:keep-all!important;
+  padding:4px 9px!important;
+  line-height:1.2!important;
+}
