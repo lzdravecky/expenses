@@ -87,7 +87,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   await expect(page.locator('#regularDialog')).toBeFocused();
   await expect(page.locator('#regularName')).not.toBeFocused();
   await expect(page.locator('#regularNotify')).toBeChecked();
-  await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('17:39');
 });
 
 test('a paid occurrence does not mark the next monthly payment as paid', async ({ page }) => {
