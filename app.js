@@ -1349,7 +1349,11 @@ function openRegularDetail(itemId, notificationDueDate = null) {
   $('#regularDetailPaidBtn').disabled = false;
   $('#regularDetailNotifyState').textContent = item.notify ? 'Zapnuté' : 'Vypnuté';
   $('#regularDetailNotifyDescription').textContent = item.notify
-    ? (item.date ? 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.' : 'Mesačná pripomienka ' + (item.notifyDate ? Number(item.notifyDate.slice(-2)) + '. deň' : '') + ' o ' + (item.notifyTime || '09:00') + '.')
+    ? (item.date
+      ? (item.notifyDate && item.notifyDate !== item.date
+        ? 'Upozornenie ' + formatDate(item.notifyDate) + ' o ' + (item.notifyTime || '09:00') + '.'
+        : 'Upozornenie v deň splatnosti o ' + (item.notifyTime || '09:00') + '.')
+      : 'Mesačná pripomienka ' + (item.notifyDate ? Number(item.notifyDate.slice(-2)) + '. deň' : '') + ' o ' + (item.notifyTime || '09:00') + '.')
     : 'Pre túto platbu nie je nastavené upozornenie.';
   $('#regularDetailNotifyEditBtn').textContent = item.notify ? 'Upraviť upozornenie' : 'Nastaviť upozornenie';
   $('#regularDetailNote').textContent = item.note || '';
