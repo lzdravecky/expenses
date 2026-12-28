@@ -4981,3 +4981,17 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 #regularDialog #regularNotifyStatus > strong{
   color:var(--ink)!important;
 }
+
+
+/* Compact two-action notification prompt. */
+#pushPromptDialog .push-prompt-actions{
+  display:grid;
+  grid-template-columns:1fr 1.2fr;
+  gap:9px;
+}
+#pushPromptDialog #pushPromptEnableBtn{
+  grid-column:auto;
+}
+@media(max-width:420px){
+  #pushPromptDialog .push-prompt-actions{grid-template-columns:1fr 1.2fr}
+}
