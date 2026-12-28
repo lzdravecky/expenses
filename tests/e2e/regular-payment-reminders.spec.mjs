@@ -585,3 +585,33 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await expect(page.locator('#regularNotifyDayField')).toBeVisible();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
 });
+
+
+test('fund dialog has a cancel action and notification cards use the requested compact labels without top-right close icons', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('.nav-btn[data-page="savings"]:visible').click();
+  await page.locator('#addSavingBtn').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await expect(page.locator('#savingDialog .saving-modal-foot [data-close]')).toHaveText('Zrušiť');
+  await expect(page.locator('#savingDialog .close-btn')).toBeHidden();
+  await page.locator('#savingDialog .saving-modal-foot [data-close]').click();
+
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  await expect(page.locator('#regularDialog .close-btn')).toBeHidden();
+  await page.locator('#regularNotify').check();
+  await expect(page.locator('#regularNotifyStatus')).toBeVisible();
+  await expect(page.locator('#regularNotifyStatus')).toContainText('Upozornenie');
+  const regularStatusBorder = await page.locator('#regularNotifyStatus').evaluate(element => getComputedStyle(element).borderTopWidth);
+  expect(regularStatusBorder).toBe('0px');
+  await page.locator('#regularDialog .modal-foot [data-close]').click();
+
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('#addReminderBtn').click();
+  await expect(page.locator('#reminderDialog .close-btn')).toBeHidden();
+});

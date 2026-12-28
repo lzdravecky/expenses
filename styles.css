@@ -4122,3 +4122,18 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
     font-size:9.5px;
   }
 }
+
+
+/* Requested compact notification-card cleanup and dialog header controls. */
+.close-btn{display:none!important}
+#calendarDialog .calendar-head{grid-template-columns:32px minmax(0,1fr) 32px}
+#calendarDialog .calendar-head>.close-btn{display:none!important}
+#regularDialog .regular-notification-status{
+  padding:0;
+  border-top:0;
+  font-size:12px;
+}
+#regularDialog .regular-notification-status>strong,
+#regularDialog .regular-notification-status .regular-notification-edit{
+  font-size:12px;
+}
