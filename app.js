@@ -1390,7 +1390,7 @@ function renderReminders() {
   });
   $('#reminderList').innerHTML = items.map(item => {
     const notificationEnabled = Boolean(item.notify && item.notifyDate);
-    const notifyLabel = notificationEnabled ? 'Zapnuté' : 'Vypnuté';
+    const notifyLabel = notificationEnabled ? 'Upozornenie zapnuté' : 'Upozornenie vypnuté';
     return `<button type="button" class="simple-item simple-item-button reminder-item reminder-card" data-edit-reminder="${item.id}">
       <span class="reminder-copy"><strong>${esc(item.name)}</strong>
         <small class="reminder-date-line">${item.note ? esc(item.note) + ' · ' : ''}${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>

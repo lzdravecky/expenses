@@ -663,8 +663,8 @@ test('reminder list shows a compact one-line notification state', async ({ page 
   await page.locator('.nav-btn[data-page="reminders"]:visible').click();
   const enabled = page.locator('#reminderList [data-edit-reminder="reminder-enabled"] .payment-status-pill');
   const disabled = page.locator('#reminderList [data-edit-reminder="reminder-disabled"] .payment-status-pill');
-  await expect(enabled).toHaveText('Zapnuté');
-  await expect(disabled).toHaveText('Vypnuté');
+  await expect(enabled).toHaveText('Upozornenie zapnuté');
+  await expect(disabled).toHaveText('Upozornenie vypnuté');
   await expect(enabled).toHaveCSS('white-space', 'nowrap');
 });
 
@@ -683,7 +683,7 @@ test('reminder cards use the same compact two-column layout and status badge as 
   const card = page.locator('#reminderList [data-edit-reminder="reminder-enabled"]');
   await expect(card.locator('.reminder-copy')).toContainText('Union · 04.03.2027');
   const status = card.locator('.payment-status-pill');
-  await expect(status).toHaveText('Zapnuté');
+  await expect(status).toHaveText('Upozornenie zapnuté');
   await expect(status).toHaveCSS('border-radius', '999px');
   await expect(status).toHaveCSS('white-space', 'nowrap');
 });
