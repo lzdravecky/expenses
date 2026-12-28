@@ -2033,7 +2033,7 @@ $('#creditCardLimitForm').onsubmit = event => {
   state.creditCardLimit = amount; closeDialogs(); save();
 };
 
-$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
+$$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
 $$('[data-open-page]').forEach(button => button.onclick = () => openPage(button.dataset.openPage));
 $('#deleteRegularBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť túto platbu?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteReminderBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť tento termín?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
@@ -2205,8 +2205,8 @@ $('#incomeForm').onsubmit = event => {
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 
-$('[data-scope]').forEach(button => button.onclick = () => {
-  $('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+$$('[data-scope]').forEach(button => button.onclick = () => {
+  $$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
   scope = button.dataset.scope; render();
 });
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
