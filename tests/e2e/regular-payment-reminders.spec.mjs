@@ -79,7 +79,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   });
   expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
   expect(paymentAlignment.statusTop).toBeGreaterThan(paymentAlignment.amountTop);
-  await paymentRow.locator('[data-edit-regular="payment-1"]').click();
+  await paymentRow.click();
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
@@ -118,7 +118,9 @@ test('a paid occurrence does not mark the next monthly payment as paid', async (
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.12.2026');
-  await expect(page.locator('#regularList .regular-payment-main')).toContainText('Zaplatené');
+  const paidRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(paidRow.locator('.regular-payment-meta .payment-status-pill')).toHaveText('Zaplatené');
+  await expect(paidRow.locator('.payment-paid-inline')).toHaveCount(0);
 });
 
 
@@ -156,11 +158,11 @@ test('marking a future payment as paid remains visible on the list and when reop
   await expect(row).toContainText('Zaplatené');
   await expect(row).toContainText('25.02.2027');
 
-  await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
-  await expect(page.locator('#paymentReminderPaidStatus')).toBeVisible();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await expect(page.locator('#markPaymentPaidBtn')).toBeEnabled();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailStatus')).toHaveText('Zaplatené');
+  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await expect(page.locator('#regularDetailPaidBtn')).toBeEnabled();
 });
 
 
@@ -197,7 +199,7 @@ test('disabling notifications automatically clears the paid status for the curre
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   await expect(row).toContainText('Zaplatené');
 
-  await row.locator('[data-edit-regular="payment-disable-notify"]').click();
+  await row.click();
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularNotify')).toBeChecked();
@@ -282,7 +284,7 @@ test('recurring payment and reminder dialogs use the same compact notification s
     return { width: rect.width, height: rect.height };
   });
   expect(regularSize).toEqual({ width: 40, height: 23 });
-  await page.locator('#regularDialog button.close-btn').click();
+  await page.locator('#regularDialog .modal-foot [data-close]').click();
 
   await page.locator('.nav-btn[data-page="reminders"]:visible').click();
   await expect(page.locator('#remindersPage')).toHaveClass(/active/);
@@ -333,10 +335,11 @@ test('paid status belongs only to the selected calendar month', async ({ page })
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   await expect(page.locator('#monthLabel')).toContainText('December 2026');
   await expect(row).toContainText('15.12.2026');
-  await row.locator('[data-open-payment-reminder]').click();
-  await page.locator('#markPaymentPaidBtn').click();
-
-  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await page.locator('#regularDetailPaidBtn').click();
+  await expect(page.locator('#regularDetailStatus')).toHaveText('Zaplatené');
+  await page.locator('#regularDetailBack').click();
   await expect(row).toContainText('Zaplatené');
 
   await page.locator('#nextMonth').click();
@@ -427,18 +430,15 @@ test('unmarking a paid monthly occurrence clears the paid badge', async ({ page 
   await expect(row).toContainText('Zaplatené');
   await expect(row).toContainText('30.12.2026');
 
-  await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await page.locator('#markPaymentPaidBtn').click();
-
-  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await page.locator('#regularDetailPaidBtn').click();
+  await expect(page.locator('#regularDetailStatus')).toHaveText('Čaká na úhradu');
+  await page.locator('#regularDetailBack').click();
   await expect(row).not.toContainText('Zaplatené');
-  await expect(row.locator('[data-open-payment-reminder]')).toHaveAttribute('data-due-date', '2026-12-30');
 
-  await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#paymentReminderDialog')).toBeVisible();
-  await page.locator('#paymentReminderDialog button.close-btn').click();
-  await row.locator('[data-edit-regular]').click();
+  await row.click();
   await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako zaplatené');
 });
 
@@ -477,9 +477,10 @@ test('a payment marked paid in December is not shown as paid in January even whe
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
 
   await expect(row).toContainText('Zaplatené');
-  await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako nezaplatené');
-  await page.locator('#paymentReminderDialog button.close-btn').click();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
+  await page.locator('#regularDetailBack').click();
 
   await page.locator('#nextMonth').click();
   await expect(page.locator('#monthLabel')).toContainText('Január 2027');
@@ -528,9 +529,10 @@ test('a January occurrence paid in December is unpaid in January and can be mark
   await page.locator('#nextMonth').click();
   await expect(page.locator('#monthLabel')).toContainText('Január 2027');
   await expect(row).not.toContainText('Zaplatené');
-  await row.locator('[data-open-payment-reminder]').click();
-  await expect(page.locator('#markPaymentPaidBtn')).toHaveText('Označiť ako zaplatené');
-  await page.locator('#paymentReminderDialog button.close-btn').click();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako zaplatené');
+  await page.locator('#regularDetailBack').click();
 
   await page.locator('#prevMonth').click();
   await expect(page.locator('#monthLabel')).toContainText('December 2026');
@@ -538,9 +540,11 @@ test('a January occurrence paid in December is unpaid in January and can be mark
 
   await page.locator('#nextMonth').click();
   await page.clock.setFixedTime(new Date('2027-01-02T12:00:00'));
-  await row.locator('[data-open-payment-reminder]').click();
-  await page.locator('#markPaymentPaidBtn').click();
-  await expect(page.locator('#paymentReminderDialog')).toBeHidden();
+  await row.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await page.locator('#regularDetailPaidBtn').click();
+  await expect(page.locator('#regularDetailStatus')).toHaveText('Zaplatené');
+  await page.locator('#regularDetailBack').click();
   await expect(row).toContainText('Zaplatené');
 });
 
@@ -622,4 +626,88 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await page.locator('#reminderTimeForm button[type="submit"]').click();
   await expect(page.locator('#regularNotifyTime')).toHaveValue('10:30');
   await expect(page.locator('#regularNotifyTimeLabel')).toHaveText('10:30');
+});
+
+
+test('fund dialog has a cancel action and dialog close icons are hidden', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('.nav-btn[data-page="savings"]:visible').click();
+  await page.locator('#addSavingBtn').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await expect(page.locator('#savingDialog .saving-modal-foot [data-close]')).toHaveText('Zrušiť');
+  await expect(page.locator('#savingDialog .close-btn')).toBeHidden();
+  await page.locator('#savingDialog .saving-modal-foot [data-close]').click();
+
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  await expect(page.locator('#regularDialog .close-btn')).toBeHidden();
+  await page.locator('#regularNotifyLabel').click();
+  await expect(page.locator('#regularNotifyStatus')).toBeVisible();
+  await expect(page.locator('#regularNotifyStatus')).toContainText('Upozornenie');
+  const statusBorder = await page.locator('#regularNotifyStatus').evaluate(el => getComputedStyle(el).borderTopWidth);
+  expect(statusBorder).toBe('0px');
+});
+
+
+test('reminder list shows a compact one-line notification state', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [
+      { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', amount: 208.92, date: '2027-03-04', notify: true, notify_date: '2027-03-04', notify_time: '09:00' },
+      { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', amount: 109.43, date: '2027-03-10', notify: false }
+    ]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const enabled = page.locator('#reminderList [data-edit-reminder="reminder-enabled"] .payment-status-pill');
+  const disabled = page.locator('#reminderList [data-edit-reminder="reminder-disabled"] .payment-status-pill');
+  await expect(enabled).toHaveText('Upozornenie zapnuté');
+  await expect(disabled).toHaveText('Upozornenie vypnuté');
+  await expect(enabled).toHaveCSS('white-space', 'nowrap');
+});
+
+
+test('reminder cards use the same compact two-column layout and status badge as regular payments', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [
+      { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', note: 'Union', amount: 208.92, date: '2027-03-04', notify: true, notify_date: '2027-03-04', notify_time: '09:00' },
+      { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', note: 'Uniqa', amount: 109.43, date: '2027-03-10', notify: false }
+    ]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const card = page.locator('#reminderList [data-edit-reminder="reminder-enabled"]');
+  await expect(card.locator('.reminder-copy')).toContainText('Union · 04.03.2027');
+  const status = card.locator('.payment-status-pill');
+  await expect(status).toHaveText('Upozornenie zapnuté');
+  await expect(status).toHaveCSS('border-radius', '999px');
+  await expect(status).toHaveCSS('white-space', 'nowrap');
+});
+
+
+test('regular-payment notification switch label is one line and status row uses checkbox-sized text', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  const label = page.locator('#regularNotifyLabel');
+  await expect(label).toHaveText('Mesačné upozornenie');
+  await expect(label).toHaveCSS('white-space', 'nowrap');
+  await page.locator('#regularNotifyLabel').click();
+  const status = page.locator('#regularNotifyStatus');
+  await expect(status).toBeVisible();
+  await expect(status.locator('strong')).toHaveText('Upozornenie');
+  await expect(status.locator('strong')).toHaveCSS('font-size', '11px');
+  await expect(status.locator('.regular-notification-edit')).toHaveCSS('font-size', '11px');
 });

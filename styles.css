@@ -984,6 +984,64 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
  margin:18px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;
  background:var(--soft);color:var(--ink)
 }
+#savingDialog .saving-balance-summary{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+#savingDialog .saving-balance-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+}
+#savingDialog .saving-balance-row>span{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+}
+#savingDialog .saving-balance-row>strong{
+  color:var(--green);
+  font-size:20px;
+  font-weight:750;
+  white-space:nowrap;
+}
+#savingDialog .saving-initial-balance-row input{
+  box-sizing:border-box;
+  flex:0 0 145px;
+  width:145px;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  outline-offset:3px;
+  background:transparent;
+  color:var(--green);
+  font-family:inherit;
+  font-size:20px;
+  font-weight:750;
+  line-height:1.2;
+  text-align:right;
+  box-shadow:none;
+}
+
+#savingDialog #savingContributionFields>label{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin:12px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+}
+#savingDialog #savingContributionFields>label input{
+  width:100%;
+  min-height:44px;
+}
 #savingDialog .saving-current-status span{font-size:13px;color:var(--muted)}
 #savingDialog .saving-current-status strong{font-size:21px;color:var(--green);white-space:nowrap}
 #savingDialog .saving-action-grid{
@@ -998,7 +1056,17 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #savingDialog .saving-action-icon{font-size:23px;line-height:1;color:var(--green);font-weight:500}
 #savingDialog .saving-modal-foot{justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #savingDialog .saving-modal-foot .danger-btn{min-width:110px}
-#savingDialog .saving-modal-foot .primary-btn{min-width:110px}
+#savingDialog .saving-modal-foot .primary-btn{min-width:62px}
+#savingDialog .saving-modal-foot .outline-btn{
+  min-width:62px;
+  min-height:38px;
+  padding:9px 13px!important;
+}
+#savingDialog .saving-modal-foot .primary-btn{
+  min-width:62px;
+  min-height:38px;
+  padding:9px 13px!important;
+}
 @media(max-width:390px){
  #savingDialog form{padding:20px}
  #savingDialog .saving-action-grid{gap:7px}
@@ -3490,80 +3558,57 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
 }
 
 
-/* Reminder notification uses the same compact status badge as recurring payments. */
-#reminderList .reminder-meta .reminder-notify-pill{
-  display:inline-flex;
+/* Reminder cards use the exact status badge dimensions and colors as recurring payments. */
+#reminderList .reminder-card .reminder-meta{
+  box-sizing:border-box;
+  flex:0 0 112px;
+  width:112px;
+  max-width:42%;
+  min-width:0;
+  align-items:flex-end;
+  justify-content:flex-start;
+}
+#reminderList .reminder-card .reminder-meta>strong{
+  display:block;
+  width:100%;
+  text-align:right;
+}
+#reminderList .reminder-card .reminder-meta .payment-status-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
   align-items:center;
   justify-content:center;
-  align-self:flex-end;
+  align-self:flex-end!important;
   box-sizing:border-box;
-  width:auto;
-  max-width:100%;
-  min-height:22px;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
   margin:0;
-  padding:4px 9px;
+  padding:4px 8px;
   border:1px solid transparent;
   border-radius:999px;
-  font-size:10px;
-  font-weight:700;
-  line-height:1.15;
+  font-family:inherit!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
   text-align:center;
-  white-space:nowrap;
+  white-space:nowrap!important;
 }
-#reminderList .reminder-meta .reminder-notify-pill.is-paid{
-  border-color:#70c994;
+#reminderList .reminder-card .reminder-meta .payment-status-pill.is-paid{
+  border-color:#65cf91;
   background:color-mix(in srgb,#52c982 18%,var(--card));
   color:#78dda0;
 }
-#reminderList .reminder-meta .reminder-notify-pill.is-pending{
-  border-color:#aebd72;
-  background:color-mix(in srgb,#c5d66b 19%,var(--card));
+#reminderList .reminder-card .reminder-meta .payment-status-pill.is-pending{
+  border-color:#c5d66b;
+  background:color-mix(in srgb,#c5d66b 22%,var(--card));
   color:#dce98c;
 }
-html[data-theme="light"] #reminderList .reminder-meta .reminder-notify-pill.is-paid{color:#237a48}
-html[data-theme="light"] #reminderList .reminder-meta .reminder-notify-pill.is-pending{color:#68751e}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta .payment-status-pill.is-paid{color:#237a48}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta .payment-status-pill.is-pending{color:#68751e}
 @media(max-width:390px){
-  #reminderList .reminder-meta .reminder-notify-pill{font-size:9px;padding:4px 7px}
-}
-
-
-/* Force reminder notification state to remain a single-line badge. */
-#reminderList .reminder-card .reminder-meta{
-  flex:0 0 132px;
-  width:132px;
-  max-width:46%;
-  min-width:0;
-  align-items:flex-end;
-}
-#reminderList .reminder-card .reminder-meta .reminder-notify-pill{
-  display:inline-flex!important;
-  flex:0 0 auto!important;
-  width:max-content!important;
-  max-width:none!important;
-  min-width:max-content!important;
-  align-self:flex-end!important;
-  box-sizing:border-box!important;
-  padding:4px 8px!important;
-  border:1px solid #70c994!important;
-  border-radius:999px!important;
-  background:color-mix(in srgb,#52c982 18%,var(--card))!important;
-  color:#78dda0!important;
-  font-size:9px!important;
-  font-weight:700!important;
-  line-height:1.15!important;
-  white-space:nowrap!important;
-  overflow:visible!important;
-}
-#reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-pending{
-  border-color:#aebd72!important;
-  background:color-mix(in srgb,#c5d66b 19%,var(--card))!important;
-  color:#dce98c!important;
-}
-html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-paid{color:#237a48!important}
-html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-notify-pill.is-pending{color:#68751e!important}
-@media(max-width:390px){
-  #reminderList .reminder-card .reminder-meta{flex-basis:132px;width:132px;max-width:48%}
-  #reminderList .reminder-card .reminder-meta .reminder-notify-pill{font-size:8.5px!important;padding:4px 7px!important}
+  #reminderList .reminder-card .reminder-meta{flex-basis:108px;width:108px;max-width:45%}
+  #reminderList .reminder-card .reminder-meta .payment-status-pill{font-size:9px;padding:4px 7px}
 }
 
 
@@ -3585,11 +3630,8 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   white-space:normal;
 }
 #reminderNotifyStatus::before{
-  content:"Notifikácia";
-  flex:0 0 auto;
-  color:var(--ink);
-  font-size:12px;
-  font-weight:650;
+  content:none;
+  display:none;
 }
 #reminderNotifyStatus #reminderNotifyStatusText{
   flex:1 1 auto;
@@ -4094,32 +4136,38 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
   white-space:pre-wrap;
 }
 
-/* Improve readability of the recurring-payment filter tabs. */
+/* Refine recurring-payment filter typography to match the app's DM Sans hierarchy. */
 #regularList .regular-payment-tabs button{
   min-height:36px;
   padding:7px 8px;
   gap:6px;
-  font-size:12.5px;
-  font-weight:650;
-  letter-spacing:-.1px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0;
+}
+#regularList .regular-payment-tabs button.active{
+  font-weight:700;
 }
 #regularList .regular-payment-tabs button span{
   min-width:18px;
   height:18px;
   padding:0 5px;
-  font-size:10px;
+  background:color-mix(in srgb,currentColor 8%,transparent);
+  font-size:9.5px;
+  font-weight:600;
 }
 @media(max-width:390px){
   #regularList .regular-payment-tabs button{
     min-height:36px;
     padding:7px 5px;
     gap:4px;
-    font-size:11.5px;
+    font-size:11px;
   }
   #regularList .regular-payment-tabs button span{
     min-width:17px;
     height:17px;
-    font-size:9.5px;
+    font-size:9px;
   }
 }
 
@@ -4232,4 +4280,583 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .reminder-n
 @media(max-width:390px){
   #regularDialog .regular-notification-options{gap:8px}
   #regularDialog .regular-notification-picker-button{padding:9px 8px;font-size:12px}
+}
+
+
+/* Restore the original two-row savings selection layout:
+   amount aligned with the fund name; checkbox below it aligned with monthly contribution. */
+#savingsList .saving-select-row{
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  align-items:start;
+  column-gap:10px;
+  row-gap:6px;
+  padding-top:11px;
+  padding-bottom:11px;
+}
+#savingsList .saving-select-main{
+  grid-column:1;
+  grid-row:1/3;
+  align-self:start;
+}
+#savingsList .saving-select-summary{
+  grid-column:2;
+  grid-row:1;
+  align-self:start;
+  text-align:right;
+}
+#savingsList .saving-select-actions{
+  grid-column:2;
+  grid-row:2;
+  align-self:start;
+  justify-content:flex-end;
+  margin-left:0;
+}
+#savingsList .saving-select-control{
+  justify-content:flex-end;
+  width:100%;
+}
+#savingsList .saving-select-control input{
+  width:19px;
+  height:19px;
+}
+@media(max-width:520px){
+  #savingsList .saving-select-row{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    column-gap:8px;
+    row-gap:6px;
+    padding:10px 12px;
+  }
+  #savingsList .saving-select-control input{
+    width:18px;
+    height:18px;
+  }
+}
+
+
+/* Final reminder status layout override: compact badge, never oversized or wrapped text. */
+#reminderList .reminder-card .reminder-meta{
+  flex:0 0 124px!important;
+  width:124px!important;
+  max-width:46%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-end!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+}
+#reminderList .reminder-card .reminder-meta>strong{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.2!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-height:0!important;
+  align-self:flex-end!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:4px 8px!important;
+  border:1px solid #65cf91!important;
+  border-radius:999px!important;
+  background:rgba(82,201,130,.14)!important;
+  color:#78dda0!important;
+  font-family:inherit!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{
+  border-color:#c5d66b!important;
+  background:rgba(197,214,107,.16)!important;
+  color:#dce98c!important;
+}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-paid{color:#237a48!important}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{color:#68751e!important}
+@media(max-width:390px){
+  #reminderList .reminder-card .reminder-meta{flex-basis:116px!important;width:116px!important;max-width:48%!important}
+  #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:8.5px!important;padding:4px 7px!important}
+}
+
+
+/* Shared savings balance panel: initial balance first, current balance second. */
+#savingDialog .saving-balance-panel{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin:18px 0 0;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+  color:var(--ink);
+}
+#savingDialog .saving-balance-panel .saving-current-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+#savingDialog .saving-balance-panel .saving-current-status span{
+  min-width:0;
+  font-size:13px;
+  color:var(--muted);
+}
+#savingDialog .saving-balance-panel .saving-current-status strong{
+  flex:0 0 auto;
+  font-size:21px;
+  color:var(--green);
+  white-space:nowrap;
+}
+@media(max-width:390px){
+  #savingDialog .saving-balance-panel{gap:10px;padding:13px}
+  #savingDialog .saving-balance-panel .saving-current-status span{font-size:12px}
+  #savingDialog .saving-balance-panel .saving-current-status strong{font-size:19px}
+}
+
+
+/* Small UI polish: remove dialog header X controls and compact recurring-payment status. */
+.close-btn{display:none!important}
+#calendarDialog .calendar-head{grid-template-columns:32px minmax(0,1fr) 32px}
+#calendarDialog .calendar-head>.close-btn{display:none!important}
+#regularDialog .regular-notification-status{
+  padding:0;
+  border-top:0;
+  font-size:12px;
+}
+#regularDialog .regular-notification-status>strong,
+#regularDialog .regular-notification-status .regular-notification-edit{
+  font-size:12px;
+}
+
+
+/* Reminder list: keep the notification state as a short, single-line badge. */
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  box-sizing:border-box!important;
+  width:max-content!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:keep-all!important;
+  padding:4px 9px!important;
+  line-height:1.2!important;
+}
+
+
+/* Match reminder cards to the recurring-payment card layout exactly. */
+#reminderList .reminder-card{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:72px!important;
+  padding:10px 12px!important;
+}
+#reminderList .reminder-card .reminder-copy{
+  display:grid!important;
+  flex:1 1 auto!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+#reminderList .reminder-card .reminder-copy>strong{
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+}
+#reminderList .reminder-card .reminder-copy>.reminder-date-line{
+  display:block!important;
+  margin:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+  white-space:normal!important;
+}
+#reminderList .reminder-card .reminder-meta{
+  display:flex!important;
+  flex:0 0 112px!important;
+  width:112px!important;
+  max-width:42%!important;
+  min-width:0!important;
+  flex-direction:column!important;
+  align-items:flex-end!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  margin:0 0 0 8px!important;
+  text-align:right!important;
+}
+#reminderList .reminder-card .reminder-meta>strong{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.25!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:4px 9px!important;
+  border:1px solid #65cf91!important;
+  border-radius:999px!important;
+  background:color-mix(in srgb,#52c982 18%,var(--card))!important;
+  color:#78dda0!important;
+  font-family:inherit!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{
+  border-color:#c5d66b!important;
+  background:color-mix(in srgb,#c5d66b 22%,var(--card))!important;
+  color:#dce98c!important;
+}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-paid{color:#237a48!important}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{color:#68751e!important}
+@media(max-width:390px){
+  #reminderList .reminder-card{gap:8px!important;padding:10px 12px!important}
+  #reminderList .reminder-card .reminder-copy>strong,
+  #reminderList .reminder-card .reminder-meta>strong{font-size:14px!important}
+  #reminderList .reminder-card .reminder-meta{flex-basis:108px!important;width:108px!important;max-width:45%!important}
+  #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:9px!important;padding:4px 7px!important}
+}
+
+
+/* Reminder dialog footer matches the fund dialog: delete on the left,
+   cancel and save grouped on the right, with a subtle top divider. */
+#reminderDialog .modal-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+#reminderDialog .modal-foot #deleteReminderBtn{
+  margin-right:auto;
+  min-width:110px;
+}
+#reminderDialog .modal-foot .outline-btn,
+#reminderDialog .modal-foot .primary-btn{
+  min-width:72px;
+}
+#reminderDialog .notification-status{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  text-align:left;
+}
+#reminderDialog .notification-status>strong{
+  flex:0 0 auto;
+  color:var(--ink);
+  font-size:11px;
+}
+#reminderDialog .notification-status>#reminderNotifyStatusText{
+  min-width:0;
+}
+#reminderDialog .notification-status .notification-edit{
+  flex:0 0 auto;
+  margin-left:auto;
+}
+@media(max-width:390px){
+  #reminderDialog .modal-foot{gap:7px;padding-top:14px}
+  #reminderDialog .modal-foot #deleteReminderBtn{min-width:88px}
+  #reminderDialog .modal-foot .outline-btn,
+  #reminderDialog .modal-foot .primary-btn{min-width:62px;padding:9px 11px!important}
+}
+
+
+/* Shared footer geometry for reminder and savings dialogs.
+   Keep the destructive action left and the two compact actions grouped right. */
+#reminderDialog .modal-foot,
+#savingDialog .saving-modal-foot{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:9px!important;
+  width:100%!important;
+  margin-top:18px!important;
+  padding-top:16px!important;
+  border-top:1px solid var(--line)!important;
+}
+#reminderDialog .modal-foot #deleteReminderBtn,
+#savingDialog .saving-modal-foot #deleteSavingBtn{
+  flex:0 0 88px!important;
+  width:88px!important;
+  min-width:88px!important;
+  margin-right:auto!important;
+}
+#reminderDialog .modal-foot .outline-btn,
+#reminderDialog .modal-foot .primary-btn,
+#savingDialog .saving-modal-foot .outline-btn,
+#savingDialog .saving-modal-foot .primary-btn{
+  flex:0 0 62px!important;
+  width:62px!important;
+  min-width:62px!important;
+  min-height:38px!important;
+  padding:9px 8px!important;
+  justify-content:center!important;
+}
+
+
+/* Regular-payment notification: one-line switch label and readable status row. */
+#regularDialog .regular-notification-toggle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:100%!important;
+}
+#regularDialog #regularNotifyLabel{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+}
+#regularDialog .regular-notification-status{
+  gap:7px!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#regularDialog .regular-notification-status>strong,
+#regularDialog .regular-notification-status>span:nth-child(2),
+#regularDialog .regular-notification-status .regular-notification-edit{
+  font-size:12px!important;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-toggle-row{gap:8px!important}
+  #regularDialog #regularNotifyLabel{font-size:12px!important}
+  #regularDialog .regular-notification-status{gap:5px!important;font-size:12px!important}
+  #regularDialog .regular-notification-status>strong,
+  #regularDialog .regular-notification-status>span:nth-child(2),
+  #regularDialog .regular-notification-status .regular-notification-edit{font-size:12px!important}
+}
+
+
+/* Match the regular-payment notification detail row to the reminder dialog:
+   no divider, no extra top padding, same compact single-line alignment. */
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+  text-align:left!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+
+
+/* Make the complete recurring-payment notification card match the reminder card. */
+#regularDialog .regular-notification-control{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:4px 0 8px!important;
+  padding:0 14px 10px!important;
+  overflow:hidden!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:14px!important;
+  background:color-mix(in srgb,var(--green) 12%,var(--card))!important;
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:48px!important;
+}
+#regularDialog .regular-notification-bell{
+  display:block!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:auto!important;
+  min-width:0!important;
+  gap:12px!important;
+  margin:0!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control>span:first-child{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control>.regular-notification-switch{
+  display:block!important;
+  flex:0 0 40px!important;
+  margin:0!important;
+}
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  text-align:left!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--ink)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  color:inherit!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+
+
+/* Exact reminder-style status row for recurring payments: same date/time
+   color, type scale, spacing and edit label/icon treatment. */
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  white-space:normal!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--green)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex:0 0 auto!important;
+  gap:4px!important;
+  margin-left:0!important;
+  color:var(--green)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+@media(max-width:390px){
+  #regularDialog #regularNotifyStatus{gap:7px!important}
+  #regularDialog #regularNotifyStatus>#regularNotifyStatusText{font-size:10px!important}
+  #regularDialog #regularNotifyStatus .regular-notification-edit{font-size:10px!important}
 }
