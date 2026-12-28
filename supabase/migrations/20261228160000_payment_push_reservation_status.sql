@@ -3,6 +3,9 @@ alter table public.regular_payment_push_log
   add column if not exists reserved_at timestamptz not null default now();
 
 alter table public.regular_payment_push_log
+  alter column sent_at drop not null;
+
+alter table public.regular_payment_push_log
   drop constraint if exists regular_payment_push_log_status_check;
 
 alter table public.regular_payment_push_log
