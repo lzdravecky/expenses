@@ -4311,3 +4311,60 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .payment-st
     height:18px;
   }
 }
+
+
+/* Final reminder status layout override: compact badge, never oversized or wrapped text. */
+#reminderList .reminder-card .reminder-meta{
+  flex:0 0 124px!important;
+  width:124px!important;
+  max-width:46%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-end!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+}
+#reminderList .reminder-card .reminder-meta>strong{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.2!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-height:0!important;
+  align-self:flex-end!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:4px 8px!important;
+  border:1px solid #65cf91!important;
+  border-radius:999px!important;
+  background:rgba(82,201,130,.14)!important;
+  color:#78dda0!important;
+  font-family:inherit!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{
+  border-color:#c5d66b!important;
+  background:rgba(197,214,107,.16)!important;
+  color:#dce98c!important;
+}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-paid{color:#237a48!important}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{color:#68751e!important}
+@media(max-width:390px){
+  #reminderList .reminder-card .reminder-meta{flex-basis:116px!important;width:116px!important;max-width:48%!important}
+  #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:8.5px!important;padding:4px 7px!important}
+}
