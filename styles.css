@@ -5028,3 +5028,32 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 }
 #regularList .regular-payment-notify-icon.is-enabled{color:#70d69b}
 #regularList .regular-payment-notify-icon.is-disabled{color:#89938d}
+
+
+/* Keep the recurring-payment bell compact and outlined, independent of global SVG rules. */
+#regularList .regular-payment-notify-icon{
+  display:inline-flex !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  overflow:hidden;
+}
+#regularList .regular-payment-notify-icon svg{
+  display:block !important;
+  position:static !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:1.8 !important;
+  transform:none !important;
+}
