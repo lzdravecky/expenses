@@ -1393,8 +1393,7 @@ function renderReminders() {
     const notifyLabel = notificationEnabled ? 'Zapnuté' : 'Vypnuté';
     return `<button type="button" class="simple-item simple-item-button reminder-item reminder-card" data-edit-reminder="${item.id}">
       <span class="reminder-copy"><strong>${esc(item.name)}</strong>
-        ${item.note ? '<small>' + esc(item.note) + '</small>' : ''}
-        <small class="reminder-date-line">${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
+        <small class="reminder-date-line">${item.note ? esc(item.note) + ' · ' : ''}${item.date ? formatDate(item.date) : 'Bez dátumu'}</small>
       </span>
       <span class="reminder-meta"><strong>${item.amount ? money(item.amount) : '—'}</strong>
         <span class="payment-status-pill ${notificationEnabled ? 'is-paid' : 'is-pending'}">${notifyLabel}</span>

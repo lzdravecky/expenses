@@ -4443,3 +4443,92 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   padding:4px 9px!important;
   line-height:1.2!important;
 }
+
+
+/* Match reminder cards to the recurring-payment card layout exactly. */
+#reminderList .reminder-card{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:72px!important;
+  padding:10px 12px!important;
+}
+#reminderList .reminder-card .reminder-copy{
+  display:grid!important;
+  flex:1 1 auto!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+#reminderList .reminder-card .reminder-copy>strong{
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+}
+#reminderList .reminder-card .reminder-copy>.reminder-date-line{
+  display:block!important;
+  margin:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+  white-space:normal!important;
+}
+#reminderList .reminder-card .reminder-meta{
+  display:flex!important;
+  flex:0 0 112px!important;
+  width:112px!important;
+  max-width:42%!important;
+  min-width:0!important;
+  flex-direction:column!important;
+  align-items:flex-end!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  margin:0 0 0 8px!important;
+  text-align:right!important;
+}
+#reminderList .reminder-card .reminder-meta>strong{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.25!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:4px 9px!important;
+  border:1px solid #65cf91!important;
+  border-radius:999px!important;
+  background:color-mix(in srgb,#52c982 18%,var(--card))!important;
+  color:#78dda0!important;
+  font-family:inherit!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+#reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{
+  border-color:#c5d66b!important;
+  background:color-mix(in srgb,#c5d66b 22%,var(--card))!important;
+  color:#dce98c!important;
+}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-paid{color:#237a48!important}
+html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-status-pill.is-pending{color:#68751e!important}
+@media(max-width:390px){
+  #reminderList .reminder-card{gap:8px!important;padding:10px 12px!important}
+  #reminderList .reminder-card .reminder-copy>strong,
+  #reminderList .reminder-card .reminder-meta>strong{font-size:14px!important}
+  #reminderList .reminder-card .reminder-meta{flex-basis:108px!important;width:108px!important;max-width:45%!important}
+  #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:9px!important;padding:4px 7px!important}
+}

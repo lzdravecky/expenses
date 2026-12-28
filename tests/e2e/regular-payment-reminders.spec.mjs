@@ -667,3 +667,23 @@ test('reminder list shows a compact one-line notification state', async ({ page 
   await expect(disabled).toHaveText('Vypnuté');
   await expect(enabled).toHaveCSS('white-space', 'nowrap');
 });
+
+
+test('reminder cards use the same compact two-column layout and status badge as regular payments', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regular: [
+      { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', note: 'Union', amount: 208.92, date: '2027-03-04', notify: true, notifyDate: '2027-03-04', notifyTime: '09:00' },
+      { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', note: 'Uniqa', amount: 109.43, date: '2027-03-10', notify: false }
+    ]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  const card = page.locator('#reminderList [data-edit-reminder="reminder-enabled"]');
+  await expect(card.locator('.reminder-copy')).toContainText('Union · 04.03.2027');
+  const status = card.locator('.payment-status-pill');
+  await expect(status).toHaveText('Zapnuté');
+  await expect(status).toHaveCSS('border-radius', '999px');
+  await expect(status).toHaveCSS('white-space', 'nowrap');
+});
