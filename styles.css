@@ -4998,3 +4998,33 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 @media(max-width:420px){
   #pushPromptDialog .push-prompt-actions{grid-template-columns:1fr 1.2fr}
 }
+
+
+/* Recurring payment rows: show reminder state immediately beside payment status. */
+#regularList .payment-status-line{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  max-width:100%;
+}
+#regularList .regular-payment-notify-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+}
+#regularList .regular-payment-notify-icon svg{
+  display:block;
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularList .regular-payment-notify-icon.is-enabled{color:#70d69b}
+#regularList .regular-payment-notify-icon.is-disabled{color:#89938d}
