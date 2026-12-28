@@ -914,3 +914,24 @@ test('reminder and savings dialogs open without focusing an input or opening the
   await expect(page.locator('#savingDialog')).toBeFocused();
   await expect(page.locator('#savingName')).not.toBeFocused();
 });
+
+test('monthly balance breakdown rows navigate to their matching sections', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('[data-scope="total"]').click();
+
+  await page.locator('#totalBreakdown [data-total-breakdown-page="expenses"]').click();
+  await expect(page.locator('#expensesPage')).toHaveClass(/active/);
+
+  await page.locator('[data-scope="total"]').click();
+  await page.locator('#totalBreakdown [data-total-breakdown-page="regular"]').click();
+  await expect(page.locator('#regularPage')).toHaveClass(/active/);
+
+  await page.locator('.nav-btn[data-page="expenses"]:visible').click();
+  await page.locator('[data-scope="total"]').click();
+  await page.locator('#totalBreakdown [data-total-breakdown-page="income"]').click();
+  await expect(page.locator('#incomePage')).toHaveClass(/active/);
+});
