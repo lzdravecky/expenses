@@ -4664,3 +4664,46 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #regularDialog .regular-notification-status>span:nth-child(2),
   #regularDialog .regular-notification-status .regular-notification-edit{font-size:12px!important}
 }
+
+
+/* Match the regular-payment notification detail row to the reminder dialog:
+   no divider, no extra top padding, same compact single-line alignment. */
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+  text-align:left!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
