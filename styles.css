@@ -4802,3 +4802,61 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   font-weight:700!important;
   white-space:nowrap!important;
 }
+
+
+/* Exact reminder-style status row for recurring payments: same date/time
+   color, type scale, spacing and edit label/icon treatment. */
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  white-space:normal!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--green)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex:0 0 auto!important;
+  gap:4px!important;
+  margin-left:0!important;
+  color:var(--green)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+@media(max-width:390px){
+  #regularDialog #regularNotifyStatus{gap:7px!important}
+  #regularDialog #regularNotifyStatus>#regularNotifyStatusText{font-size:10px!important}
+  #regularDialog #regularNotifyStatus .regular-notification-edit{font-size:10px!important}
+}
