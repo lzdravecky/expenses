@@ -770,6 +770,59 @@ test('custom recurring payment notification time is saved and restored', async (
   await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
 });
 
+test('changing a recurring payment reminder date also saves its newly selected time', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'netflix-date-time', name: 'Netflix', amount: 9.49, frequency: 'Mesačne',
+      date: '2026-12-30', kind: 'payment', include: true, note: '',
+      notify: true, notify_date: null, notify_time: '09:00'
+    }]
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'granted' } });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        register: async () => ({
+          pushManager: {
+            getSubscription: async () => ({
+              toJSON: () => ({ endpoint: 'https://push.example.test/subscription', keys: { p256dh: 'test-p256dh', auth: 'test-auth' } })
+            })
+          }
+        })
+      }
+    });
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#regularList [data-edit-regular="netflix-date-time"]').click();
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularDialog')).toBeVisible();
+
+  await page.locator('#regularNotifyStatus').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date="2026-12-28"]:not(.muted-day)').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('14:11');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('14:11');
+  await page.locator('#regularForm button[type="submit"]').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#regularDialog')).not.toBeVisible();
+
+  await page.locator('#regularList [data-edit-regular="netflix-date-time"]').click();
+  await expect(page.locator('#regularDetailNotifyDescription')).toContainText('14:11');
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('14:11');
+});
+
 test('opening a payment push notification lands on the matching payment detail', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
