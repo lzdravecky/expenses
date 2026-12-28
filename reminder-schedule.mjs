@@ -46,4 +46,4 @@ function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBe
   };
 }
 
-module.exports = { addDaysToDate, paymentDueDate, monthlyNotificationDate, paymentNotificationSchedule };
+export { addDaysToDate, paymentDueDate, monthlyNotificationDate, paymentNotificationSchedule };
