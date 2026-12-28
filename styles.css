@@ -4595,3 +4595,36 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #reminderDialog .modal-foot .outline-btn,
   #reminderDialog .modal-foot .primary-btn{min-width:62px;padding:9px 11px!important}
 }
+
+
+/* Shared footer geometry for reminder and savings dialogs.
+   Keep the destructive action left and the two compact actions grouped right. */
+#reminderDialog .modal-foot,
+#savingDialog .saving-modal-foot{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:9px!important;
+  width:100%!important;
+  margin-top:18px!important;
+  padding-top:16px!important;
+  border-top:1px solid var(--line)!important;
+}
+#reminderDialog .modal-foot #deleteReminderBtn,
+#savingDialog .saving-modal-foot #deleteSavingBtn{
+  flex:0 0 88px!important;
+  width:88px!important;
+  min-width:88px!important;
+  margin-right:auto!important;
+}
+#reminderDialog .modal-foot .outline-btn,
+#reminderDialog .modal-foot .primary-btn,
+#savingDialog .saving-modal-foot .outline-btn,
+#savingDialog .saving-modal-foot .primary-btn{
+  flex:0 0 62px!important;
+  width:62px!important;
+  min-width:62px!important;
+  min-height:38px!important;
+  padding:9px 8px!important;
+  justify-content:center!important;
+}
