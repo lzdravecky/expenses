@@ -893,3 +893,24 @@ test('disabling a recurring payment reminder clears its snooze label and resets 
   await expect(page.locator('#regularDialog')).toBeHidden();
   await expect(row).not.toContainText('Odložené do');
 });
+
+test('reminder and savings dialogs open without focusing an input or opening the keyboard', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('#addReminderBtn').click();
+  await expect(page.locator('#reminderDialog')).toBeVisible();
+  await expect(page.locator('#reminderDialog')).toBeFocused();
+  await expect(page.locator('#reminderName')).not.toBeFocused();
+  await page.locator('#reminderDialog [data-close]').first().click();
+
+  await page.locator('.nav-btn[data-page="savings"]:visible').click();
+  await page.locator('#addSavingBtn').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await expect(page.locator('#savingDialog')).toBeFocused();
+  await expect(page.locator('#savingName')).not.toBeFocused();
+});
