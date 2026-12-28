@@ -48,11 +48,7 @@ test('notification click focuses the existing app after navigating it to the rem
   });
 
   assert.equal(await event.promise, 'focused-detail');
-  assert.deepEqual(calls, [
-    'close',
-    ['navigate', detailUrl],
-    'focus-navigated'
-  ]);
+  assert.deepEqual(calls, ['close', ['navigate', detailUrl], 'focus-navigated']);
 });
 
 test('notification click opens the deep link when existing-window navigation fails', async () => {
@@ -64,19 +60,24 @@ test('notification click opens the deep link when existing-window navigation fai
   });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, [
-    'close',
-    'navigate-failed',
-    ['openWindow', detailUrl]
-  ]);
+  assert.deepEqual(calls, ['close', 'navigate-failed', ['openWindow', detailUrl]]);
+});
+
+test('notification click opens the deep link when navigation returns no client', async () => {
+  const { event, calls } = createNotificationClickHarness({
+    navigate: async () => {
+      calls.push('navigate-no-client');
+      return null;
+    }
+  });
+
+  assert.equal(await event.promise, 'opened');
+  assert.deepEqual(calls, ['close', 'navigate-no-client', ['openWindow', detailUrl]]);
 });
 
 test('notification click opens the deep link when no app window is available', async () => {
   const { event, calls } = createNotificationClickHarness({ clients: false });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, [
-    'close',
-    ['openWindow', detailUrl]
-  ]);
+  assert.deepEqual(calls, ['close', ['openWindow', detailUrl]]);
 });
