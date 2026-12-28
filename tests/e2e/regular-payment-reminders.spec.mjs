@@ -689,3 +689,23 @@ test('reminder cards use the same compact two-column layout and status badge as 
   await expect(status).toHaveCSS('border-radius', '999px');
   await expect(status).toHaveCSS('white-space', 'nowrap');
 });
+
+
+test('regular-payment notification switch label is one line and status row uses checkbox-sized text', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  const label = page.locator('#regularNotifyLabel');
+  await expect(label).toHaveText('Upozornenie v deň splatnosti');
+  await expect(label).toHaveCSS('white-space', 'nowrap');
+  await page.locator('#regularNotify').check();
+  const status = page.locator('#regularNotifyStatus');
+  await expect(status).toBeVisible();
+  await expect(status.locator('strong')).toHaveText('Upozornenie');
+  await expect(status.locator('strong')).toHaveCSS('font-size', '12px');
+  await expect(status.locator('.regular-notification-edit')).toHaveCSS('font-size', '12px');
+});

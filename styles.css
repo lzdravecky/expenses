@@ -4628,3 +4628,39 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   padding:9px 8px!important;
   justify-content:center!important;
 }
+
+
+/* Regular-payment notification: one-line switch label and readable status row. */
+#regularDialog .regular-notification-toggle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:100%!important;
+}
+#regularDialog #regularNotifyLabel{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+}
+#regularDialog .regular-notification-status{
+  gap:7px!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#regularDialog .regular-notification-status>strong,
+#regularDialog .regular-notification-status>span:nth-child(2),
+#regularDialog .regular-notification-status .regular-notification-edit{
+  font-size:12px!important;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-toggle-row{gap:8px!important}
+  #regularDialog #regularNotifyLabel{font-size:12px!important}
+  #regularDialog .regular-notification-status{gap:5px!important;font-size:12px!important}
+  #regularDialog .regular-notification-status>strong,
+  #regularDialog .regular-notification-status>span:nth-child(2),
+  #regularDialog .regular-notification-status .regular-notification-edit{font-size:12px!important}
+}
