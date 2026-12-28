@@ -1947,36 +1947,21 @@ $('#reminderForm').onsubmit = async event => {
   }
   saveReminderDraft(draft);
 };
-let notificationPromptContinue = null;
 $('#pushPromptEnableBtn').onclick = async () => {
   const button = $('#pushPromptEnableBtn');
   button.disabled = true;
   try {
     if (!await requestReminderPermission()) {
-      $('#pushPromptMessage').textContent = 'Notifikácie sa nepodarilo aktivovať. Upozornenie si môžeš nastaviť aj tak a neskôr ich zapnúť v Nastavenia → Upozornenia.';
+      $('#pushPromptMessage').textContent = 'Notifikácie sa nepodarilo aktivovať. Nastavenie upozornenia môžeš aj tak uložiť cez Neskôr.';
       return;
     }
-    const continueEditing = notificationPromptContinue;
-    notificationPromptContinue = null;
-    $('#pushPromptDialog').close();
-    if (continueEditing) continueEditing();
-    else await savePendingNotificationDraft();
+    await savePendingNotificationDraft();
   } finally {
     button.disabled = false;
   }
 };
-$('#pushPromptLaterBtn').onclick = () => {
-  const continueEditing = notificationPromptContinue;
-  notificationPromptContinue = null;
-  if (continueEditing) {
-    $('#pushPromptDialog').close();
-    continueEditing();
-  } else {
-    void savePendingNotificationDraft();
-  }
-};
+$('#pushPromptLaterBtn').onclick = () => { void savePendingNotificationDraft(); };
 $('#pushPromptSettingsBtn').onclick = async () => {
-  notificationPromptContinue = null;
   await savePendingNotificationDraft();
   openPage('settings');
   void refreshPushNotificationUI();
@@ -2054,18 +2039,10 @@ function updateRegularNotificationUI() {
   $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
   $('#regularNotifyTimeLabel').textContent = time;
 }
-$('#regularNotify').onchange = async () => {
+$('#regularNotify').onchange = () => {
   updateRegularNotificationUI();
   if (!$('#regularNotify').checked) {
     $('#regularNotifyOptions').classList.add('hidden');
-    return;
-  }
-  await refreshPushNotificationUI();
-  if (!pushNotificationsEnabled) {
-    notificationPromptContinue = openRegularNotifyDatePicker;
-    $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-    $('#pushPromptMessage').textContent = 'Upozornenie na platbu si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
-    showDialog('#pushPromptDialog');
     return;
   }
   openRegularNotifyDatePicker();
@@ -2473,16 +2450,8 @@ function openReminderNotifyDatePicker() {
   // Notification permission is managed centrally in Settings.
   openCalendar(input);
 }
-$('#reminderNotify').onchange = async () => {
+$('#reminderNotify').onchange = () => {
   if ($('#reminderNotify').checked) {
-    await refreshPushNotificationUI();
-    if (!pushNotificationsEnabled) {
-      notificationPromptContinue = openReminderNotifyDatePicker;
-      $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Upozornenie pre termín si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
-      showDialog('#pushPromptDialog');
-      return;
-    }
     openReminderNotifyDatePicker();
   } else {
     $('#reminderNotifyDate').dataset.date = '';
