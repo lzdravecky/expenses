@@ -4888,3 +4888,55 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   color:var(--green);
   font-size:17px;
 }
+
+
+/* Shared notification-card layout for reminders and recurring payments. */
+#regularDialog .regular-notification-control{
+  display:grid;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--soft);
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:24px;
+}
+#regularDialog .regular-notification-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex:1;
+  gap:10px;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:650;
+}
+#regularDialog .regular-notification-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font-size:11px;
+  line-height:1.35;
+  text-align:left;
+}
+#regularDialog .regular-notification-status strong{font-size:11px;font-weight:700;white-space:nowrap}
+#regularDialog .regular-notification-status #regularNotifyStatusText{flex:1;min-width:0;color:var(--muted);font-weight:550}
+#regularDialog .regular-notification-edit{white-space:nowrap;font-size:11px;font-weight:700}
+#regularDialog .regular-notification-options{display:grid;gap:10px;padding:10px 0 0;margin-top:2px;border-top:1px solid var(--line)}
+#regularDialog .regular-notification-options label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:650}
+#regularDialog .regular-notification-options select{width:100%;min-height:38px;padding:8px 10px;font-size:12px}
+#regularDialog .regular-notification-time-field{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px}
+#regularDialog .regular-notification-time-field label{margin:0}
+#regularDialog .regular-notification-time-field .regular-notification-picker-button{min-width:86px}
