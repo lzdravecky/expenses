@@ -724,6 +724,22 @@ test('custom recurring payment notification time is saved and restored', async (
     }]
   });
 
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'granted' } });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        register: async () => ({
+          pushManager: {
+            getSubscription: async () => ({
+              toJSON: () => ({ endpoint: 'https://push.example.test/subscription', keys: { p256dh: 'test-p256dh', auth: 'test-auth' } })
+            })
+          }
+        })
+      }
+    });
+  });
+
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
