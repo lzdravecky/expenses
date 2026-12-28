@@ -802,7 +802,7 @@ test('regular payment reminder saves a two-day lead and custom time even when pu
   await page.locator('#regularAmount').fill('9.49');
   await page.locator('#regularDate').click();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
-  await page.locator('#regularNotify').check();
+  await page.locator('#regularNotifyLabel').click();
   await page.locator('#regularNotifyStatus').click();
   await expect(page.locator('#regularNotifyOffsetField')).toBeVisible();
   await page.locator('#regularNotifyDaysBefore').selectOption('2');
@@ -835,7 +835,7 @@ test('reminder Later saves the reminder date and notification time instead of cl
   await page.locator('#reminderName').fill('Koniec fixácie');
   await page.locator('#reminderDate').click();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
-  await page.locator('#reminderNotify').check();
+  await page.locator('#reminderNotifyLabel').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
   await expect(page.locator('#reminderTimeDialog')).toBeVisible();
