@@ -3519,22 +3519,25 @@ html[data-theme="light"] #regularDetailPage .payment-status-pill.is-pending{colo
   text-align:right;
 }
 #reminderList .reminder-card .reminder-meta .payment-status-pill{
-  display:inline-flex;
+  display:inline-flex!important;
+  flex:0 0 auto!important;
   align-items:center;
   justify-content:center;
-  align-self:flex-end;
+  align-self:flex-end!important;
   box-sizing:border-box;
-  width:max-content;
-  max-width:100%;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
   margin:0;
-  padding:4px 9px;
+  padding:4px 8px;
   border:1px solid transparent;
   border-radius:999px;
-  font-size:10px;
-  font-weight:700;
-  line-height:1.2;
+  font-family:inherit!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
   text-align:center;
-  white-space:normal;
+  white-space:nowrap!important;
 }
 #reminderList .reminder-card .reminder-meta .payment-status-pill.is-paid{
   border-color:#65cf91;
