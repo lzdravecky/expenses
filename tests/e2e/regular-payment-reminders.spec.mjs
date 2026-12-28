@@ -849,3 +849,47 @@ test('reminder Later saves the reminder date and notification time instead of cl
   await expect(page.locator('#reminderDetailNotifyState')).toHaveText('Zapnuté');
   await expect(page.locator('#reminderDetailNotifyDescription')).toContainText('12:00');
 });
+
+test('disabling a recurring payment reminder clears its snooze label and resets the snooze state', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-disable-snooze',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-snoozed',
+      regular_item_id: 'payment-disable-snooze',
+      due_date: '2026-12-30',
+      snoozed_until: '2026-12-28T18:00:00.000Z',
+      snooze_count: 2,
+      paid_at: null,
+      paid_by: null
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('Odložené do');
+
+  await row.click();
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await page.locator('#regularDialog .regular-notification-toggle .regular-notification-switch').click();
+  await expect(page.locator('#regularNotify')).not.toBeChecked();
+  await page.locator('#regularForm button[type="submit"]').click();
+
+  await expect(page.locator('#regularDialog')).toBeHidden();
+  await expect(row).not.toContainText('Odložené do');
+});
