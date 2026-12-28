@@ -3,7 +3,8 @@
 alter table public.regular_payment_push_log
   add column if not exists schedule_key text not null default 'legacy';
 
-drop index if exists public.regular_payment_push_log_attempt_unique;
+alter table public.regular_payment_push_log
+  drop constraint if exists regular_payment_push_log_attempt_unique;
 
 create unique index if not exists regular_payment_push_log_attempt_unique
   on public.regular_payment_push_log
