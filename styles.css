@@ -3620,11 +3620,8 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta .payment-st
   white-space:normal;
 }
 #reminderNotifyStatus::before{
-  content:"Notifikácia";
-  flex:0 0 auto;
-  color:var(--ink);
-  font-size:12px;
-  font-weight:650;
+  content:none;
+  display:none;
 }
 #reminderNotifyStatus #reminderNotifyStatusText{
   flex:1 1 auto;
