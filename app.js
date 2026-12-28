@@ -122,6 +122,7 @@ navigator.serviceWorker?.addEventListener('message', event => {
   if (event.data?.type !== 'EXPENSES_OPEN_NOTIFICATION' || typeof event.data.url !== 'string') return;
   pendingNotificationDeepLink = event.data.url;
   processNotificationDeepLink(pendingNotificationDeepLink);
+  event.ports?.[0]?.postMessage({ accepted: true });
 });
 
 function showAppLoading(message = 'Načítavam tvoju domácnosť') {
