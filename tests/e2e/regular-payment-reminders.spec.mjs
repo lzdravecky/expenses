@@ -935,3 +935,43 @@ test('monthly balance breakdown rows navigate to their matching sections', async
   await page.locator('#totalBreakdown [data-total-breakdown-page="income"]').click();
   await expect(page.locator('#incomePage')).toHaveClass(/active/);
 });
+
+test('recurring payment rows show enabled and disabled reminder bells beside payment status', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-with-reminder',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      notify: true,
+      notify_time: '09:00'
+    }, {
+      id: 'payment-without-reminder',
+      name: 'YouTube',
+      amount: 8.99,
+      frequency: 'Mesačne',
+      date: '2026-12-31',
+      kind: 'payment',
+      include: true,
+      notify: false
+    }]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+
+  const enabledRow = page.locator('#regularList [data-edit-regular="payment-with-reminder"]');
+  const disabledRow = page.locator('#regularList [data-edit-regular="payment-without-reminder"]');
+  await expect(enabledRow.locator('.regular-payment-notify-icon')).toHaveClass(/is-enabled/);
+  await expect(enabledRow.locator('.regular-payment-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie zapnuté');
+  await expect(disabledRow.locator('.regular-payment-notify-icon')).toHaveClass(/is-disabled/);
+  await expect(disabledRow.locator('.regular-payment-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie vypnuté');
+
+  await enabledRow.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
+});
