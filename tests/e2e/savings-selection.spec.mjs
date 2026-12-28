@@ -23,6 +23,7 @@ test('automatic allocation breakdown is informational and does not navigate', as
 
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('[data-scope="total"]').click();
   const breakdown = page.locator('#totalBreakdown');
   await expect(breakdown.locator('.total-breakdown-item')).toHaveCount(3);
   await expect(breakdown.locator('button[data-total-breakdown-page]')).toHaveCount(3);
