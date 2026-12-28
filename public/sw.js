@@ -36,10 +36,11 @@ self.addEventListener("notificationclick", event => {
       if (clientUrl.origin === self.location.origin && clientUrl.pathname.startsWith(new URL(APP_SCOPE_URL).pathname)) {
         try {
           await client.navigate(targetUrl);
+          return client.focus();
         } catch {
-          // Focusing the existing Expenses tab is still preferable to opening the domain root.
+          // Do not focus a stale app page when navigation failed; open the notification target instead.
+          return self.clients.openWindow(targetUrl);
         }
-        return client.focus();
       }
     }
     return self.clients.openWindow(targetUrl);
