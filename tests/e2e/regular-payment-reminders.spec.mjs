@@ -836,6 +836,9 @@ test('reminder Later saves the reminder date and notification time instead of cl
   await page.locator('#reminderDate').click();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
   await page.locator('#reminderNotify').check();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
   await page.locator('#reminderTimeInput').fill('12:00');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
   await page.locator('#reminderForm button[type="submit"]').click();
