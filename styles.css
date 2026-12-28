@@ -984,6 +984,19 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
  margin:18px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;
  background:var(--soft);color:var(--ink)
 }
+#savingDialog #savingContributionFields>label{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin:12px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+}
+#savingDialog #savingContributionFields>label input{
+  width:100%;
+  min-height:44px;
+}
 #savingDialog .saving-current-status span{font-size:13px;color:var(--muted)}
 #savingDialog .saving-current-status strong{font-size:21px;color:var(--green);white-space:nowrap}
 #savingDialog .saving-action-grid{
