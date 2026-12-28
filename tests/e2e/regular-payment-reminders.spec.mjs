@@ -56,7 +56,7 @@ test('recurring payment rows open a detail page with payment and reminder action
     regularItems: [{
       id: 'payment-1', name: 'Netflix', amount: 9.49, frequency: 'Mesačne',
       date: '2026-12-30', kind: 'payment', include: true, note: '',
-      notify: true, notify_date: '2026-12-28', notify_time: '17:39'
+      notify: true, notify_date: null, notify_time: '17:39', notify_days_before: 2
     }]
   });
   await page.goto('/');
@@ -818,7 +818,7 @@ test('changing a recurring payment reminder date also saves its newly selected t
   await expect(page.locator('#regularDialog')).not.toBeVisible();
 
   await page.locator('#regularList [data-edit-regular="netflix-date-time"]').click();
-  await expect(page.locator('#regularDetailNotifyDescription')).toContainText('14:11');
+  await expect(page.locator('#regularDetailNotifyDescription')).toHaveText('Upozornenie 28.12.2026 o 14:11.');
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
   await expect(page.locator('#regularNotifyTime')).toHaveValue('14:11');
@@ -1065,7 +1065,7 @@ test('same-day recurring payment reminder keeps the due-date wording', async ({ 
     regularItems: [{
       id: 'payment-same-day-reminder', name: 'Netflix', amount: 9.49, frequency: 'Mesačne',
       date: '2026-12-30', kind: 'payment', include: true, note: '',
-      notify: true, notify_date: '2026-12-30', notify_time: '17:39'
+      notify: true, notify_date: null, notify_time: '17:39', notify_days_before: 0
     }]
   });
 
