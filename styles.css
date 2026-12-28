@@ -4707,3 +4707,98 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   font-weight:700!important;
   white-space:nowrap!important;
 }
+
+
+/* Make the complete recurring-payment notification card match the reminder card. */
+#regularDialog .regular-notification-control{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:4px 0 8px!important;
+  padding:0 14px 10px!important;
+  overflow:hidden!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:14px!important;
+  background:color-mix(in srgb,var(--green) 12%,var(--card))!important;
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:48px!important;
+}
+#regularDialog .regular-notification-bell{
+  display:block!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:auto!important;
+  min-width:0!important;
+  gap:12px!important;
+  margin:0!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control>span:first-child{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+}
+#regularDialog .regular-notification-toggle.notification-switch-control>.regular-notification-switch{
+  display:block!important;
+  flex:0 0 40px!important;
+  margin:0!important;
+}
+#regularDialog #regularNotifyStatus{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  text-align:left!important;
+}
+#regularDialog #regularNotifyStatus>strong{
+  flex:0 0 auto!important;
+  color:var(--ink)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus>#regularNotifyStatusText{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  color:inherit!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+#regularDialog #regularNotifyStatus .regular-notification-edit{
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+  color:var(--green)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
