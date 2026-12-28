@@ -4542,3 +4542,49 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #reminderList .reminder-card .reminder-meta{flex-basis:108px!important;width:108px!important;max-width:45%!important}
   #reminderList .reminder-card .reminder-meta>.payment-status-pill{font-size:9px!important;padding:4px 7px!important}
 }
+
+
+/* Reminder dialog footer matches the fund dialog: delete on the left,
+   cancel and save grouped on the right, with a subtle top divider. */
+#reminderDialog .modal-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+#reminderDialog .modal-foot #deleteReminderBtn{
+  margin-right:auto;
+  min-width:110px;
+}
+#reminderDialog .modal-foot .outline-btn,
+#reminderDialog .modal-foot .primary-btn{
+  min-width:72px;
+}
+#reminderDialog .notification-status{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  text-align:left;
+}
+#reminderDialog .notification-status>strong{
+  flex:0 0 auto;
+  color:var(--ink);
+  font-size:11px;
+}
+#reminderDialog .notification-status>#reminderNotifyStatusText{
+  min-width:0;
+}
+#reminderDialog .notification-status .notification-edit{
+  flex:0 0 auto;
+  margin-left:auto;
+}
+@media(max-width:390px){
+  #reminderDialog .modal-foot{gap:7px;padding-top:14px}
+  #reminderDialog .modal-foot #deleteReminderBtn{min-width:88px}
+  #reminderDialog .modal-foot .outline-btn,
+  #reminderDialog .modal-foot .primary-btn{min-width:62px;padding:9px 11px!important}
+}

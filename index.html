@@ -15,7 +15,7 @@
       document.documentElement.dataset.theme = choice === 'system' ? 'light' : choice;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=reminder-card-match-20261228" />
+  <link rel="stylesheet" href="styles.css?v=reminder-footer-label-20261228" />
   <title>Expenses</title>
 </head>
 <body>
@@ -257,7 +257,7 @@
     <svg class="reminder-notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
     <label class="reminder-notification-toggle notification-switch-control" for="reminderNotify"><span id="reminderNotifyLabel">Zapnúť upozornenie</span><input id="reminderNotify" type="checkbox" role="switch" aria-label="Zapnúť upozornenie"><span class="reminder-notification-switch notification-switch-track" aria-hidden="true"></span></label>
   </div>
-  <button type="button" class="notification-status hidden" id="reminderNotifyStatus"><span id="reminderNotifyStatusText"></span><span class="notification-edit">Upraviť <span aria-hidden="true">✎</span></span></button>
+  <button type="button" class="notification-status hidden" id="reminderNotifyStatus"><strong>Upozornenie</strong><span id="reminderNotifyStatusText"></span><span class="notification-edit">Upraviť <span aria-hidden="true">✎</span></span></button>
   <span id="reminderNotifyDate" class="hidden" data-date="" data-time=""></span>
 </div><div class="modal-foot"><button type="button" class="danger-btn hidden" id="deleteReminderBtn">Odstrániť</button><button type="button" class="outline-btn" data-close>Zrušiť</button><button class="primary-btn" type="submit">Uložiť</button></div></form></dialog>
 
