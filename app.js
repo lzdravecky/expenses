@@ -1815,6 +1815,7 @@ function openSaving(id) {
   editingSavingId = id || null; const item = id ? state.savings.find(row => row.id === id) : null;
   $('#savingDialogTitle').textContent = item ? 'Upraviť sporenie' : 'Pridať sporenie alebo investíciu';
   $('#savingName').value = item?.name || ''; setMoneyInput($('#savingBalance'), item?.balance); setMoneyInput($('#savingMonthly'), item?.monthly);
+  $('#savingInitialTotal').textContent = item ? money(item.balance) : money(0);
   $('#savingCurrentTotal').textContent = item ? money(savingTotal(item)) : money(0);
   $('#savingActionGrid').classList.toggle('hidden', !item);
   $('#savingTransferBtn').classList.toggle('hidden', !item);
