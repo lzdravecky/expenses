@@ -83,6 +83,8 @@ test('recurring payment rows open a detail page with payment and reminder action
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await page.locator('#regularDetailEditBtn').click();
   await expect(page.locator('#regularDialog')).toBeVisible();
+  await expect(page.locator('#regularDialog')).toBeFocused();
+  await expect(page.locator('#regularName')).not.toBeFocused();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await expect(page.locator('#regularNotifyTime')).toHaveValue('09:00');
 });
