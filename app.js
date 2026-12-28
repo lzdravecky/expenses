@@ -1937,7 +1937,7 @@ $('#reminderForm').onsubmit = async event => {
     pendingNotificationDraft = { kind: 'reminder', draft };
     if (!notificationPromptSkipped && !await isPushActiveOnThisDevice()) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Upozornenie pre termín sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+      $('#pushPromptMessage').textContent = 'Notifikácie si môžeš zapnúť neskôr v Nastavenia → Upozornenia, alebo ich aktivovať hneď tlačidlom nižšie pre toto zariadenie.';
       showDialog('#pushPromptDialog');
       return;
     }
@@ -1977,17 +1977,6 @@ $('#pushPromptLaterBtn').onclick = () => {
   } else {
     void savePendingNotificationDraft();
   }
-};
-$('#pushPromptSettingsBtn').onclick = async () => {
-  if (notificationPromptContinue) {
-    notificationPromptSkipped = true;
-    notificationPromptContinue = null;
-    $('#pushPromptDialog').close();
-  } else {
-    await savePendingNotificationDraft();
-  }
-  openPage('settings');
-  void refreshPushNotificationUI();
 };
 $('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
@@ -2072,7 +2061,7 @@ $('#regularNotify').onchange = async () => {
   if (!await isPushActiveOnThisDevice()) {
     notificationPromptContinue = openRegularNotifyDatePicker;
     $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-    $('#pushPromptMessage').textContent = 'Upozornenie na platbu si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+    $('#pushPromptMessage').textContent = 'Notifikácie si môžeš zapnúť neskôr v Nastavenia → Upozornenia, alebo ich aktivovať hneď tlačidlom nižšie pre toto zariadenie.';
     showDialog('#pushPromptDialog');
     return;
   }
@@ -2139,7 +2128,7 @@ $('#regularForm').onsubmit = async event => {
     pendingNotificationDraft = { kind: 'payment', draft };
     if (!notificationPromptSkipped && !await isPushActiveOnThisDevice()) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Upozornenie pre platbu sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+      $('#pushPromptMessage').textContent = 'Notifikácie si môžeš zapnúť neskôr v Nastavenia → Upozornenia, alebo ich aktivovať hneď tlačidlom nižšie pre toto zariadenie.';
       showDialog('#pushPromptDialog');
       return;
     }
@@ -2499,7 +2488,7 @@ $('#reminderNotify').onchange = async () => {
     if (!await isPushActiveOnThisDevice()) {
       notificationPromptContinue = openReminderNotifyDatePicker;
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Upozornenie pre termín si môžeš nastaviť, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
+      $('#pushPromptMessage').textContent = 'Notifikácie si môžeš zapnúť neskôr v Nastavenia → Upozornenia, alebo ich aktivovať hneď tlačidlom nižšie pre toto zariadenie.';
       showDialog('#pushPromptDialog');
       return;
     }
