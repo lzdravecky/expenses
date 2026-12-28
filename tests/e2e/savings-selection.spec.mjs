@@ -23,10 +23,12 @@ test('automatic allocation breakdown is informational and does not navigate', as
 
   await page.goto('/');
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('[data-scope="total"]').click();
   const breakdown = page.locator('#totalBreakdown');
   await expect(breakdown.locator('.total-breakdown-item')).toHaveCount(3);
-  await expect(breakdown.locator('button, a, [data-total-page]')).toHaveCount(0);
-  await expect(breakdown.locator('.total-breakdown-static')).toHaveCount(3);
+  await expect(breakdown.locator('button[data-total-breakdown-page]')).toHaveCount(3);
+  await breakdown.locator('[data-total-breakdown-page="expenses"]').click();
+  await expect(page.locator('#expensesPage')).toHaveClass(/active/);
 });
 
 test('custom categories can save and display a selected icon', async ({ page }) => {

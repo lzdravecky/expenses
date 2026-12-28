@@ -29,6 +29,7 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
           select() { return q; },
           eq() { return q; },
           is() { return q; },
+          not() { return q; },
           in() { return q; },
           filter() { return q; },
           order() { return q; },

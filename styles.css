@@ -116,6 +116,9 @@
 /* Monthly balance cards */
 .total-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .total-breakdown-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;min-height:84px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:default}
+.total-breakdown-link{width:100%;cursor:pointer;transition:border-color .15s,background .15s}
+.total-breakdown-link:hover,.total-breakdown-link:focus-visible{border-color:var(--green);background:var(--soft)}
+.total-breakdown-link:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .total-breakdown-icon{width:50px;height:50px;flex:0 0 50px;border-radius:13px;background:var(--soft);color:var(--green);display:grid;place-items:center}
 .total-breakdown-icon svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .total-breakdown-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0}
@@ -4887,4 +4890,170 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   background:color-mix(in srgb,var(--green) 16%,var(--card));
   color:var(--green);
   font-size:17px;
+}
+
+
+/* Shared notification-card layout for reminders and recurring payments. */
+#regularDialog .regular-notification-control{
+  display:grid;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--soft);
+}
+#regularDialog .regular-notification-toggle-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:24px;
+}
+#regularDialog .regular-notification-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex:1;
+  gap:10px;
+  margin:0;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:650;
+}
+#regularDialog .regular-notification-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font-size:11px;
+  line-height:1.35;
+  text-align:left;
+}
+#regularDialog .regular-notification-status strong{font-size:11px;font-weight:700;white-space:nowrap}
+#regularDialog .regular-notification-status #regularNotifyStatusText{flex:1;min-width:0;color:var(--muted);font-weight:550}
+#regularDialog .regular-notification-edit{white-space:nowrap;font-size:11px;font-weight:700}
+#regularDialog .regular-notification-options{display:grid;gap:10px;padding:10px 0 0;margin-top:2px;border-top:1px solid var(--line)}
+#regularDialog .regular-notification-options label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:650}
+#regularDialog .regular-notification-options select{width:100%;min-height:38px;padding:8px 10px;font-size:12px}
+#regularDialog .regular-notification-time-field{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px}
+#regularDialog .regular-notification-time-field label{margin:0}
+#regularDialog .regular-notification-time-field .regular-notification-picker-button{min-width:86px}
+
+
+/* Final alignment: recurring-payment reminder matches the reminder dialog. */
+#regularDialog #regularNotifyStatus>strong{
+  color:var(--ink)!important;
+}
+#regularDialog #regularNotifyStatus{
+  margin-top:0!important;
+}
+#regularDialog .regular-notification-control{
+  padding-bottom:8px!important;
+}
+#regularDialog .regular-notification-toggle-row{
+  min-height:44px!important;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 11px 7px!important}
+  #regularDialog .regular-notification-toggle-row{min-height:42px!important}
+}
+
+
+/* Three clear actions in the reminder permission prompt. */
+#pushPromptDialog .push-prompt-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+#pushPromptDialog #pushPromptEnableBtn{
+  grid-column:1 / -1;
+}
+#pushPromptDialog .push-prompt-actions button{
+  min-width:0;
+  padding:10px 12px;
+  font-size:12px;
+}
+
+
+/* The recurring-payment status label must use the same white text as reminders. */
+#regularDialog #regularNotifyStatus > strong{
+  color:var(--ink)!important;
+}
+
+
+/* Compact two-action notification prompt. */
+#pushPromptDialog .push-prompt-actions{
+  display:grid;
+  grid-template-columns:1fr 1.2fr;
+  gap:9px;
+}
+#pushPromptDialog #pushPromptEnableBtn{
+  grid-column:auto;
+}
+@media(max-width:420px){
+  #pushPromptDialog .push-prompt-actions{grid-template-columns:1fr 1.2fr}
+}
+
+
+/* Recurring payment rows: show reminder state immediately beside payment status. */
+#regularList .payment-status-line{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  max-width:100%;
+}
+#regularList .regular-payment-notify-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+}
+#regularList .regular-payment-notify-icon svg{
+  display:block;
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#regularList .regular-payment-notify-icon.is-enabled{color:#70d69b}
+#regularList .regular-payment-notify-icon.is-disabled{color:#89938d}
+
+
+/* Keep the recurring-payment bell compact and outlined, independent of global SVG rules. */
+#regularList .regular-payment-notify-icon{
+  display:inline-flex !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  overflow:hidden;
+}
+#regularList .regular-payment-notify-icon svg{
+  display:block !important;
+  position:static !important;
+  flex:0 0 16px !important;
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+  height:16px !important;
+  min-height:16px !important;
+  max-height:16px !important;
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:1.8 !important;
+  transform:none !important;
 }

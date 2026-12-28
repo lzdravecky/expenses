@@ -74,7 +74,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   const paymentAlignment = await paymentRow.evaluate(element => {
     const title = element.querySelector('.regular-payment-copy > strong').getBoundingClientRect();
     const amount = element.querySelector('.regular-payment-meta > strong').getBoundingClientRect();
-    const status = element.querySelector('.regular-payment-meta > .payment-status-pill').getBoundingClientRect();
+    const status = element.querySelector('.regular-payment-meta .payment-status-pill').getBoundingClientRect();
     return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
   });
   expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
@@ -211,7 +211,7 @@ test('disabling notifications automatically clears the paid status for the curre
 
   await expect(page.locator('#regularDialog')).toBeHidden();
   await expect(row).not.toContainText('Zaplatené');
-  await expect(row.locator('.regular-notify-icon')).toHaveCount(0);
+  await expect(row.locator('.regular-payment-notify-icon')).toHaveClass(/is-disabled/);
 });
 
 
@@ -605,24 +605,26 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await page.locator('#regularNotifyStatus').click();
-  await expect(page.locator('#regularNotifyDayField')).toBeVisible();
-  await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
-  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('15. deň v mesiaci');
-
-  await page.locator('#regularNotifyDayPicker').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
+  await expect(page.locator('#calendarDays [data-calendar-date$="-15"]:not(.muted-day)').first()).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-18"]:not(.muted-day)').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('18');
   await expect(page.locator('#regularNotifyDayLabel')).toHaveText('18. deň v mesiaci');
   await expect(page.locator('#regularNotifyDay option')).toHaveCount(31);
 
-  await page.locator('#regularNotifyDayPicker').click();
+  await page.locator('#regularNotifyStatus').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-31"]:not(.muted-day)').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('31');
   await expect(page.locator('#regularNotifyDayLabel')).toHaveText('31. deň v mesiaci');
 
-  await page.locator('#regularNotifyTimePicker').click();
+  await page.locator('#regularNotifyStatus').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-31"]:not(.muted-day)').click();
   await expect(page.locator('#reminderTimeDialog')).toBeVisible();
   await page.locator('#reminderTimeInput').fill('10:30');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
@@ -749,13 +751,17 @@ test('custom recurring payment notification time is saved and restored', async (
   await expect(page.locator('#regularNotify')).toBeChecked();
 
   await page.locator('#regularNotifyStatus').click();
-  await page.locator('#regularNotifyTimePicker').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').first().click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
   await page.locator('#reminderTimeInput').fill('12:00');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
 
   await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
   await expect(page.locator('#regularNotifyTimeLabel')).toHaveText('12:00');
   await page.locator('#regularForm button[type="submit"]').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
 
   await expect(page.locator('#regularDialog')).not.toBeVisible();
   await page.locator('#regularList [data-edit-regular="payment-time"]').click();
@@ -784,4 +790,195 @@ test('opening a payment push notification lands on the matching payment detail',
   await expect(page.locator('#regularDetailPaidBtn')).toBeVisible();
   await expect(page.locator('#regularDetailSnoozeBtn')).toBeVisible();
   await expect(page.locator('#regularDetailNotifyDescription')).toContainText('12:00');
+});
+
+
+test('regular payment reminder saves a two-day lead and custom time even when push is declined', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'denied' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  await page.locator('#regularName').fill('Netflix');
+  await page.locator('#regularAmount').fill('9.49');
+  await page.locator('#regularDate').click();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await page.locator('#regularNotifyLabel').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-28"]:not(.muted-day)').first().click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('12:00');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
+  await page.locator('#regularForm button[type="submit"]').click();
+  await expect(page.locator('#regularDialog')).not.toBeVisible();
+  await page.locator('#regularList [data-edit-regular]').filter({ hasText: 'Netflix' }).click();
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
+  await expect(page.locator('#regularNotifyStatusText')).toContainText('12:00');
+});
+
+test('reminder Later saves the reminder date and notification time instead of clearing its notification setting', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'denied' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('#addReminderBtn').click();
+  await page.locator('#reminderName').fill('Koniec fixácie');
+  await page.locator('#reminderDate').click();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await page.locator('#reminderNotifyLabel').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('12:00');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await page.locator('#reminderForm button[type="submit"]').click();
+  await expect(page.locator('#reminderDialog')).not.toBeVisible();
+  await page.locator('#reminderList [data-edit-reminder]').filter({ hasText: 'Koniec fixácie' }).click();
+  await expect(page.locator('#reminderDetailNotifyState')).toHaveText('Zapnuté');
+  await expect(page.locator('#reminderDetailNotifyDescription')).toContainText('12:00');
+});
+
+test('disabling a recurring payment reminder clears its snooze label and resets the snooze state', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-disable-snooze',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: true,
+      notify_date: null,
+      notify_time: '09:00'
+    }],
+    paymentEvents: [{
+      id: 'event-snoozed',
+      regular_item_id: 'payment-disable-snooze',
+      due_date: '2026-12-30',
+      snoozed_until: '2026-12-28T18:00:00.000Z',
+      snooze_count: 2,
+      paid_at: null,
+      paid_by: null
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(row).toContainText('Odložené do');
+
+  await row.click();
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await page.locator('#regularDialog .regular-notification-toggle .regular-notification-switch').click();
+  await expect(page.locator('#regularNotify')).not.toBeChecked();
+  await page.locator('#regularForm button[type="submit"]').click();
+
+  await expect(page.locator('#regularDialog')).toBeHidden();
+  await expect(row).not.toContainText('Odložené do');
+});
+
+test('reminder and savings dialogs open without focusing an input or opening the keyboard', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('#addReminderBtn').click();
+  await expect(page.locator('#reminderDialog')).toBeVisible();
+  await expect(page.locator('#reminderDialog')).toBeFocused();
+  await expect(page.locator('#reminderName')).not.toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#reminderDialog')).toBeHidden();
+
+  await page.locator('.nav-btn[data-page="savings"]:visible').click();
+  await page.locator('#addSavingBtn').click();
+  await expect(page.locator('#savingDialog')).toBeVisible();
+  await expect(page.locator('#savingDialog')).toBeFocused();
+  await expect(page.locator('#savingName')).not.toBeFocused();
+});
+
+test('monthly balance breakdown rows navigate to their matching sections', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('[data-scope="total"]').click();
+
+  await page.locator('#totalBreakdown [data-total-breakdown-page="expenses"]').click();
+  await expect(page.locator('#expensesPage')).toHaveClass(/active/);
+
+  await page.locator('[data-scope="total"]').click();
+  await page.locator('#totalBreakdown [data-total-breakdown-page="regular"]').click();
+  await expect(page.locator('#regularPage')).toHaveClass(/active/);
+
+  await page.locator('.nav-btn[data-page="expenses"]:visible').click();
+  await page.locator('[data-scope="total"]').click();
+  await page.locator('#totalBreakdown [data-total-breakdown-page="income"]').click();
+  await expect(page.locator('#incomePage')).toHaveClass(/active/);
+});
+
+test('recurring payment rows show enabled and disabled reminder bells beside payment status', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-with-reminder',
+      name: 'Netflix',
+      amount: 9.49,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      notify: true,
+      notify_time: '09:00'
+    }, {
+      id: 'payment-without-reminder',
+      name: 'YouTube',
+      amount: 8.99,
+      frequency: 'Mesačne',
+      date: '2026-12-31',
+      kind: 'payment',
+      include: true,
+      notify: false
+    }]
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+
+  const enabledRow = page.locator('#regularList [data-edit-regular="payment-with-reminder"]');
+  const disabledRow = page.locator('#regularList [data-edit-regular="payment-without-reminder"]');
+  await expect(enabledRow.locator('.regular-payment-notify-icon')).toHaveClass(/is-enabled/);
+  await expect(enabledRow.locator('.regular-payment-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie zapnuté');
+  await expect(disabledRow.locator('.regular-payment-notify-icon')).toHaveClass(/is-disabled/);
+  await expect(disabledRow.locator('.regular-payment-notify-icon')).toHaveAttribute('aria-label', 'Upozornenie vypnuté');
+
+  await enabledRow.click();
+  await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
 });
