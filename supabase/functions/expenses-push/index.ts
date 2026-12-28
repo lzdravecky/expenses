@@ -36,6 +36,7 @@ async function deliverReminderToSubscriptions({
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { paymentDueDate, paymentNotificationSchedule } from "../../../reminder-schedule.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,29 +61,6 @@ async function getConfig() {
   return saved;
 }
 
-
-function addDaysToDate(date: string, days: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  if (!year || !month || !day) return "";
-  const value = new Date(Date.UTC(year, month - 1, day + days));
-  return `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
-}
-
-function paymentDueDate(date: string | null, frequency: string, today: string): string | null {
-  if (!date) return null;
-  const [year, month, day] = date.split("-").map(Number);
-  if (!year || !month || !day) return null;
-  const iso = (value: Date) => `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
-  let candidate = new Date(Date.UTC(year, month - 1, day));
-  if (frequency === "Jednorazovo") return iso(candidate) >= today ? iso(candidate) : null;
-  const step = frequency === "Ročne" ? 12 : frequency === "Štvrťročne" ? 3 : 1;
-  while (iso(candidate) < today) {
-    const target = new Date(Date.UTC(candidate.getUTCFullYear(), candidate.getUTCMonth() + step, 1));
-    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-    candidate = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(day, lastDay)));
-  }
-  return iso(candidate);
-}
 
 async function deliverPaymentNotification({
   admin, config, payment, dueDate, attemptNo, members, subscriptionsByUser
@@ -242,7 +220,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: payments, error: paymentsError } = await admin.from("regular_items")
-        .select("id,household_id,name,amount,frequency,date,notify_time,notify_days_before")
+        .select("id,household_id,name,amount,frequency,date,notify_date,notify_time,notify_days_before")
         .eq("kind", "payment").eq("notify", true);
       if (paymentsError) return json({ error: paymentsError.message }, 500);
       const paymentById = new Map((payments || []).map(payment => [payment.id, payment]));
@@ -270,9 +248,10 @@ Deno.serve(async (req: Request) => {
       };
       let paymentSent = 0;
       for (const payment of payments || []) {
-        const dueDate = paymentDueDate(payment.date, payment.frequency, today);
-        const notifyDaysBefore = Math.max(0, Math.min(30, Number(payment.notify_days_before) || 0));
-        const notificationDate = dueDate ? addDaysToDate(dueDate, -notifyDaysBefore) : null;
+        const { dueDate, notificationDate } = paymentNotificationSchedule({
+          date: payment.date, frequency: payment.frequency, notifyDate: payment.notify_date,
+          notifyDaysBefore: payment.notify_days_before, today
+        });
         if (!dueDate || notificationDate !== today || (payment.notify_time || "09:00") > currentTime) continue;
         const { data: event } = await admin.from("regular_payment_events").select("paid_at,snoozed_until,snooze_count")
           .eq("regular_item_id", payment.id).eq("due_date", dueDate).maybeSingle();
@@ -288,7 +267,7 @@ Deno.serve(async (req: Request) => {
       if (snoozedError) return json({ error: snoozedError.message }, 500);
       for (const event of snoozedEvents || []) {
         const payment = paymentById.get(event.regular_item_id);
-        if (!payment || paymentDueDate(payment.date, payment.frequency, event.due_date) !== event.due_date) continue;
+        if (!payment || (payment.date && paymentDueDate(payment.date, payment.frequency, event.due_date) !== event.due_date)) continue;
         const members = await getHouseholdMembers(event.household_id);
         const subscriptionsByUser = await getSubscriptionsByUser(event.household_id, members);
         paymentSent += await deliverPaymentNotification({
