@@ -5091,3 +5091,33 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   stroke-width:1.8 !important;
   transform:none !important;
 }
+
+
+/* Stabilize the floating navigation against mobile Safari viewport/layout quirks. */
+.bottom-nav {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 50% !important;
+  z-index: 1000;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  justify-content: center;
+  width: min(560px, calc(100% - 40px));
+  max-width: 560px;
+  box-sizing: border-box;
+}
+.bottom-nav .bottom-nav-btn {
+  flex: 1 1 0;
+  width: auto;
+  max-width: 112px;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  main { padding-bottom: 120px; }
+  .bottom-nav { width: calc(100% - 40px); }
+  .bottom-nav .bottom-nav-btn { min-height: 56px; }
+}
