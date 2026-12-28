@@ -1303,7 +1303,7 @@ function renderRegular() {
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
-  for (const row of $('#regularList [data-edit-regular]')) {
+  for (const row of $$('#regularList [data-edit-regular]')) {
     row.onclick = () => openRegularDetail(row.dataset.editRegular);
     row.onkeydown = event => {
       if (event.key === 'Enter' || event.key === ' ') {
