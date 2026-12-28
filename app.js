@@ -1281,7 +1281,7 @@ function renderRegular() {
     return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
       '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
       (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></button>' +
-      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '" data-open-payment-reminder="' + item.id + '" data-due-date="' + dueDate + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</button></span></div>';
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></div>';
   }).join('');
   const undatedHtml = undatedItems.map(item => {
     const paidEvent = currentMonthPaidPaymentEvent(item);
@@ -1289,7 +1289,7 @@ function renderRegular() {
     const marker = undatedPaymentMarkerDate();
     return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
       '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (isPaid ? '<small class="payment-paid-inline">Uhradené tento mesiac</small>' : '') + '</span></button>' +
-      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><button type="button" class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + ' regular-undated-paid-btn" data-toggle-undated-paid="' + item.id + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Označiť ako uhradené') + '</button></span></div>';
+      '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Čaká na úhradu') + '</span></span></div>';
   }).join('');
   const tabs = '<div class="regular-payment-tabs" role="tablist" aria-label="Zobrazenie pravidelných platieb">' +
     '<button type="button" role="tab" aria-selected="' + (activeRegularPaymentView === 'all') + '" class="' + (activeRegularPaymentView === 'all' ? 'active' : '') + '" data-regular-view="all">Všetky <span>' + items.length + '</span></button>' +
@@ -1304,18 +1304,7 @@ function renderRegular() {
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
   for (const button of $$('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
-  for (const button of $$('#regularList [data-open-payment-reminder]')) button.onclick = event => { event.stopPropagation(); openPaymentReminder(button.dataset.openPaymentReminder, button.dataset.dueDate); };
-  for (const button of $$('#regularList [data-toggle-undated-paid]')) button.onclick = async event => {
-    event.stopPropagation();
-    const itemId = button.dataset.toggleUndatedPaid;
-    const marker = undatedPaymentMarkerDate();
-    const existing = paymentEventFor(itemId, marker);
-    activePaymentReminder = { itemId, dueDate: marker };
-    button.disabled = true;
-    try { await savePaymentEvent(existing?.paidAt ? { paid_at:null, paid_by:null, snoozed_until:null } : { paid_at:new Date().toISOString(), paid_by:currentUser.id, snoozed_until:null }); }
-    catch (error) { alert('Stav platby sa nepodarilo zmeniť. ' + (error.message || 'Skús to znova.')); }
-    finally { button.disabled = false; }
-  };
+
 }
 
 let activeRegularDetailItemId = null;
