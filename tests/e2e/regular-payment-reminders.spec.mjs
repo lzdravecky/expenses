@@ -74,7 +74,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   const paymentAlignment = await paymentRow.evaluate(element => {
     const title = element.querySelector('.regular-payment-copy > strong').getBoundingClientRect();
     const amount = element.querySelector('.regular-payment-meta > strong').getBoundingClientRect();
-    const status = element.querySelector('.regular-payment-meta > .payment-status-pill').getBoundingClientRect();
+    const status = element.querySelector('.regular-payment-meta .payment-status-pill').getBoundingClientRect();
     return { amountTop: amount.top, statusTop: status.top, titleTop: title.top };
   });
   expect(Math.abs(paymentAlignment.amountTop - paymentAlignment.titleTop)).toBeLessThanOrEqual(2);
@@ -211,7 +211,7 @@ test('disabling notifications automatically clears the paid status for the curre
 
   await expect(page.locator('#regularDialog')).toBeHidden();
   await expect(row).not.toContainText('Zaplatené');
-  await expect(row.locator('.regular-notify-icon')).toHaveCount(0);
+  await expect(row.locator('.regular-payment-notify-icon')).toHaveClass(/is-disabled/);
 });
 
 
@@ -605,12 +605,8 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await expect(page.locator('#regularDialog')).toBeVisible();
   await expect(page.locator('#regularNotify')).toBeChecked();
   await page.locator('#regularNotifyStatus').click();
-  await expect(page.locator('#regularNotifyDayField')).toBeVisible();
-  await expect(page.locator('#regularNotifyDay')).toHaveValue('15');
-  await expect(page.locator('#regularNotifyDayLabel')).toHaveText('15. deň v mesiaci');
-
-  await page.locator('#regularNotifyDayPicker').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
+  await expect(page.locator('#calendarDays [data-calendar-date$="-15"]:not(.muted-day)').first()).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-18"]:not(.muted-day)').click();
   await expect(page.locator('#regularNotifyDay')).toHaveValue('18');
   await expect(page.locator('#regularNotifyDayLabel')).toHaveText('18. deň v mesiaci');
@@ -749,7 +745,9 @@ test('custom recurring payment notification time is saved and restored', async (
   await expect(page.locator('#regularNotify')).toBeChecked();
 
   await page.locator('#regularNotifyStatus').click();
-  await page.locator('#regularNotifyTimePicker').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').first().click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
   await page.locator('#reminderTimeInput').fill('12:00');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
 
@@ -803,7 +801,13 @@ test('regular payment reminder saves a two-day lead and custom time even when pu
   await page.locator('#regularDate').click();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
   await page.locator('#regularNotifyLabel').click();
-  await page.locator('#regularNotifyStatus').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#calendarDialog')).toBeVisible();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').first().click();
+  await expect(page.locator('#reminderTimeDialog')).toBeVisible();
+  await page.locator('#reminderTimeInput').fill('12:00');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
   await expect(page.locator('#regularNotifyOffsetField')).toBeVisible();
   await page.locator('#regularNotifyDaysBefore').selectOption('2');
   await page.locator('#regularNotifyTimePicker').click();
@@ -836,6 +840,8 @@ test('reminder Later saves the reminder date and notification time instead of cl
   await page.locator('#reminderDate').click();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
   await page.locator('#reminderNotifyLabel').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
   await expect(page.locator('#reminderTimeDialog')).toBeVisible();
@@ -906,7 +912,8 @@ test('reminder and savings dialogs open without focusing an input or opening the
   await expect(page.locator('#reminderDialog')).toBeVisible();
   await expect(page.locator('#reminderDialog')).toBeFocused();
   await expect(page.locator('#reminderName')).not.toBeFocused();
-  await page.locator('#reminderDialog [data-close]').first().click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#reminderDialog')).toBeHidden();
 
   await page.locator('.nav-btn[data-page="savings"]:visible').click();
   await page.locator('#addSavingBtn').click();
