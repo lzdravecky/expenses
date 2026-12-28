@@ -655,7 +655,7 @@ test('fund dialog has a cancel action and dialog close icons are hidden', async 
 test('reminder list shows a compact one-line notification state', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
-    regular: [
+    regularItems: [
       { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', amount: 208.92, date: '2027-03-04', notify: true, notifyDate: '2027-03-04', notifyTime: '09:00' },
       { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', amount: 109.43, date: '2027-03-10', notify: false }
     ]
@@ -674,7 +674,7 @@ test('reminder list shows a compact one-line notification state', async ({ page 
 test('reminder cards use the same compact two-column layout and status badge as regular payments', async ({ page }) => {
   await installSupabaseMock(page, {
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
-    regular: [
+    regularItems: [
       { id: 'reminder-enabled', kind: 'reminder', name: 'Poistka auto', note: 'Union', amount: 208.92, date: '2027-03-04', notify: true, notifyDate: '2027-03-04', notifyTime: '09:00' },
       { id: 'reminder-disabled', kind: 'reminder', name: 'Poistka byt', note: 'Uniqa', amount: 109.43, date: '2027-03-10', notify: false }
     ]
