@@ -1462,7 +1462,7 @@ function renderTotalBreakdown() {
     const content = `<span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong>`;
     return `<button type="button" class="total-breakdown-item total-breakdown-link" data-total-breakdown-page="${group.page}" aria-label="Otvoriť sekciu ${group.label}: ${money(group.amount)}">${content}</button>`;
   }).join('');
-  $('#totalBreakdown [data-total-breakdown-page]').forEach(button => {
+  $$('#totalBreakdown [data-total-breakdown-page]').forEach(button => {
     button.addEventListener('click', () => openPage(button.dataset.totalBreakdownPage, true));
   });
 }
