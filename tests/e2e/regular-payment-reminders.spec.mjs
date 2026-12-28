@@ -785,3 +785,64 @@ test('opening a payment push notification lands on the matching payment detail',
   await expect(page.locator('#regularDetailSnoozeBtn')).toBeVisible();
   await expect(page.locator('#regularDetailNotifyDescription')).toContainText('12:00');
 });
+
+
+test('regular payment reminder saves a two-day lead and custom time even when push is declined', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'denied' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#addRegularBtn').click();
+  await page.locator('#regularName').fill('Netflix');
+  await page.locator('#regularAmount').fill('9.49');
+  await page.locator('#regularDate').click();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await page.locator('#regularNotify').check();
+  await page.locator('#regularNotifyStatus').click();
+  await expect(page.locator('#regularNotifyOffsetField')).toBeVisible();
+  await page.locator('#regularNotifyDaysBefore').selectOption('2');
+  await page.locator('#regularNotifyTimePicker').click();
+  await page.locator('#reminderTimeInput').fill('12:00');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await page.locator('#regularForm button[type="submit"]').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#regularDialog')).not.toBeVisible();
+  await page.locator('#regularList [data-edit-regular]').filter({ hasText: 'Netflix' }).click();
+  await page.locator('#regularDetailEditBtn').click();
+  await expect(page.locator('#regularNotify')).toBeChecked();
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
+  await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
+  await expect(page.locator('#regularNotifyStatusText')).toContainText('2 dni vopred');
+});
+
+test('reminder Later saves the reminder date and notification time instead of clearing its notification setting', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } }
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', { configurable: true, value: { permission: 'denied' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
+  await page.locator('#addReminderBtn').click();
+  await page.locator('#reminderName').fill('Koniec fixácie');
+  await page.locator('#reminderDate').click();
+  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').click();
+  await page.locator('#reminderNotify').check();
+  await page.locator('#reminderTimeInput').fill('12:00');
+  await page.locator('#reminderTimeForm button[type="submit"]').click();
+  await page.locator('#reminderForm button[type="submit"]').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
+  await expect(page.locator('#reminderDialog')).not.toBeVisible();
+  await page.locator('#reminderList [data-edit-reminder]').filter({ hasText: 'Koniec fixácie' }).click();
+  await expect(page.locator('#reminderDetailNotifyState')).toHaveText('Zapnuté');
+  await expect(page.locator('#reminderDetailNotifyDescription')).toContainText('12:00');
+});
