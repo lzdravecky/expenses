@@ -1935,9 +1935,10 @@ $('#reminderForm').onsubmit = async event => {
   };
   if ($('#reminderNotify').checked && draft.notifyDate) {
     pendingNotificationDraft = { kind: 'reminder', draft };
-    if (!await requestReminderPermission()) {
+    await refreshPushNotificationUI();
+    if (!pushNotificationsEnabled) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Termín aj nastavenie upozornenia sa uložia. Push doručenie začne po povolení notifikácií na tomto zariadení.';
+      $('#pushPromptMessage').textContent = 'Upozornenie pre termín sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
       showDialog('#pushPromptDialog');
       return;
     }
@@ -1960,6 +1961,12 @@ $('#pushPromptEnableBtn').onclick = async () => {
   }
 };
 $('#pushPromptLaterBtn').onclick = () => { void savePendingNotificationDraft(); };
+$('#pushPromptSettingsBtn').onclick = () => {
+  pendingNotificationDraft = null;
+  $('#pushPromptDialog').close();
+  openPage('settings');
+  void refreshPushNotificationUI();
+};
 $('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
 $('#creditCardLimitBtn').onclick = () => {
@@ -2096,9 +2103,10 @@ $('#regularForm').onsubmit = async event => {
   };
   if (draft.notify) {
     pendingNotificationDraft = { kind: 'payment', draft };
-    if (!await requestReminderPermission()) {
+    await refreshPushNotificationUI();
+    if (!pushNotificationsEnabled) {
       $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
-      $('#pushPromptMessage').textContent = 'Platba aj nastavenie upozornenia sa uložia. Push doručenie začne po povolení notifikácií na tomto zariadení.';
+      $('#pushPromptMessage').textContent = 'Upozornenie pre platbu sa uloží, ale notifikácie nie sú povolené na tomto zariadení. Zapni ich v Nastavenia → Upozornenia, aby ti upozornenie prišlo.';
       showDialog('#pushPromptDialog');
       return;
     }
