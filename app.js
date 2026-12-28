@@ -116,6 +116,13 @@ let databaseReady = false;
 let lastSyncedState = null;
 let householdRealtimeChannel = null;
 let realtimeReloadTimer = null;
+let pendingNotificationDeepLink = null;
+
+navigator.serviceWorker?.addEventListener('message', event => {
+  if (event.data?.type !== 'EXPENSES_OPEN_NOTIFICATION' || typeof event.data.url !== 'string') return;
+  pendingNotificationDeepLink = event.data.url;
+  processNotificationDeepLink(pendingNotificationDeepLink);
+});
 
 function showAppLoading(message = 'Načítavam tvoju domácnosť') {
   $('#appLoadingTitle').textContent = message;
@@ -731,29 +738,7 @@ async function initializeAuthenticatedApp(session) {
     await refreshPushNotificationUI();
     $('#appLoadingScreen').classList.add('hidden');
     $('.app-shell').classList.remove('hidden');
-    const paymentReminderParams = new URLSearchParams(window.location.search);
-    const paymentReminderId = paymentReminderParams.get('paymentReminder');
-    const paymentReminderDueDate = paymentReminderParams.get('dueDate');
-    if (paymentReminderId) {
-      const targetPayment = state.regular.find(item => item.id === paymentReminderId && item.kind === 'payment');
-      if (targetPayment) {
-        openRegularDetail(targetPayment.id, paymentReminderDueDate || nextPaymentDate(targetPayment));
-      }
-      const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete('paymentReminder');
-      cleanUrl.searchParams.delete('dueDate');
-      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-    }
-    const reminderIdFromNotification = new URLSearchParams(window.location.search).get('reminder');
-    if (reminderIdFromNotification) {
-      const targetReminder = state.regular.find(item => item.id === reminderIdFromNotification && item.kind === 'reminder');
-      if (targetReminder) {
-        openReminderDetail(targetReminder.id);
-      }
-      const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete('reminder');
-      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-    }
+    processNotificationDeepLink(pendingNotificationDeepLink || window.location.href);
   } catch (error) {
     initializingSessionId = null;
     console.error('Expenses database initialization failed:', error);
@@ -1473,17 +1458,60 @@ function renderTotalBreakdown() {
   });
 }
 function openPage(page, scrollToTop = false) {
-  $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
-  $$('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
+  $('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+  $('.page').forEach(item => item.classList.toggle('active', item.id === page + 'Page'));
   requestAnimationFrame(syncOverviewActionButtonWidths);
   if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
   if (page === 'settings') void refreshPushNotificationUI();
   if (page === 'regular') renderRegular();
   if (page === 'expenses') {
     scope = 'life';
-    $$('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
+    $('[data-scope]').forEach(item => item.classList.toggle('selected', item.dataset.scope === 'life'));
     render();
   }
+}
+
+function processNotificationDeepLink(rawUrl = window.location.href) {
+  if (!rawUrl || !databaseReady) return false;
+  let targetUrl;
+  try {
+    targetUrl = new URL(rawUrl, window.location.href);
+  } catch {
+    return false;
+  }
+  if (targetUrl.origin !== window.location.origin) return false;
+
+  const paymentReminderId = targetUrl.searchParams.get('paymentReminder');
+  const paymentReminderDueDate = targetUrl.searchParams.get('dueDate');
+  const reminderId = targetUrl.searchParams.get('reminder');
+  let opened = false;
+
+  if (paymentReminderId) {
+    const targetPayment = state.regular.find(item => item.id === paymentReminderId && item.kind === 'payment');
+    if (targetPayment) {
+      openRegularDetail(targetPayment.id, paymentReminderDueDate || nextPaymentDate(targetPayment));
+      opened = true;
+    }
+  } else if (reminderId) {
+    const targetReminder = state.regular.find(item => item.id === reminderId && item.kind === 'reminder');
+    if (targetReminder) {
+      openReminderDetail(targetReminder.id);
+      opened = true;
+    }
+  }
+
+  if (!opened) {
+    pendingNotificationDeepLink = rawUrl;
+    return false;
+  }
+
+  pendingNotificationDeepLink = null;
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete('paymentReminder');
+  cleanUrl.searchParams.delete('dueDate');
+  cleanUrl.searchParams.delete('reminder');
+  window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+  return true;
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && $('#regularPage').classList.contains('active')) renderRegular();
