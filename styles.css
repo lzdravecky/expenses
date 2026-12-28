@@ -4940,3 +4940,22 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 #regularDialog .regular-notification-time-field{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px}
 #regularDialog .regular-notification-time-field label{margin:0}
 #regularDialog .regular-notification-time-field .regular-notification-picker-button{min-width:86px}
+
+
+/* Final alignment: recurring-payment reminder matches the reminder dialog. */
+#regularDialog #regularNotifyStatus>strong{
+  color:var(--ink)!important;
+}
+#regularDialog #regularNotifyStatus{
+  margin-top:0!important;
+}
+#regularDialog .regular-notification-control{
+  padding-bottom:8px!important;
+}
+#regularDialog .regular-notification-toggle-row{
+  min-height:44px!important;
+}
+@media(max-width:390px){
+  #regularDialog .regular-notification-control{padding:0 11px 7px!important}
+  #regularDialog .regular-notification-toggle-row{min-height:42px!important}
+}
