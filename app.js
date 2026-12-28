@@ -9,6 +9,8 @@ const today = new Date();
 const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(date);
 const uid = () => crypto.randomUUID();
+let pushNotificationsEnabled = false;
+let pushNotificationStatusLoaded = false;
 const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const addDaysToISO = (isoDate, days) => {
   if (!isoDate) return '';
@@ -2031,7 +2033,7 @@ $('#creditCardLimitForm').onsubmit = event => {
   state.creditCardLimit = amount; closeDialogs(); save();
 };
 
-$$$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
+$('.nav-btn').forEach(button => button.onclick = () => openPage(button.dataset.page));
 $$('[data-open-page]').forEach(button => button.onclick = () => openPage(button.dataset.openPage));
 $('#deleteRegularBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť túto platbu?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
 $('#deleteReminderBtn').onclick = () => { if (!editingRegularId || !confirm('Naozaj odstrániť tento termín?')) return; state.regular = state.regular.filter(row => row.id !== editingRegularId); editingRegularId = null; closeDialogs(); save(); };
@@ -2203,8 +2205,8 @@ $('#incomeForm').onsubmit = event => {
   editingIncomeId = null; event.target.reset(); closeDialogs(); save();
 };
 
-$$$('[data-scope]').forEach(button => button.onclick = () => {
-  $$$('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
+$('[data-scope]').forEach(button => button.onclick = () => {
+  $('[data-scope]').forEach(item => item.classList.toggle('selected', item === button));
   scope = button.dataset.scope; render();
 });
 function changeMonth(delta) { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1); render(); }
@@ -2436,7 +2438,6 @@ async function requestReminderPermission() {
     return false;
   }
 }
-let pushNotificationsEnabled = false;
 async function disablePushNotifications() {
   const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
   button.disabled = true;
@@ -2459,7 +2460,6 @@ async function disablePushNotifications() {
     button.disabled = false;
   }
 }
-let pushNotificationStatusLoaded = false;
 async function refreshPushNotificationUI() {
   const button = $('#pushSettingsButton'), message = $('#pushSettingsMessage');
   button.disabled = true;
