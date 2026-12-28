@@ -669,7 +669,13 @@ async function initializeAuthenticatedApp(session) {
     if (currentUser?.id && !householdMemberEmails.has(currentUser.id)) householdMemberEmails.set(currentUser.id, currentUser.email || 'Používateľ');
     householdMemberCount = householdMembers?.length || 1;
     const names = ['categories', 'expenses', 'regular_items', 'savings', 'saving_contributions', 'allocations', 'regular_payment_events'];
-    const results = await Promise.all(names.map(name => supabase.from(name).select('*').eq('household_id', householdId)));
+    const results = await Promise.all(names.map(name => {
+      let query = supabase.from(name).select('*').eq('household_id', householdId);
+      if (['categories', 'allocations'].includes(name)) {
+        query = query.order('created_at', { ascending: true });
+      }
+      return query;
+    }));
     for (const result of results) if (result.error) throw result.error;
     const data = Object.fromEntries(names.map((name, index) => [name, results[index].data || []]));
     const { data: settings, error: settingsError } = await supabase.from('household_settings').select('credit_card_limit,selected_saving_ids').eq('household_id', householdId).maybeSingle();
