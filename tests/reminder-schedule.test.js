@@ -7,6 +7,7 @@ const {
 const {
   PAYMENT_PUSH_RESERVATION_TTL_MS,
   paymentPushReservationCutoff,
+  paymentPushScheduleKey,
   isPaymentPushReservationStale
 } = require('../supabase/functions/expenses-push/payment-push-reservation.mjs');
 
@@ -80,5 +81,23 @@ test('payment push reservation cutoff is deterministic and uses UTC', () => {
   assert.equal(
     paymentPushReservationCutoff(Date.parse('2026-12-28T15:40:00.000Z')),
     '2026-12-28T15:35:00.000Z'
+  );
+});
+
+test('payment push idempotency key changes when its notification schedule changes', () => {
+  const original = {
+    notify_date: null,
+    notify_days_before: 2,
+    notify_time: '15:29'
+  };
+  const changedTime = { ...original, notify_time: '16:48' };
+  const changedLead = { ...original, notify_days_before: 3 };
+
+  assert.equal(paymentPushScheduleKey(original), 'date=automatic|days=2|time=15:29');
+  assert.notEqual(paymentPushScheduleKey(original), paymentPushScheduleKey(changedTime));
+  assert.notEqual(paymentPushScheduleKey(original), paymentPushScheduleKey(changedLead));
+  assert.equal(
+    paymentPushScheduleKey({ notify_date: null, notify_days_before: null, notify_time: null }),
+    'date=automatic|days=0|time=09:00'
   );
 });

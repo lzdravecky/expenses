@@ -37,7 +37,7 @@ async function deliverReminderToSubscriptions({
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { paymentDueDate, paymentNotificationSchedule } from "./reminder-schedule.mjs";
-import { paymentPushReservationCutoff } from "./payment-push-reservation.mjs";
+import { paymentPushReservationCutoff, paymentPushScheduleKey } from "./payment-push-reservation.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,7 +74,8 @@ async function deliverPaymentNotification({
     const subscriptions = subscriptionsByUser.get(member.user_id) || [];
     if (!subscriptions.length) continue;
     const reservation = {
-      regular_item_id: payment.id, user_id: member.user_id, due_date: dueDate, attempt_no: attemptNo
+      regular_item_id: payment.id, user_id: member.user_id, due_date: dueDate, attempt_no: attemptNo,
+      schedule_key: paymentPushScheduleKey(payment)
     };
     const reservedAt = new Date().toISOString();
     const { error: reserveError } = await admin.from("regular_payment_push_log").insert({
