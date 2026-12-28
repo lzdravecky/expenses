@@ -4,6 +4,11 @@ const assert = require('node:assert/strict');
 const {
   paymentNotificationSchedule
 } = require('../supabase/functions/expenses-push/reminder-schedule.mjs');
+const {
+  PAYMENT_PUSH_RESERVATION_TTL_MS,
+  paymentPushReservationCutoff,
+  isPaymentPushReservationStale
+} = require('../supabase/functions/expenses-push/payment-push-reservation.mjs');
 
 test('monthly payment notification is scheduled the configured number of days before due date', () => {
   const schedule = paymentNotificationSchedule({
@@ -59,4 +64,21 @@ test('monthly notification date is clamped to the last day of shorter months', (
     dueDate: '2027-02-01',
     notificationDate: '2027-02-28'
   });
+});
+
+test('payment push reservations expire after five minutes so crashed sends can be retried', () => {
+  const now = Date.parse('2026-12-28T15:40:00.000Z');
+  const staleAt = new Date(now - PAYMENT_PUSH_RESERVATION_TTL_MS - 1).toISOString();
+  const freshAt = new Date(now - PAYMENT_PUSH_RESERVATION_TTL_MS + 1).toISOString();
+
+  assert.equal(isPaymentPushReservationStale(staleAt, now), true);
+  assert.equal(isPaymentPushReservationStale(freshAt, now), false);
+  assert.equal(isPaymentPushReservationStale(null, now), true);
+});
+
+test('payment push reservation cutoff is deterministic and uses UTC', () => {
+  assert.equal(
+    paymentPushReservationCutoff(Date.parse('2026-12-28T15:40:00.000Z')),
+    '2026-12-28T15:35:00.000Z'
+  );
 });
