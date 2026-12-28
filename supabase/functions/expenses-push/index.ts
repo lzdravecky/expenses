@@ -270,9 +270,22 @@ Deno.serve(async (req: Request) => {
         if (!payment || (payment.date && paymentDueDate(payment.date, payment.frequency, event.due_date) !== event.due_date)) continue;
         const members = await getHouseholdMembers(event.household_id);
         const subscriptionsByUser = await getSubscriptionsByUser(event.household_id, members);
-        paymentSent += await deliverPaymentNotification({
+        const snoozedSent = await deliverPaymentNotification({
           admin, config, payment, dueDate: event.due_date, attemptNo: Math.max(1, Number(event.snooze_count || 1)), members, subscriptionsByUser
         });
+        paymentSent += snoozedSent;
+        if (snoozedSent > 0) {
+          const { error: clearSnoozeError } = await admin.from("regular_payment_events")
+            .update({ snoozed_until: null })
+            .eq("regular_item_id", event.regular_item_id)
+            .eq("due_date", event.due_date)
+            .eq("snoozed_until", event.snoozed_until);
+          if (clearSnoozeError) {
+            console.error("Could not clear delivered payment snooze", {
+              paymentId: event.regular_item_id, dueDate: event.due_date, message: clearSnoozeError.message
+            });
+          }
+        }
       }
       console.info("Reminder and payment push batch completed", { date: today, remindersChecked: (reminders || []).length, paymentsChecked: (payments || []).length, sentReminders: sent, sentPayments: paymentSent });
       return json({ success: true, sent, paymentSent, date: today });
