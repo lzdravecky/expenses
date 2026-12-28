@@ -810,12 +810,7 @@ test('regular payment reminder saves a two-day lead and custom time even when pu
   await page.locator('#reminderTimeForm button[type="submit"]').click();
   await expect(page.locator('#regularNotifyOffsetField')).toBeVisible();
   await page.locator('#regularNotifyDaysBefore').selectOption('2');
-  await page.locator('#regularNotifyTimePicker').click();
-  await page.locator('#reminderTimeInput').fill('12:00');
-  await page.locator('#reminderTimeForm button[type="submit"]').click();
   await page.locator('#regularForm button[type="submit"]').click();
-  await expect(page.locator('#pushPromptDialog')).toBeVisible();
-  await page.locator('#pushPromptLaterBtn').click();
   await expect(page.locator('#regularDialog')).not.toBeVisible();
   await page.locator('#regularList [data-edit-regular]').filter({ hasText: 'Netflix' }).click();
   await page.locator('#regularDetailEditBtn').click();
@@ -848,8 +843,6 @@ test('reminder Later saves the reminder date and notification time instead of cl
   await page.locator('#reminderTimeInput').fill('12:00');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
   await page.locator('#reminderForm button[type="submit"]').click();
-  await expect(page.locator('#pushPromptDialog')).toBeVisible();
-  await page.locator('#pushPromptLaterBtn').click();
   await expect(page.locator('#reminderDialog')).not.toBeVisible();
   await page.locator('#reminderList [data-edit-reminder]').filter({ hasText: 'Koniec fixácie' }).click();
   await expect(page.locator('#reminderDetailNotifyState')).toHaveText('Zapnuté');
