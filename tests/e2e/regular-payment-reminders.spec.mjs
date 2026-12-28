@@ -614,7 +614,7 @@ test('recurring payments have all, dated and undated tabs and monthly reminder d
   await expect(page.locator('#regularNotifyDayLabel')).toHaveText('18. deň v mesiaci');
   await expect(page.locator('#regularNotifyDay option')).toHaveCount(31);
 
-  await page.locator('#regularNotifyDayPicker').click();
+  await page.locator('#regularNotifyStatus').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
   await page.locator('#calendarDays [data-calendar-date$="-31"]:not(.muted-day)').click();
   await expect(page.locator('#reminderTimeDialog')).toBeVisible();
@@ -758,6 +758,8 @@ test('custom recurring payment notification time is saved and restored', async (
   await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
   await expect(page.locator('#regularNotifyTimeLabel')).toHaveText('12:00');
   await page.locator('#regularForm button[type="submit"]').click();
+  await expect(page.locator('#pushPromptDialog')).toBeVisible();
+  await page.locator('#pushPromptLaterBtn').click();
 
   await expect(page.locator('#regularDialog')).not.toBeVisible();
   await page.locator('#regularList [data-edit-regular="payment-time"]').click();
@@ -808,12 +810,11 @@ test('regular payment reminder saves a two-day lead and custom time even when pu
   await expect(page.locator('#pushPromptDialog')).toBeVisible();
   await page.locator('#pushPromptLaterBtn').click();
   await expect(page.locator('#calendarDialog')).toBeVisible();
-  await page.locator('#calendarDays [data-calendar-date$="-30"]:not(.muted-day)').first().click();
+  await page.locator('#calendarDays [data-calendar-date$="-28"]:not(.muted-day)').first().click();
   await expect(page.locator('#reminderTimeDialog')).toBeVisible();
   await page.locator('#reminderTimeInput').fill('12:00');
   await page.locator('#reminderTimeForm button[type="submit"]').click();
-  await expect(page.locator('#regularNotifyOffsetField')).toBeVisible();
-  await page.locator('#regularNotifyDaysBefore').selectOption('2');
+  await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
   await page.locator('#regularForm button[type="submit"]').click();
   await expect(page.locator('#regularDialog')).not.toBeVisible();
   await page.locator('#regularList [data-edit-regular]').filter({ hasText: 'Netflix' }).click();
