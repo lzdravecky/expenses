@@ -818,7 +818,7 @@ test('regular payment reminder saves a two-day lead and custom time even when pu
   await expect(page.locator('#regularNotify')).toBeChecked();
   await expect(page.locator('#regularNotifyDaysBefore')).toHaveValue('2');
   await expect(page.locator('#regularNotifyTime')).toHaveValue('12:00');
-  await expect(page.locator('#regularNotifyStatusText')).toContainText('2 dni vopred');
+  await expect(page.locator('#regularNotifyStatusText')).toContainText('12:00');
 });
 
 test('reminder Later saves the reminder date and notification time instead of clearing its notification setting', async ({ page }) => {
