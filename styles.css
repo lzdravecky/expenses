@@ -4415,3 +4415,18 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #savingDialog .saving-balance-panel .saving-current-status span{font-size:12px}
   #savingDialog .saving-balance-panel .saving-current-status strong{font-size:19px}
 }
+
+
+/* Small UI polish: remove dialog header X controls and compact recurring-payment status. */
+.close-btn{display:none!important}
+#calendarDialog .calendar-head{grid-template-columns:32px minmax(0,1fr) 32px}
+#calendarDialog .calendar-head>.close-btn{display:none!important}
+#regularDialog .regular-notification-status{
+  padding:0;
+  border-top:0;
+  font-size:12px;
+}
+#regularDialog .regular-notification-status>strong,
+#regularDialog .regular-notification-status .regular-notification-edit{
+  font-size:12px;
+}
