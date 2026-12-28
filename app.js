@@ -748,8 +748,7 @@ async function initializeAuthenticatedApp(session) {
     if (reminderIdFromNotification) {
       const targetReminder = state.regular.find(item => item.id === reminderIdFromNotification && item.kind === 'reminder');
       if (targetReminder) {
-        openPage('reminders');
-        openReminder(targetReminder.id);
+        openReminderDetail(targetReminder.id);
       }
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('reminder');

@@ -1035,3 +1035,24 @@ test('recurring payment rows show enabled and disabled reminder bells beside pay
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
 });
+
+test('opening a reminder push notification lands on the matching reminder detail', async ({ page }) => {
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'reminder-push', name: 'Poistka dom', amount: 202.46, frequency: 'Jednorazovo',
+      date: '2027-11-10', kind: 'reminder', include: true, note: 'Uniqa',
+      notify: true, notify_date: '2026-12-28', notify_time: '14:43'
+    }]
+  });
+
+  await page.goto('/?reminder=reminder-push');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#reminderDetailPage')).toHaveClass(/active/);
+  await expect(page.locator('#reminderDetailName')).toHaveText('Poistka dom');
+  await expect(page.locator('#reminderDetailDate')).toHaveText('10.11.2027');
+  await expect(page.locator('#reminderDetailNotifyState')).toHaveText('Zapnuté');
+  await expect(page.locator('#reminderDetailNotifyDescription')).toContainText('28.12.2026');
+  await expect(page.locator('#reminderDetailNotifyDescription')).toContainText('14:43');
+  await expect(page.locator('#reminderDialog')).not.toBeVisible();
+});
