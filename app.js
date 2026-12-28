@@ -10,6 +10,13 @@ const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).
 const monthName = (date) => new Intl.DateTimeFormat('sk-SK', { month: 'long', year: 'numeric' }).format(date);
 const uid = () => crypto.randomUUID();
 const localDateISO = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const addDaysToISO = (isoDate, days) => {
+  if (!isoDate) return '';
+  const [year, month, day] = isoDate.split('-').map(Number);
+  if (!year || !month || !day) return '';
+  const date = new Date(Date.UTC(year, month - 1, day + Number(days || 0)));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+};
 
 // Appearance preference is local to this device and does not affect household data.
 const THEME_STORAGE_KEY = 'expenses-theme';
@@ -446,7 +453,7 @@ function databaseRowsFromState(source) {
   return {
     categories: source.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget) || 0, icon: row.icon || '▣' })),
     expenses: source.expenses.map(row => ({ id: row.id, date: row.date || null, description: row.description || '', amount: Number(row.amount) || 0, category_id: source.categories.some(category => category.id === row.categoryId) ? row.categoryId : null, credit_card: Boolean(row.creditCard) })),
-    regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00' })),
+    regular_items: source.regular.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0, frequency: row.frequency || 'Mesačne', date: row.date || null, kind: row.kind, include: Boolean(row.include), note: row.note || '', notify: Boolean(row.notify), notify_date: row.notifyDate || null, notify_time: row.notifyTime || '09:00', notify_days_before: Number(row.notifyDaysBefore) || 0 })),
     savings: source.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance) || 0, monthly: Number(row.monthly) || 0 })),
     saving_contributions: source.savings.flatMap(saving => (saving.contributions || []).map(row => ({ id: row.id, saving_id: saving.id, month: row.month + '-01', amount: Number(row.amount) || 0, entry_type: row.type || 'contribution', created_at: row.createdAt || undefined, note: row.note || '', related_saving_id: row.relatedSavingId || null }))),
     allocations: (source.allocations.items || []).map(row => ({ id: row.id, name: row.name, amount: Number(row.amount) || 0 }))
@@ -521,7 +528,7 @@ async function reloadHouseholdFromDatabase() {
     ...structuredClone(emptyState),
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
-    regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
+    regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00', notifyDaysBefore: Number(row.notify_days_before) || 0 })),
     paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by })),
     savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
     incomes: [],
@@ -690,7 +697,7 @@ async function initializeAuthenticatedApp(session) {
       ...structuredClone(emptyState),
       categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
       expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
-      regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00' })),
+      regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00', notifyDaysBefore: Number(row.notify_days_before) || 0 })),
       paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by })),
       savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
       incomes: [],
@@ -1585,6 +1592,7 @@ function openRegular(id) {
   $('#regularNotify').checked = Boolean(item?.notify);
   const notifyDay = item?.notifyDate ? Number(item.notifyDate.slice(-2)) : 10;
   $('#regularNotifyDay').value = String(Math.min(31, Math.max(1, notifyDay || 10)));
+  $('#regularNotifyDaysBefore').value = String(Math.max(0, Math.min(30, Number(item?.notifyDaysBefore) || 0)));
   const notifyTime = item?.notifyTime || '09:00';
   const notifyTimeSelect = $('#regularNotifyTime');
   if (![...notifyTimeSelect.options].some(option => option.value === notifyTime)) notifyTimeSelect.add(new Option(notifyTime, notifyTime));
@@ -1844,13 +1852,14 @@ function openSaving(id) {
 }
 $('#addRegularBtn').onclick = () => openRegular();
 $('#addReminderBtn').onclick = () => openReminder();
-function saveReminderDraft(draft, withNotification) {
+let pendingNotificationDraft = null;
+function saveReminderDraft(draft) {
   const item = {
     name: draft.name, amount: Number(draft.amount) || 0, frequency: 'Jednorazovo',
     date: draft.date, kind: 'reminder', include: false, note: draft.note,
-    notify: Boolean(withNotification && draft.notifyDate),
-    notifyDate: withNotification ? (draft.notifyDate || '') : '',
-    notifyTime: withNotification ? (draft.notifyTime || '09:00') : '09:00'
+    notify: Boolean(draft.notifyDate),
+    notifyDate: draft.notifyDate || '',
+    notifyTime: draft.notifyTime || '09:00'
   };
   if (draft.id) Object.assign(state.regular.find(row => row.id === draft.id), item);
   else state.regular.push({ id: uid(), ...item });
@@ -1858,6 +1867,44 @@ function saveReminderDraft(draft, withNotification) {
   $('#reminderForm').reset();
   closeDialogs();
   save();
+}
+async function saveRegularPaymentDraft(draft) {
+  const item = {
+    name: draft.name, amount: Number(draft.amount) || 0, frequency: draft.frequency,
+    date: draft.date || null, kind: 'payment', include: Boolean(draft.include), note: draft.note || '',
+    notify: Boolean(draft.notify),
+    notifyDate: draft.notify && !draft.date ? '2000-01-' + String(draft.notifyDay).padStart(2, '0') : null,
+    notifyTime: draft.notifyTime || '09:00',
+    notifyDaysBefore: Math.max(0, Math.min(30, Number(draft.notifyDaysBefore) || 0))
+  };
+  const existingItem = draft.id ? state.regular.find(row => row.id === draft.id && row.kind === 'payment') : null;
+  const paidEventToClear = existingItem && existingItem.notify && !item.notify
+    ? currentMonthPaidPaymentEvent(existingItem) || paymentEventFor(existingItem.id, nextPaymentDate(existingItem))
+    : null;
+  if (existingItem) Object.assign(existingItem, item);
+  else state.regular.push({ id: uid(), ...item });
+  if (existingItem && paidEventToClear?.paidAt) {
+    activePaymentReminder = { itemId: existingItem.id, dueDate: paidEventToClear.dueDate };
+    try {
+      await savePaymentEvent({ paid_at: null, paid_by: null });
+    } catch (error) {
+      alert('Stav zaplatenia sa nepodarilo zrušiť. ' + (error.message || 'Skús to znova.'));
+      return;
+    } finally {
+      activePaymentReminder = null;
+    }
+  }
+  editingRegularId = null;
+  $('#regularForm').reset();
+  closeDialogs();
+  save();
+}
+async function savePendingNotificationDraft() {
+  const pending = pendingNotificationDraft;
+  pendingNotificationDraft = null;
+  if (!pending) return;
+  if (pending.kind === 'reminder') saveReminderDraft(pending.draft);
+  else if (pending.kind === 'payment') await saveRegularPaymentDraft(pending.draft);
 }
 $('#reminderForm').onsubmit = async event => {
   event.preventDefault();
@@ -1871,63 +1918,32 @@ $('#reminderForm').onsubmit = async event => {
     notifyTime: $('#reminderNotifyDate').dataset.time || '09:00'
   };
   if ($('#reminderNotify').checked && draft.notifyDate) {
-    try {
-      if (!('Notification' in window) || Notification.permission !== 'granted') throw new Error('Push upozornenia nie sú povolené.');
-      const registration = await registerPushWorker();
-      if (!await registration.pushManager.getSubscription()) throw new Error('Toto zariadenie ešte nemá aktívnu registráciu.');
-      await subscribeToPush();
-      saveReminderDraft(draft, true);
-    } catch {
-      pendingReminderDraft = draft;
-      $('#pushPromptMessage').textContent = 'Upozornenia sú vypnuté. Ak ich zapneš, budeme ti môcť poslať pripomienku v nastavenom čase.';
+    pendingNotificationDraft = { kind: 'reminder', draft };
+    if (!await requestReminderPermission()) {
+      $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
+      $('#pushPromptMessage').textContent = 'Termín aj nastavenie upozornenia sa uložia. Push doručenie začne po povolení notifikácií na tomto zariadení.';
       showDialog('#pushPromptDialog');
+      return;
     }
+    await savePendingNotificationDraft();
     return;
   }
-  saveReminderDraft(draft, false);
+  saveReminderDraft(draft);
 };
-let pushPromptActivated = false;
 $('#pushPromptEnableBtn').onclick = async () => {
   const button = $('#pushPromptEnableBtn');
-  if (pushPromptActivated) {
-    const draft = pendingReminderDraft;
-    pendingReminderDraft = null;
-    pushPromptActivated = false;
-    if (draft) saveReminderDraft(draft, true);
-    else closeDialogs();
-    return;
-  }
   button.disabled = true;
   try {
-    if (!('Notification' in window)) throw new Error('Tento prehliadač nepodporuje push upozornenia.');
-    if (Notification.permission === 'default') {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Povolenie upozornení nebolo udelené.');
-    } else if (Notification.permission !== 'granted') {
-      throw new Error('Upozornenia sú v nastaveniach prehliadača zablokované.');
+    if (!await requestReminderPermission()) {
+      $('#pushPromptMessage').textContent = 'Notifikácie sa nepodarilo aktivovať. Nastavenie upozornenia môžeš aj tak uložiť cez Neskôr.';
+      return;
     }
-    await subscribeToPush();
-    pushNotificationsEnabled = true;
-    $('#pushSettingsButton').textContent = 'Vypnúť upozornenia';
-    $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
-    pushPromptActivated = true;
-    $('#pushPromptDialog h2').textContent = 'Upozornenia sú zapnuté';
-    $('#pushPromptMessage').textContent = 'Hotovo! Push upozornenia sú úspešne aktivované. Termín teraz uložíš aj s upozornením.';
-    button.textContent = 'Uložiť termín';
-    $('#pushPromptLaterBtn').classList.add('hidden');
-  } catch (error) {
-    $('#pushPromptMessage').textContent = (error.message || 'Upozornenia sa nepodarilo aktivovať.') + ' Skús to znova alebo zvoľ Neskôr.';
+    await savePendingNotificationDraft();
   } finally {
     button.disabled = false;
   }
 };
-$('#pushPromptLaterBtn').onclick = () => {
-  const draft = pendingReminderDraft;
-  pendingReminderDraft = null;
-  $('#reminderNotify').checked = false;
-  if (draft) saveReminderDraft(draft, false);
-  else closeDialogs();
-};
+$('#pushPromptLaterBtn').onclick = () => { void savePendingNotificationDraft(); };
 $('#addSavingBtn').onclick = () => openSaving();
 $('#creditCardSettled').onchange = event => { state.creditCardSettled[monthKey(currentMonth)] = event.target.checked; save(); };
 $('#creditCardLimitBtn').onclick = () => {
@@ -1989,10 +2005,16 @@ function updateRegularNotificationUI() {
   const dueDate = getDateInput($('#regularDate'));
   const day = $('#regularNotifyDay').value || '10';
   const time = $('#regularNotifyTime').value || '09:00';
+  const daysBefore = Math.max(0, Math.min(30, Number($('#regularNotifyDaysBefore').value) || 0));
+  const notifyDate = dueDate ? addDaysToISO(dueDate, -daysBefore) : '';
+  const leadLabel = daysBefore === 0 ? 'V deň splatnosti' : daysBefore === 1 ? '1 deň vopred' : `${daysBefore} dní vopred`;
   $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
-  $('#regularNotifyLabel').textContent = dueDate ? 'Upozornenie v deň splatnosti' : 'Mesačné upozornenie';
+  $('#regularNotifyLabel').textContent = dueDate ? 'Upozornenie na splatnosť' : 'Mesačné upozornenie';
   $('#regularNotifyDayField').classList.toggle('hidden', Boolean(dueDate));
-  $('#regularNotifyStatusText').textContent = (dueDate ? formatDate(dueDate) : 'Každý mesiac ' + day + '.') + ' · ' + time;
+  $('#regularNotifyOffsetField').classList.toggle('hidden', !dueDate);
+  $('#regularNotifyStatusText').textContent = dueDate
+    ? `${formatDate(notifyDate)} · ${time} · ${leadLabel}`
+    : `Každý mesiac ${day}. · ${time}`;
   $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
   $('#regularNotifyTimeLabel').textContent = time;
 }
@@ -2005,6 +2027,7 @@ $('#regularNotifyStatus').onclick = () => {
 };
 $('#regularNotifyTime').onchange = updateRegularNotificationUI;
 $('#regularNotifyDay').onchange = updateRegularNotificationUI;
+$('#regularNotifyDaysBefore').onchange = updateRegularNotificationUI;
 $('#regularNotifyDayPicker').onclick = () => {
   const day = Number($('#regularNotifyDay').value || 10);
   const now = new Date();
@@ -2029,28 +2052,31 @@ $('#regularDate').addEventListener('change', updateRegularNotificationUI);
 $('#regularForm').onsubmit = async event => {
   event.preventDefault();
   const paymentDate = getDateInput($('#regularDate'));
-  const notifyEnabled = $('#regularNotify').checked;
-  if (notifyEnabled && !await requestReminderPermission()) { alert('Na odosielanie pripomienok najprv povoľ push upozornenia v tomto zariadení. Platba nebola uložená.'); return; }
-  const notifyDay = Number($('#regularNotifyDay').value || 10);
-  const item = { name: $('#regularName').value.trim(), amount: Number($('#regularAmount').value) || 0, frequency: $('#regularFrequency').value, date: paymentDate, kind: 'payment', include: $('#regularInclude').checked, note: $('#regularNote').value.trim(), notify: notifyEnabled, notifyDate: notifyEnabled && !paymentDate ? '2000-01-' + String(notifyDay).padStart(2, '0') : null, notifyTime: $('#regularNotifyTime').value || '09:00' };
-  const existingItem = editingRegularId ? state.regular.find(row => row.id === editingRegularId) : null;
-  const paidEventToClear = existingItem && existingItem.notify && !item.notify
-    ? currentMonthPaidPaymentEvent(existingItem) || paymentEventFor(existingItem.id, nextPaymentDate(existingItem))
-    : null;
-  if (existingItem) Object.assign(existingItem, item);
-  else state.regular.push({ id: uid(), ...item });
-  if (existingItem && paidEventToClear?.paidAt) {
-    activePaymentReminder = { itemId: existingItem.id, dueDate: paidEventToClear.dueDate };
-    try {
-      await savePaymentEvent({ paid_at: null, paid_by: null });
-    } catch (error) {
-      alert('Stav zaplatenia sa nepodarilo zrušiť. ' + (error.message || 'Skús to znova.'));
+  const draft = {
+    id: editingRegularId,
+    name: $('#regularName').value.trim(),
+    amount: $('#regularAmount').value,
+    frequency: $('#regularFrequency').value,
+    date: paymentDate,
+    include: $('#regularInclude').checked,
+    note: $('#regularNote').value.trim(),
+    notify: $('#regularNotify').checked,
+    notifyDay: Number($('#regularNotifyDay').value || 10),
+    notifyDaysBefore: Number($('#regularNotifyDaysBefore').value || 0),
+    notifyTime: $('#regularNotifyTime').value || '09:00'
+  };
+  if (draft.notify) {
+    pendingNotificationDraft = { kind: 'payment', draft };
+    if (!await requestReminderPermission()) {
+      $('#pushPromptDialog h2').textContent = 'Upozornenia nie sú aktívne';
+      $('#pushPromptMessage').textContent = 'Platba aj nastavenie upozornenia sa uložia. Push doručenie začne po povolení notifikácií na tomto zariadení.';
+      showDialog('#pushPromptDialog');
       return;
-    } finally {
-      activePaymentReminder = null;
     }
+    await savePendingNotificationDraft();
+    return;
   }
-  editingRegularId = null; event.target.reset(); closeDialogs(); save();
+  await saveRegularPaymentDraft(draft);
 };
 $('#savingForm').onsubmit = event => {
   event.preventDefault(); const item = { name: $('#savingName').value.trim(), balance: Number($('#savingBalance').value) || 0, monthly: Number($('#savingMonthly').value) || 0 };
@@ -2277,7 +2303,6 @@ async function subscribeToPush() {
   if (saveError) throw saveError;
 }
 
-let pendingReminderDraft = null;
 async function requestReminderPermission() {
   if (!('Notification' in window)) { $('#pushSettingsMessage').textContent = 'Tento prehliadač nepodporuje push upozornenia.'; return false; }
   if (Notification.permission === 'default') {
@@ -2292,16 +2317,6 @@ async function requestReminderPermission() {
     $('#pushSettingsMessage').textContent = 'Upozornenia sú aktívne na tomto zariadení.';
     pushNotificationsEnabled = true;
     $('#pushSettingsButton').textContent = 'Vypnúť upozornenia';
-    if (pendingReminderDraft) {
-      const draft = pendingReminderDraft; pendingReminderDraft = null;
-      openPage('reminders', true); openReminder(draft.id);
-      $('#reminderName').value = draft.name; $('#reminderAmount').value = draft.amount;
-      setDateInput($('#reminderDate'), draft.date); $('#reminderNote').value = draft.note;
-      $('#reminderNotify').checked = true;
-      $('#reminderNotifyDate').dataset.date = draft.notifyDate;
-      $('#reminderNotifyDate').dataset.time = draft.notifyTime;
-      updateReminderNotificationUI();
-    }
     return true;
   } catch (error) {
     console.error('Push subscription failed:', error);
