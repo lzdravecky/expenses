@@ -61,6 +61,13 @@ async function getConfig() {
 }
 
 
+function addDaysToDate(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  if (!year || !month || !day) return "";
+  const value = new Date(Date.UTC(year, month - 1, day + days));
+  return `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
+}
+
 function paymentDueDate(date: string | null, frequency: string, today: string): string | null {
   if (!date) return null;
   const [year, month, day] = date.split("-").map(Number);
@@ -235,7 +242,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: payments, error: paymentsError } = await admin.from("regular_items")
-        .select("id,household_id,name,amount,frequency,date,notify_time")
+        .select("id,household_id,name,amount,frequency,date,notify_time,notify_days_before")
         .eq("kind", "payment").eq("notify", true);
       if (paymentsError) return json({ error: paymentsError.message }, 500);
       const paymentById = new Map((payments || []).map(payment => [payment.id, payment]));
@@ -264,7 +271,9 @@ Deno.serve(async (req: Request) => {
       let paymentSent = 0;
       for (const payment of payments || []) {
         const dueDate = paymentDueDate(payment.date, payment.frequency, today);
-        if (!dueDate || dueDate !== today || (payment.notify_time || "09:00") > currentTime) continue;
+        const notifyDaysBefore = Math.max(0, Math.min(30, Number(payment.notify_days_before) || 0));
+        const notificationDate = dueDate ? addDaysToDate(dueDate, -notifyDaysBefore) : null;
+        if (!dueDate || notificationDate !== today || (payment.notify_time || "09:00") > currentTime) continue;
         const { data: event } = await admin.from("regular_payment_events").select("paid_at,snoozed_until,snooze_count")
           .eq("regular_item_id", payment.id).eq("due_date", dueDate).maybeSingle();
         if (event?.paid_at || event?.snoozed_until) continue;
