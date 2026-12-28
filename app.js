@@ -2007,13 +2007,12 @@ function updateRegularNotificationUI() {
   const time = $('#regularNotifyTime').value || '09:00';
   const daysBefore = Math.max(0, Math.min(30, Number($('#regularNotifyDaysBefore').value) || 0));
   const notifyDate = dueDate ? addDaysToISO(dueDate, -daysBefore) : '';
-  const leadLabel = daysBefore === 0 ? 'V deň splatnosti' : daysBefore === 1 ? '1 deň vopred' : `${daysBefore} dní vopred`;
   $('#regularNotifyStatus').classList.toggle('hidden', !enabled);
   $('#regularNotifyLabel').textContent = dueDate ? 'Upozornenie na splatnosť' : 'Mesačné upozornenie';
   $('#regularNotifyDayField').classList.toggle('hidden', Boolean(dueDate));
   $('#regularNotifyOffsetField').classList.toggle('hidden', !dueDate);
   $('#regularNotifyStatusText').textContent = dueDate
-    ? `${formatDate(notifyDate)} · ${time} · ${leadLabel}`
+    ? `${formatDate(notifyDate)} · ${time}`
     : `Každý mesiac ${day}. · ${time}`;
   $('#regularNotifyDayLabel').textContent = day + '. deň v mesiaci';
   $('#regularNotifyTimeLabel').textContent = time;
