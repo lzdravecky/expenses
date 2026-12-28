@@ -1,5 +1,6 @@
 export default {
   testDir: './tests/e2e',
+  workers: 2,
   timeout: 30000,
   use: {
     baseURL: 'http://127.0.0.1:4173',
