@@ -1056,7 +1056,17 @@ html[data-theme="dark-green"] .bottom-nav .bottom-nav-btn.active {
 #savingDialog .saving-action-icon{font-size:23px;line-height:1;color:var(--green);font-weight:500}
 #savingDialog .saving-modal-foot{justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #savingDialog .saving-modal-foot .danger-btn{min-width:110px}
-#savingDialog .saving-modal-foot .primary-btn{min-width:110px}
+#savingDialog .saving-modal-foot .primary-btn{min-width:62px}
+#savingDialog .saving-modal-foot .outline-btn{
+  min-width:62px;
+  min-height:38px;
+  padding:9px 13px!important;
+}
+#savingDialog .saving-modal-foot .primary-btn{
+  min-width:62px;
+  min-height:38px;
+  padding:9px 13px!important;
+}
 @media(max-width:390px){
  #savingDialog form{padding:20px}
  #savingDialog .saving-action-grid{gap:7px}
