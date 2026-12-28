@@ -1278,17 +1278,17 @@ function renderRegular() {
     const event = dueDate ? paymentEventFor(item.id, dueDate) : null;
     const isPaid = Boolean(paidEvent && paidEvent.dueDate === dueDate);
     const snooze = event?.snoozedUntil && !event?.paidAt ? 'Odložené do ' + new Intl.DateTimeFormat('sk-SK', { hour:'2-digit', minute:'2-digit' }).format(new Date(event.snoozedUntil)) : '';
-    return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
-      '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
-      (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></button>' +
+    return '<div class="simple-item regular-payment-row ' + (isPaid ? 'is-paid' : 'is-pending') + '" role="button" tabindex="0" data-edit-regular="' + item.id + '">' +
+      '<span class="regular-payment-main"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + (dueDate ? ' · ' + formatDate(dueDate) : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' +
+      (isPaid ? '<small class="payment-paid-inline">Zaplatené</small>' : '') + (snooze ? '<small class="payment-snooze-label">' + esc(snooze) + '</small>' : '') + '</span></span>' +
       '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Zaplatené' : 'Čaká na úhradu') + '</span></span></div>';
   }).join('');
   const undatedHtml = undatedItems.map(item => {
     const paidEvent = currentMonthPaidPaymentEvent(item);
     const isPaid = Boolean(paidEvent);
     const marker = undatedPaymentMarkerDate();
-    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '">' +
-      '<button type="button" class="regular-payment-main" data-edit-regular="' + item.id + '"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (isPaid ? '<small class="payment-paid-inline">Uhradené tento mesiac</small>' : '') + '</span></button>' +
+    return '<div class="simple-item regular-payment-row regular-payment-undated ' + (isPaid ? 'is-paid' : 'is-pending') + '" role="button" tabindex="0" data-edit-regular="' + item.id + '">' +
+      '<span class="regular-payment-main"><span class="regular-payment-copy"><strong>' + esc(item.name) + '</strong><small>' + item.frequency + ' · Bez pevného dátumu' + (item.notify && item.notifyDate ? ' · Pripomienka ' + Number(item.notifyDate.slice(-2)) + '. deň · ' + (item.notifyTime || '09:00') : '') + (item.note ? ' · ' + esc(item.note) : '') + '</small>' + (isPaid ? '<small class="payment-paid-inline">Uhradené tento mesiac</small>' : '') + '</span></span>' +
       '<span class="regular-payment-meta"><strong>' + (item.amount ? money(item.amount) : '—') + '</strong><span class="payment-status-pill ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Uhradené tento mesiac' : 'Čaká na úhradu') + '</span></span></div>';
   }).join('');
   const tabs = '<div class="regular-payment-tabs" role="tablist" aria-label="Zobrazenie pravidelných platieb">' +
@@ -1303,7 +1303,15 @@ function renderRegular() {
   else if (activeRegularPaymentView === 'undated' && !undatedItems.length) sections.push('<p class="hint">Nemáš žiadne platby bez pevného dátumu.</p>');
   $('#regularList').innerHTML = tabs + sections.join('');
   for (const button of $$('#regularList [data-regular-view]')) button.onclick = () => { activeRegularPaymentView = button.dataset.regularView; renderRegular(); };
-  for (const button of $$('#regularList [data-edit-regular]')) button.onclick = () => openRegularDetail(button.dataset.editRegular);
+  for (const row of $('#regularList [data-edit-regular]')) {
+    row.onclick = () => openRegularDetail(row.dataset.editRegular);
+    row.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openRegularDetail(row.dataset.editRegular);
+      }
+    };
+  }
 
 }
 
