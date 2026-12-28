@@ -730,8 +730,7 @@ async function initializeAuthenticatedApp(session) {
     if (paymentReminderId) {
       const targetPayment = state.regular.find(item => item.id === paymentReminderId && item.kind === 'payment');
       if (targetPayment) {
-        openPage('regular');
-        openPaymentReminder(targetPayment.id, paymentReminderDueDate || nextPaymentDate(targetPayment));
+        openRegularDetail(targetPayment.id, paymentReminderDueDate || nextPaymentDate(targetPayment));
       }
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('paymentReminder');
@@ -1316,16 +1315,21 @@ function renderRegular() {
 }
 
 let activeRegularDetailItemId = null;
-function openRegularDetail(itemId) {
+function openRegularDetail(itemId, notificationDueDate = null) {
   activeRegularDetailItemId = itemId;
   const item = state.regular.find(row => row.id === itemId && row.kind === 'payment');
   if (!item) return;
   const paidEvent = currentMonthPaidPaymentEvent(item);
   const nextDate = nextPaymentDate(item);
-  const dueDate = item.date ? (paidEvent?.dueDate || nextDate || item.date) : null;
+  const dueDate = item.date ? (notificationDueDate || paidEvent?.dueDate || nextDate || item.date) : null;
   const eventDueDate = dueDate || (paidEvent?.dueDate || undatedPaymentMarkerDate());
   const event = paymentEventFor(item.id, eventDueDate);
-  const isPaid = Boolean(paidEvent && (!dueDate || paidEvent.dueDate === dueDate));
+  const isPaid = notificationDueDate ? Boolean(event?.paidAt) : Boolean(paidEvent && (!dueDate || paidEvent.dueDate === dueDate));
+  $('#regularDetailNotificationBanner').classList.toggle('hidden', !notificationDueDate);
+  $('#regularDetailNotificationBannerText').textContent = notificationDueDate
+    ? 'Otvorené z upozornenia · splatnosť ' + formatDate(notificationDueDate)
+    : '';
+  $('#regularDetailSnoozeBtn').classList.toggle('hidden', !item.notify || isPaid);
   activePaymentReminder = { itemId, dueDate: eventDueDate };
   $('#regularDetailName').textContent = item.name;
   $('#regularDetailAmount').textContent = money(item.amount);
@@ -1353,6 +1357,10 @@ function openRegularDetail(itemId) {
   $('.nav-btn[data-page="regular"]').classList.add('active');
 }
 $('#regularDetailBack').onclick = () => openPage('regular', true);
+$('#regularDetailSnoozeBtn').onclick = () => {
+  if (!activePaymentReminder) return;
+  openPaymentReminder(activePaymentReminder.itemId, activePaymentReminder.dueDate);
+};
 $('#regularDetailEditBtn').onclick = () => {
   const itemId = activeRegularDetailItemId;
   openPage('regular');

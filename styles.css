@@ -4860,3 +4860,31 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #regularDialog #regularNotifyStatus>#regularNotifyStatusText{font-size:10px!important}
   #regularDialog #regularNotifyStatus .regular-notification-edit{font-size:10px!important}
 }
+
+
+/* Context shown when a recurring payment is opened from a push notification. */
+#regularDetailPage .regular-detail-notification-banner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 16px;
+  padding:12px 14px;
+  border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));
+  border-radius:14px;
+  background:color-mix(in srgb,var(--green) 10%,var(--card));
+  color:var(--ink);
+  font-size:12px;
+  font-weight:650;
+  line-height:1.4;
+}
+#regularDetailPage .regular-detail-notification-banner-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--green) 16%,var(--card));
+  color:var(--green);
+  font-size:17px;
+}

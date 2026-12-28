@@ -117,6 +117,10 @@
     <button type="button" class="regular-detail-back" id="regularDetailBack" aria-label="Späť na pravidelné platby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <strong>Pravidelná platba</strong>
   </div>
+  <div id="regularDetailNotificationBanner" class="regular-detail-notification-banner hidden" role="status">
+    <span class="regular-detail-notification-banner-icon" aria-hidden="true">♧</span>
+    <span id="regularDetailNotificationBannerText"></span>
+  </div>
   <div class="regular-detail-title">
     <h2 id="regularDetailName"></h2>
     <span id="regularDetailStatus" class="payment-status-pill"></span>
@@ -128,6 +132,7 @@
     <div><span class="detail-info-icon" aria-hidden="true">✓</span><span>Stav</span><strong id="regularDetailStatusText"></strong></div>
   </section>
   <button type="button" class="primary-btn regular-detail-action" id="regularDetailPaidBtn">Označiť ako zaplatené</button>
+  <button type="button" class="outline-btn regular-detail-action hidden" id="regularDetailSnoozeBtn">Odložiť upozornenie</button>
   <button type="button" class="outline-btn regular-detail-action" id="regularDetailEditBtn">✎ &nbsp; Upraviť platbu</button>
   <section class="regular-detail-section regular-detail-notification">
     <div class="regular-detail-section-head"><strong class="regular-detail-section-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Upozornenie</span></strong><span id="regularDetailNotifyState"></span></div>

@@ -74,6 +74,13 @@ export function installSupabaseMock(page, { session = null, loginError = null, r
             async signOut() { return { error: null }; }
           },
           from(table) { return query(table); },
+          functions: {
+            async invoke(name, { body } = {}) {
+              return body?.action === 'public-key'
+                ? { data: { publicKey: 'test-public-key' }, error: null }
+                : { data: {}, error: null };
+            }
+          },
           async rpc() { return { data: null, error: null }; },
           channel() {
             const channel = { on() { return channel; }, subscribe() { return channel; } };
