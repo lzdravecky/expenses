@@ -37,6 +37,7 @@ async function deliverReminderToSubscriptions({
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { paymentDueDate, paymentNotificationSchedule } from "./reminder-schedule.mjs";
+import { paymentPushReservationCutoff } from "./payment-push-reservation.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,10 +73,23 @@ async function deliverPaymentNotification({
   for (const member of members) {
     const subscriptions = subscriptionsByUser.get(member.user_id) || [];
     if (!subscriptions.length) continue;
-    const { error: reserveError } = await admin.from("regular_payment_push_log").insert({
+    const reservation = {
       regular_item_id: payment.id, user_id: member.user_id, due_date: dueDate, attempt_no: attemptNo
+    };
+    const reservedAt = new Date().toISOString();
+    const { error: reserveError } = await admin.from("regular_payment_push_log").insert({
+      ...reservation, status: "sending", reserved_at: reservedAt, sent_at: null
     });
-    if (reserveError) continue;
+    if (reserveError) {
+      // A crashed invocation must not permanently suppress this notification.
+      // Successful sends remain immutable idempotency records.
+      const staleBefore = paymentPushReservationCutoff(Date.now());
+      const { data: reclaimed } = await admin.from("regular_payment_push_log")
+        .update({ status: "sending", reserved_at: reservedAt, sent_at: null })
+        .match(reservation).eq("status", "sending").lt("reserved_at", staleBefore)
+        .select("id").maybeSingle();
+      if (!reclaimed) continue;
+    }
     let userSent = 0;
     for (const subscription of subscriptions) {
       try {
@@ -99,8 +113,14 @@ async function deliverPaymentNotification({
     }
     if (userSent === 0) {
       await admin.from("regular_payment_push_log").delete()
-        .eq("regular_item_id", payment.id).eq("user_id", member.user_id)
-        .eq("due_date", dueDate).eq("attempt_no", attemptNo);
+        .match(reservation).eq("status", "sending");
+    } else {
+      const { error: markSentError } = await admin.from("regular_payment_push_log")
+        .update({ status: "sent", sent_at: new Date().toISOString() })
+        .match(reservation).eq("status", "sending");
+      if (markSentError) console.error("Could not finalize payment push log", {
+        paymentId: payment.id, dueDate, userId: member.user_id, message: markSentError.message
+      });
     }
     sent += userSent;
   }
