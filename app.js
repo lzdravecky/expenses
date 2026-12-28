@@ -1460,9 +1460,11 @@ function renderTotalBreakdown() {
   ];
   $('#totalBreakdown').innerHTML = groups.map(group => {
     const content = `<span class="total-breakdown-icon">${icons[group.page]}</span><span class="total-breakdown-copy"><strong>${group.label}</strong><small>${group.detail}</small></span><strong class="total-breakdown-amount">${money(group.amount)}</strong>`;
-    // Automatic allocation summary is informational only; none of its rows navigate.
-    return `<div class="total-breakdown-item total-breakdown-static" aria-label="${group.label}: ${money(group.amount)}">${content}</div>`;
+    return `<button type="button" class="total-breakdown-item total-breakdown-link" data-total-breakdown-page="${group.page}" aria-label="Otvoriť sekciu ${group.label}: ${money(group.amount)}">${content}</button>`;
   }).join('');
+  $('#totalBreakdown [data-total-breakdown-page]').forEach(button => {
+    button.addEventListener('click', () => openPage(button.dataset.totalBreakdownPage, true));
+  });
 }
 function openPage(page, scrollToTop = false) {
   $$('.nav-btn').forEach(item => item.classList.toggle('active', item.dataset.page === page));
