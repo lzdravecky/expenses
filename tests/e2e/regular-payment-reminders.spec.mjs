@@ -118,7 +118,9 @@ test('a paid occurrence does not mark the next monthly payment as paid', async (
   await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
   await page.locator('.nav-btn[data-page="regular"]:visible').click();
   await expect(page.locator('#regularList .regular-payment-main')).toContainText('30.12.2026');
-  await expect(page.locator('#regularList .regular-payment-main')).toContainText('Zaplatené');
+  const paidRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
+  await expect(paidRow.locator('.regular-payment-meta .payment-status-pill')).toHaveText('Zaplatené');
+  await expect(paidRow.locator('.payment-paid-inline')).toHaveCount(0);
 });
 
 
