@@ -1529,11 +1529,13 @@ function esc(value) {
 }
 function showDialog(selector) {
   const dialog = $(selector);
-  if (selector === '#regularDialog') {
+  if (['#regularDialog', '#reminderDialog', '#savingDialog'].includes(selector)) {
+    // Keep the dialog itself focused on open so mobile browsers do not
+    // automatically focus the first input and raise the on-screen keyboard.
     const form = dialog.querySelector('form');
-    form.inert = true;
+    if (form) form.inert = true;
     dialog.showModal();
-    form.inert = false;
+    if (form) form.inert = false;
     dialog.focus({ preventScroll: true });
     return;
   }
