@@ -35,11 +35,11 @@ self.addEventListener("notificationclick", event => {
       const clientUrl = new URL(client.url);
       if (clientUrl.origin === self.location.origin && clientUrl.pathname.startsWith(new URL(APP_SCOPE_URL).pathname)) {
         try {
-          await client.navigate(targetUrl);
+          const navigatedClient = await client.navigate(targetUrl);
+          if (navigatedClient) return navigatedClient.focus();
         } catch {
-          // Focusing the existing Expenses tab is still preferable to opening the domain root.
+          // Fall through to openWindow so the notification's deep link is not lost.
         }
-        return client.focus();
       }
     }
     return self.clients.openWindow(targetUrl);
