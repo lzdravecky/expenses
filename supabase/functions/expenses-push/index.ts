@@ -36,7 +36,7 @@ async function deliverReminderToSubscriptions({
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { paymentDueDate, paymentNotificationSchedule } from "../../../reminder-schedule.mjs";
+import { paymentDueDate, paymentNotificationSchedule } from "./reminder-schedule.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
