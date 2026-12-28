@@ -4959,3 +4959,19 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   #regularDialog .regular-notification-control{padding:0 11px 7px!important}
   #regularDialog .regular-notification-toggle-row{min-height:42px!important}
 }
+
+
+/* Three clear actions in the reminder permission prompt. */
+#pushPromptDialog .push-prompt-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+#pushPromptDialog #pushPromptEnableBtn{
+  grid-column:1 / -1;
+}
+#pushPromptDialog .push-prompt-actions button{
+  min-width:0;
+  padding:10px 12px;
+  font-size:12px;
+}
