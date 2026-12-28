@@ -63,7 +63,7 @@ test('notification click sends the payment deep link to an active app and focuse
   const { event, calls } = createNotificationClickHarness({ appAcceptsMessage: true });
 
   assert.equal(await event.promise, 'focused-existing');
-  assert.deepEqual(calls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'close',
     ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
     'focus-existing'
@@ -74,7 +74,7 @@ test('notification click falls back to navigation when the active app cannot acc
   const { event, calls } = createNotificationClickHarness({ appAcceptsMessage: false });
 
   assert.equal(await event.promise, 'focused-detail');
-  assert.deepEqual(calls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'close',
     ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
     ['navigate', detailUrl],
@@ -91,7 +91,7 @@ test('notification click opens the deep link when existing-window navigation fai
   });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'close',
     ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
     'navigate-failed',
@@ -108,7 +108,7 @@ test('notification click opens the deep link when navigation returns no client',
   });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'close',
     ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
     'navigate-no-client',
@@ -120,5 +120,5 @@ test('notification click opens the deep link when no app window is available', a
   const { event, calls } = createNotificationClickHarness({ clients: false });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, ['close', ['openWindow', detailUrl]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['close', ['openWindow', detailUrl]]);
 });
