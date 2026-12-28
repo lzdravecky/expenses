@@ -56,7 +56,7 @@ test('recurring payment rows open a detail page with payment and reminder action
     regularItems: [{
       id: 'payment-1', name: 'Netflix', amount: 9.49, frequency: 'Mesačne',
       date: '2026-12-30', kind: 'payment', include: true, note: '',
-      notify: true, notify_date: null, notify_time: '09:00'
+      notify: true, notify_date: '2026-12-28', notify_time: '17:39'
     }]
   });
   await page.goto('/');
@@ -69,6 +69,7 @@ test('recurring payment rows open a detail page with payment and reminder action
   await expect(page.locator('#regularDetailAmount')).toHaveText(/9,49/);
   await expect(page.locator('#regularDetailDue')).toHaveText('30.12.2026');
   await expect(page.locator('#regularDetailNotifyState')).toHaveText('Zapnuté');
+  await expect(page.locator('#regularDetailNotifyDescription')).toHaveText('Upozornenie 28.12.2026 o 17:39.');
   await page.locator('#regularDetailBack').click();
   const paymentRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   const paymentAlignment = await paymentRow.evaluate(element => {
