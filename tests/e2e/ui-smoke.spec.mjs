@@ -52,7 +52,7 @@ test('calendar navigates between months and writes a selected date to its input'
   await expect(page.locator('#calendarDialog')).not.toBeVisible();
   await expect(page.locator('#expenseDate')).not.toHaveValue('');
 
-  await page.locator('#expenseDialog [data-close]').first().click();
+  await page.locator('#expenseDialog .modal-foot [data-close]').click();
   await expect(page.locator('#expenseDialog')).not.toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -72,7 +72,7 @@ test('main module dialogs open and close without browser errors', async ({ page 
     await page.locator(item.navigate).click();
     await page.locator(item.open).click();
     await expect(page.locator(item.dialog)).toBeVisible();
-    await page.locator(item.dialog + ' [data-close]').first().click();
+    await page.locator(item.dialog + ' .modal-foot [data-close]').click();
     await expect(page.locator(item.dialog)).not.toBeVisible();
   }
 
