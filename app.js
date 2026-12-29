@@ -1993,7 +1993,7 @@ $('#reminderForm').onsubmit = async event => {
     note: $('#reminderNote').value.trim(),
     frequency: $('#reminderFrequency').value,
     notifyRepeat: $('#reminderNotifyRepeat').checked,
-    notifyDate: $('#reminderNotifyDate').dataset.date || ''
+    notifyDate: $('#reminderNotifyDate').dataset.date || '',
     notifyTime: $('#reminderNotifyDate').dataset.time || '09:00'
   };
   if ($('#reminderNotify').checked && draft.notifyDate) {
@@ -2193,6 +2193,7 @@ $('#regularForm').onsubmit = async event => {
     notify: $('#regularNotify').checked,
     notifyDay: Number($('#regularNotifyDay').value || 10),
     notifyDaysBefore: Number($('#regularNotifyDaysBefore').value || 0),
+    notifyRepeat: $('#regularNotifyRepeat').checked,
     notifyTime: $('#regularNotifyTime').value || '09:00'
   };
   if (draft.notify) {
