@@ -5107,3 +5107,41 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
 #regularDialog .repeat-notification-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%;margin-bottom:0!important;cursor:pointer}
 #regularDialog .repeat-notification-control{flex:0 0 44px!important;width:44px!important;height:26px!important}
 #regularDialog .repeat-notification-control input{display:block!important;appearance:none!important;-webkit-appearance:none!important;padding:0!important;border:0!important;background:transparent!important;pointer-events:auto!important}
+
+
+/* Reuse the exact shared notification switch for repeat settings in both dialogs. */
+#regularDialog .repeat-notification-row.notification-switch-control,
+#reminderDialog .repeat-notification-row.notification-switch-control{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:48px!important;
+  margin:10px 0 0!important;
+  padding:10px 2px 0!important;
+  border-top:1px solid var(--line)!important;
+  cursor:pointer!important;
+}
+#regularDialog .repeat-notification-row.notification-switch-control>span:first-child,
+#reminderDialog .repeat-notification-row.notification-switch-control>span:first-child{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+}
+#regularDialog .repeat-notification-row.notification-switch-control>.notification-switch-track,
+#reminderDialog .repeat-notification-row.notification-switch-control>.notification-switch-track{
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:23px!important;
+  min-height:23px!important;
+}
+#regularDialog .repeat-notification-hint,
+#reminderDialog .repeat-notification-hint{
+  margin:4px 0 2px!important;
+  line-height:1.4!important;
+}
