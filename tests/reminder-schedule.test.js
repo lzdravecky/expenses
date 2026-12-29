@@ -128,3 +128,11 @@ test('one-time reminder notification does not recur', () => {
     notifyDate: '2026-06-15', frequency: 'Jednorazovo', today: '2028-06-16'
   }), '2026-06-15');
 });
+
+test('one-time undated payment notification is not rescheduled after its selected day', () => {
+  const schedule = paymentNotificationSchedule({
+    date: null, frequency: 'Mesačne', notifyDate: '2000-01-10',
+    notifyRepeat: false, today: '2027-01-11'
+  });
+  assert.deepEqual(schedule, { dueDate: null, notificationDate: null });
+});
