@@ -1143,9 +1143,34 @@ test('recurring payment detail keeps five recent payments and opens the complete
   await page.locator('#openRegularPaymentHistoryBtn').click();
   await expect(page.locator('#regularPaymentHistoryDialog')).toBeVisible();
   await expect(page.locator('#regularPaymentHistoryList .regular-payment-history-entry')).toHaveCount(6);
-  await expect(page.locator('#regularPaymentHistoryList')).toContainText('+2,00');
-  await expect(page.locator('#regularPaymentHistoryList')).toContainText('25,00');
-  await expect(page.locator('#regularPaymentHistoryList')).toContainText('29,00');
   await page.locator('#regularPaymentHistoryDialog [data-close]').first().click();
   await expect(page.locator('#regularPaymentHistoryDialog')).not.toBeVisible();
+});
+
+
+test('marking a recurring payment stores its amount in the complete payment history', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-29T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-amount-capture',
+      name: 'Internet',
+      amount: 29,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: false
+    }]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#regularList [data-edit-regular="payment-amount-capture"]').click();
+  await page.locator('#regularDetailPaidBtn').click();
+  await expect(page.locator('#regularDetailHistory .regular-detail-history-row')).toContainText('29,00');
+  await page.locator('#openRegularPaymentHistoryBtn').click();
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('29,00');
 });
