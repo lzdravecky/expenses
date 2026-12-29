@@ -36,7 +36,7 @@ async function deliverReminderToSubscriptions({
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { paymentDueDate, paymentNotificationSchedule } from "./reminder-schedule.mjs";
+import { paymentDueDate, paymentNotificationSchedule, reminderNotificationDate } from "./reminder-schedule.mjs";
 import { paymentPushReservationCutoff, paymentPushScheduleKey } from "./payment-push-reservation.mjs";
 
 const corsHeaders = {
@@ -206,12 +206,15 @@ Deno.serve(async (req: Request) => {
       const currentTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
       const nowIso = now.toISOString();
       const { data: reminders, error: remindersError } = await admin.from("regular_items")
-        .select("id,household_id,name,note,date,notify_date,notify_time")
+        .select("id,household_id,name,note,date,frequency,notify_date,notify_time,notify_repeat")
         .eq("kind", "reminder").eq("notify", true);
       if (remindersError) return json({ error: remindersError.message }, 500);
       let sent = 0;
       for (const reminder of reminders || []) {
-        if ((reminder.notify_date || reminder.date) !== today || (reminder.notify_time || "09:00") > currentTime) continue;
+        const scheduledReminderDate = reminder.notify_repeat
+          ? reminderNotificationDate({ notifyDate: reminder.notify_date || reminder.date, frequency: reminder.frequency, today })
+          : (reminder.notify_date || reminder.date);
+        if (scheduledReminderDate !== today || (reminder.notify_time || "09:00") > currentTime) continue;
         const { data: members, error: membersError } = await admin.from("household_members").select("user_id").eq("household_id", reminder.household_id);
         if (membersError) continue;
         for (const member of members || []) {
@@ -241,7 +244,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: payments, error: paymentsError } = await admin.from("regular_items")
-        .select("id,household_id,name,amount,frequency,date,notify_date,notify_time,notify_days_before")
+        .select("id,household_id,name,amount,frequency,date,notify_date,notify_time,notify_days_before,notify_repeat")
         .eq("kind", "payment").eq("notify", true);
       if (paymentsError) return json({ error: paymentsError.message }, 500);
       const paymentById = new Map((payments || []).map(payment => [payment.id, payment]));
@@ -271,7 +274,7 @@ Deno.serve(async (req: Request) => {
       for (const payment of payments || []) {
         const { dueDate, notificationDate } = paymentNotificationSchedule({
           date: payment.date, frequency: payment.frequency, notifyDate: payment.notify_date,
-          notifyDaysBefore: payment.notify_days_before, today
+          notifyDaysBefore: payment.notify_days_before, notifyRepeat: payment.notify_repeat !== false, today
         });
         if (!dueDate || notificationDate !== today || (payment.notify_time || "09:00") > currentTime) continue;
         const { data: event } = await admin.from("regular_payment_events").select("paid_at,snoozed_until,snooze_count")
