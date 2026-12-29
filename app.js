@@ -542,7 +542,7 @@ async function reloadHouseholdFromDatabase() {
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
     expenses: data.expenses.map(row => ({ id: row.id, date: row.date, createdAt: row.created_at, createdBy: row.created_by, description: row.description, amount: Number(row.amount), categoryId: row.category_id, creditCard: row.credit_card })),
     regular: data.regular_items.map(row => ({ id: row.id, name: row.name, amount: Number(row.amount), frequency: row.frequency, date: row.date, kind: row.kind, include: row.include, note: row.note, notify: row.notify, notifyDate: row.notify_date, notifyTime: row.notify_time || '09:00', notifyDaysBefore: Number(row.notify_days_before) || 0, notifyRepeat: Boolean(row.notify_repeat) })),
-    paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by })),
+    paymentEvents: data.regular_payment_events.map(row => ({ id: row.id, regularItemId: row.regular_item_id, dueDate: row.due_date, snoozedUntil: row.snoozed_until, snoozeCount: Number(row.snooze_count || 0), paidAt: row.paid_at, paidBy: row.paid_by, paidAmount: row.paid_amount == null ? null : Number(row.paid_amount) })),
     savings: data.savings.map(row => ({ id: row.id, name: row.name, balance: Number(row.balance), monthly: Number(row.monthly), contributions: data.saving_contributions.filter(item => item.saving_id === row.id).map(item => ({ id: item.id, month: item.month.slice(0, 7), amount: Number(item.amount), type: item.entry_type || 'contribution', createdAt: item.created_at || null, note: item.note || '', relatedSavingId: item.related_saving_id || null })) })),
     incomes: [],
     incomeMonths: Object.fromEntries((incomeMonths || []).map(row => [row.month.slice(0, 7), { items: Array.isArray(row.items) ? row.items : [], confirmed: Boolean(row.confirmed) }])),
@@ -1356,11 +1356,42 @@ function openRegularDetail(itemId, notificationDueDate = null) {
     .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
     .slice(0, 5);
   $('#regularDetailHistory').innerHTML = history.length
-    ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${money(item.amount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
+    ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${row.paidAmount == null ? '—' : money(row.paidAmount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
     : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
+  $('#openRegularPaymentHistoryBtn').classList.toggle('hidden', !state.paymentEvents.some(row => row.regularItemId === itemId && Boolean(row.paidAt)));
   openPage('regularDetail', true);
   $('.nav-btn[data-page="regular"]').classList.add('active');
 }
+function openRegularPaymentHistory() {
+  const item = state.regular.find(row => row.id === activeRegularDetailItemId && row.kind === 'payment');
+  if (!item) return;
+  const history = state.paymentEvents
+    .filter(row => row.regularItemId === item.id && Boolean(row.paidAt))
+    .sort((a, b) => b.paidAt.localeCompare(a.paidAt) || b.dueDate.localeCompare(a.dueDate));
+  $('#regularPaymentHistoryTitle').textContent = 'História – ' + item.name;
+  let previousAmount = null;
+  const chronological = [...history].reverse();
+  const previousById = new Map();
+  chronological.forEach(row => {
+    previousById.set(row.id, previousAmount);
+    previousAmount = row.paidAmount == null ? null : row.paidAmount;
+  });
+  $('#regularPaymentHistoryList').innerHTML = history.length
+    ? history.map(row => {
+        const amount = row.paidAmount == null ? null : Number(row.paidAmount);
+        const previous = previousById.get(row.id);
+        const difference = amount != null && previous != null ? amount - previous : null;
+        const change = difference == null
+          ? '<span class="regular-payment-history-change is-muted">Bez porovnania</span>'
+          : difference === 0
+            ? '<span class="regular-payment-history-change">Bez zmeny</span>'
+            : '<span class="regular-payment-history-change ' + (difference > 0 ? 'is-increase' : 'is-decrease') + '">' + (difference > 0 ? '+' : '−') + money(Math.abs(difference)) + '</span>';
+        return '<article class="regular-payment-history-entry"><div class="regular-payment-history-entry-top"><strong>' + formatDate(row.dueDate) + '</strong><span>' + (amount == null ? 'Suma nezaznamenaná' : money(amount)) + '</span></div><div class="regular-payment-history-entry-bottom"><span>Úhrada ' + formatDate((row.paidAt || '').slice(0, 10)) + '</span>' + change + '</div></article>';
+      }).join('')
+    : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
+  $('#regularPaymentHistoryDialog').showModal();
+}
+$('#openRegularPaymentHistoryBtn').onclick = openRegularPaymentHistory;
 $('#regularDetailBack').onclick = () => openPage('regular', true);
 $('#regularDetailSnoozeBtn').onclick = () => {
   if (!activePaymentReminder) return;
@@ -1677,12 +1708,14 @@ async function savePaymentEvent(patch) {
   const payload = {
     household_id: householdId, regular_item_id: itemId, due_date: dueDate,
     snooze_count: Number(existing?.snoozeCount || 0), snoozed_until: existing?.snoozedUntil || null,
-    paid_at: existing?.paidAt || null, paid_by: existing?.paidBy || null, updated_by: currentUser.id, ...patch
+    paid_at: existing?.paidAt || null, paid_by: existing?.paidBy || null,
+    paid_amount: patch.paid_at === null ? null : (patch.paid_at ? Number(state.regular.find(row => row.id === itemId)?.amount) : (existing?.paidAmount ?? null)),
+    updated_by: currentUser.id, ...patch
   };
   const { data, error } = await supabase.from('regular_payment_events')
     .upsert(payload, { onConflict: 'regular_item_id,due_date' }).select('*').single();
   if (error) throw error;
-  const mapped = { id: data.id, regularItemId: data.regular_item_id, dueDate: data.due_date, snoozedUntil: data.snoozed_until, snoozeCount: Number(data.snooze_count || 0), paidAt: data.paid_at, paidBy: data.paid_by };
+  const mapped = { id: data.id, regularItemId: data.regular_item_id, dueDate: data.due_date, snoozedUntil: data.snoozed_until, snoozeCount: Number(data.snooze_count || 0), paidAt: data.paid_at, paidBy: data.paid_by, paidAmount: data.paid_amount == null ? null : Number(data.paid_amount) };
   state.paymentEvents = state.paymentEvents.filter(row => !(row.regularItemId === itemId && row.dueDate === dueDate)).concat(mapped);
   render();
 }
