@@ -33,9 +33,11 @@ function monthlyNotificationDate(notifyDate, today) {
 function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBefore = 0, notifyRepeat = true, today }) {
   if (!today) return { dueDate: null, notificationDate: null };
   if (!date) {
+    const notificationDate = monthlyNotificationDate(notifyDate, today);
+    if (!notifyRepeat && notificationDate < today) return { dueDate: null, notificationDate: null };
     return {
-      dueDate: `${today.slice(0, 7)}-01`,
-      notificationDate: monthlyNotificationDate(notifyDate, today)
+      dueDate: notificationDate ? `${today.slice(0, 7)}-01` : null,
+      notificationDate
     };
   }
   const dueDate = !notifyRepeat && date && frequency !== 'Jednorazovo'
