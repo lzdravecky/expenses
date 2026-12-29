@@ -123,8 +123,11 @@ let pendingNotificationDeepLink = null;
 navigator.serviceWorker?.addEventListener('message', event => {
   if (event.data?.type !== 'EXPENSES_OPEN_NOTIFICATION' || typeof event.data.url !== 'string') return;
   pendingNotificationDeepLink = event.data.url;
-  processNotificationDeepLink(pendingNotificationDeepLink);
-  event.ports?.[0]?.postMessage({ accepted: true });
+  const opened = processNotificationDeepLink(pendingNotificationDeepLink);
+  // Acknowledge only after the target detail was actually opened. If data is
+  // not ready or the target cannot be found, let the service worker navigate
+  // to the deep link so the app can retry after a full initialization.
+  event.ports?.[0]?.postMessage({ accepted: opened === true });
 });
 
 function showAppLoading(message = 'Načítavam tvoju domácnosť') {
