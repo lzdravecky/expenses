@@ -46,4 +46,26 @@ function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBe
   };
 }
 
-export { addDaysToDate, paymentDueDate, monthlyNotificationDate, paymentNotificationSchedule };
+
+function reminderNotificationDate({ notifyDate, frequency, today }) {
+  if (!notifyDate || !today) return null;
+  if (!frequency || frequency === 'Jednorazovo') return notifyDate;
+  const step = frequency === 'Mesačne' ? 1
+    : frequency === 'Štvrťročne' ? 3
+    : frequency === 'Ročne' ? 12
+    : frequency === 'Každé 2 roky' ? 24
+    : frequency === 'Každé 3 roky' ? 36
+    : frequency === 'Každých 5 rokov' ? 60 : 12;
+  const [year, month, day] = notifyDate.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  let candidate = new Date(Date.UTC(year, month - 1, day));
+  const iso = value => value.getUTCFullYear() + '-' + String(value.getUTCMonth() + 1).padStart(2, '0') + '-' + String(value.getUTCDate()).padStart(2, '0');
+  while (iso(candidate) < today) {
+    const target = new Date(Date.UTC(candidate.getUTCFullYear(), candidate.getUTCMonth() + step, 1));
+    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    candidate = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(day, lastDay)));
+  }
+  return iso(candidate);
+}
+
+export { addDaysToDate, paymentDueDate, monthlyNotificationDate, paymentNotificationSchedule, reminderNotificationDate };
