@@ -1107,3 +1107,46 @@ test('same-day recurring payment reminder keeps the due-date wording', async ({ 
 
   await expect(page.locator('#regularDetailNotifyDescription')).toHaveText('Upozornenie v deň splatnosti o 17:39.');
 });
+
+
+test('recurring payment detail keeps five recent payments and opens the complete amount history', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-29T12:00:00') });
+  await installSupabaseMock(page, {
+    session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
+    regularItems: [{
+      id: 'payment-history',
+      name: 'Internet',
+      amount: 29,
+      frequency: 'Mesačne',
+      date: '2026-12-30',
+      kind: 'payment',
+      include: true,
+      note: '',
+      notify: false
+    }],
+    paymentEvents: [
+      { id: 'history-1', regular_item_id: 'payment-history', due_date: '2026-07-30', paid_at: '2026-07-30T10:00:00.000Z', paid_amount: 25 },
+      { id: 'history-2', regular_item_id: 'payment-history', due_date: '2026-08-30', paid_at: '2026-08-30T10:00:00.000Z', paid_amount: 25 },
+      { id: 'history-3', regular_item_id: 'payment-history', due_date: '2026-09-30', paid_at: '2026-09-30T10:00:00.000Z', paid_amount: 26 },
+      { id: 'history-4', regular_item_id: 'payment-history', due_date: '2026-10-30', paid_at: '2026-10-30T10:00:00.000Z', paid_amount: 27 },
+      { id: 'history-5', regular_item_id: 'payment-history', due_date: '2026-11-30', paid_at: '2026-11-30T10:00:00.000Z', paid_amount: 29 },
+      { id: 'history-6', regular_item_id: 'payment-history', due_date: '2026-12-30', paid_at: '2026-12-29T10:00:00.000Z', paid_amount: 29 }
+    ]
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible({ timeout: 10000 });
+  await page.locator('.nav-btn[data-page="regular"]:visible').click();
+  await page.locator('#regularList [data-edit-regular="payment-history"]').click();
+
+  await expect(page.locator('#regularDetailHistory .regular-detail-history-row')).toHaveCount(5);
+  await expect(page.locator('#regularDetailHistory')).toContainText('29,00');
+  await page.locator('#openRegularPaymentHistoryBtn').click();
+  await expect(page.locator('#regularPaymentHistoryDialog')).toBeVisible();
+  await expect(page.locator('#regularPaymentHistoryList .regular-payment-history-entry')).toHaveCount(6);
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('+2,00');
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('25,00');
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('29,00');
+  await page.locator('#regularPaymentHistoryDialog [data-close]').first().click();
+  await expect(page.locator('#regularPaymentHistoryDialog')).not.toBeVisible();
+});
