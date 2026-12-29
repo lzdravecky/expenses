@@ -5092,4 +5092,13 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   transform:none !important;
 }
 
-.repeat-notification-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px 0;border-top:1px solid var(--line);font-size:13px;font-weight:650;color:var(--ink)}.repeat-notification-row input{position:absolute;opacity:0;width:1px;height:1px}.repeat-notification-switch{position:relative;display:block;flex:0 0 38px;width:38px;height:22px;border-radius:20px;background:#87918b;transition:background .18s}.repeat-notification-switch:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s}.repeat-notification-row input:checked+.repeat-notification-switch{background:var(--green)}.repeat-notification-row input:checked+.repeat-notification-switch:after{transform:translateX(16px)}.repeat-notification-hint{margin:0 0 2px 28px;color:var(--muted);font-size:12px;line-height:1.4}
+.repeat-notification-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;margin:10px 0 0;padding:10px 2px 0;border-top:1px solid var(--line);font-size:13px;font-weight:650;line-height:1.35;color:var(--ink);cursor:pointer}
+.repeat-notification-control{position:relative;display:inline-flex;flex:0 0 44px;align-items:center;width:44px;height:26px}
+.repeat-notification-control input{position:absolute!important;inset:0;z-index:2;width:44px!important;height:26px!important;margin:0!important;opacity:0;cursor:pointer}
+.repeat-notification-switch{position:relative;display:block;box-sizing:border-box;width:44px;height:26px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,var(--card));transition:background .18s ease,border-color .18s ease;pointer-events:none}
+.repeat-notification-switch:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .18s ease}
+.repeat-notification-control input:checked+.repeat-notification-switch{border-color:var(--green);background:var(--green)}
+.repeat-notification-control input:checked+.repeat-notification-switch:after{transform:translateX(18px)}
+.repeat-notification-control input:focus-visible+.repeat-notification-switch{outline:3px solid color-mix(in srgb,var(--green) 35%,transparent);outline-offset:3px}
+.repeat-notification-control input:disabled+.repeat-notification-switch{opacity:.45}
+.repeat-notification-hint{margin:4px 0 2px;color:var(--muted);font-size:12px;line-height:1.4}
