@@ -1231,6 +1231,10 @@ function renderTransactions() {
   $('.table-head').classList.toggle('hidden', transactions.length === 0);
 }
 
+function paymentEventAmount(event) {
+  const amount = event?.paidAmount ?? event?.paid_amount;
+  return amount == null ? null : Number(amount);
+}
 function paymentEventFor(itemId, dueDate) {
   return state.paymentEvents.find(event => event.regularItemId === itemId && event.dueDate === dueDate) || null;
 }
@@ -1356,7 +1360,7 @@ function openRegularDetail(itemId, notificationDueDate = null) {
     .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
     .slice(0, 5);
   $('#regularDetailHistory').innerHTML = history.length
-    ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${row.paidAmount == null ? '—' : money(row.paidAmount)}</strong><span class="history-paid-check">✓</span></div>`).join('')
+    ? history.map(row => `<div class="regular-detail-history-row"><span>${formatDate(row.dueDate)}</span><strong>${paymentEventAmount(row) == null ? '—' : money(paymentEventAmount(row))}</strong><span class="history-paid-check">✓</span></div>`).join('')
     : '<p class="hint">Zatiaľ tu nie sú zaznamenané žiadne úhrady.</p>';
   $('#openRegularPaymentHistoryBtn').classList.toggle('hidden', !state.paymentEvents.some(row => row.regularItemId === itemId && Boolean(row.paidAt)));
   openPage('regularDetail', true);
@@ -1378,7 +1382,7 @@ function openRegularPaymentHistory() {
   });
   $('#regularPaymentHistoryList').innerHTML = history.length
     ? history.map(row => {
-        const amount = row.paidAmount == null ? null : Number(row.paidAmount);
+        const amount = paymentEventAmount(row);
         const previous = previousById.get(row.id);
         const difference = amount != null && previous != null ? amount - previous : null;
         const change = difference == null
