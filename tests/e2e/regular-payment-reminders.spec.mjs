@@ -313,7 +313,7 @@ test('recurring payment and reminder dialogs use the same compact notification s
 
   // The recurring switches must be clickable across their full visible track.
   const paymentRepeat = page.locator('#regularNotifyRepeat');
-  const paymentRepeatTrack = page.locator('#regularNotifyRepeat + .repeat-notification-switch');
+  const paymentRepeatTrack = page.locator('.repeat-notification-row[for="regularNotifyRepeat"]');
   await expect(paymentRepeatTrack).toBeVisible();
   await paymentRepeatTrack.click();
   await expect(paymentRepeat).toBeChecked();
@@ -324,7 +324,7 @@ test('recurring payment and reminder dialogs use the same compact notification s
   await page.locator('.nav-btn[data-page="reminders"]:visible').click();
   await page.locator('#addReminderBtn').click();
   const reminderRepeat = page.locator('#reminderNotifyRepeat');
-  const reminderRepeatTrack = page.locator('#reminderNotifyRepeat + .repeat-notification-switch');
+  const reminderRepeatTrack = page.locator('.repeat-notification-row[for="reminderNotifyRepeat"]');
   await expect(reminderRepeatTrack).toBeVisible();
   await reminderRepeatTrack.click();
   await expect(reminderRepeat).toBeChecked();
