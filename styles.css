@@ -5145,3 +5145,20 @@ html[data-theme="light"] #reminderList .reminder-card .reminder-meta>.payment-st
   margin:4px 0 2px!important;
   line-height:1.4!important;
 }
+
+/* Complete recurring-payment history */
+#regularDetailPage .regular-payment-history-open{width:100%;margin-top:12px}
+.regular-payment-history-dialog{max-height:min(82vh,760px);overflow:auto}
+.regular-payment-history-dialog .modal-report{padding:22px}
+.regular-payment-history-intro{margin:-8px 0 16px;color:var(--muted);font-size:12px;line-height:1.5}
+.regular-payment-history-list{display:grid;gap:0;max-height:52vh;overflow-y:auto}
+.regular-payment-history-entry{padding:12px 0;border-top:1px solid var(--line)}
+.regular-payment-history-entry-top,.regular-payment-history-entry-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.regular-payment-history-entry-top{font-size:13px}
+.regular-payment-history-entry-top>span{font-size:14px;font-weight:750}
+.regular-payment-history-entry-bottom{margin-top:5px;color:var(--muted);font-size:11px}
+.regular-payment-history-change{font-weight:750;color:var(--muted)}
+.regular-payment-history-change.is-increase{color:#bd6a35}
+.regular-payment-history-change.is-decrease{color:var(--green)}
+.regular-payment-history-change.is-muted{font-weight:500}
+@media(max-width:520px){.regular-payment-history-dialog{width:calc(100% - 24px)}.regular-payment-history-dialog .modal-report{padding:18px}}
