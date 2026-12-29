@@ -321,7 +321,8 @@ test('recurring payment and reminder dialogs use the same compact notification s
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 
-  // The reminder dialog is still open, so verify its recurring switch directly.
+  // Enable reminder notifications first; the repeat option is disabled otherwise.
+  await page.locator('#reminderNotify + .notification-switch-track').click();
   const reminderRepeat = page.locator('#reminderNotifyRepeat');
   const reminderRepeatTrack = page.locator('.repeat-notification-row[for="reminderNotifyRepeat"]');
   await expect(reminderRepeatTrack).toBeVisible();
