@@ -287,6 +287,16 @@ test('recurring payment and reminder dialogs use the same compact notification s
     return { width: rect.width, height: rect.height };
   });
   expect(regularSize).toEqual({ width: 40, height: 23 });
+
+  // The recurring payment switch is checked while the payment dialog is open.
+  const paymentRepeat = page.locator('#regularNotifyRepeat');
+  const paymentRepeatTrack = page.locator('.repeat-notification-row[for="regularNotifyRepeat"]');
+  await expect(paymentRepeatTrack).toBeVisible();
+  await paymentRepeatTrack.click();
+  await expect(paymentRepeat).toBeChecked();
+  await paymentRepeatTrack.click();
+  await expect(paymentRepeat).not.toBeChecked();
+
   await page.locator('#regularDialog .modal-foot [data-close]').click();
 
   await page.locator('.nav-btn[data-page="reminders"]:visible').click();
@@ -310,6 +320,16 @@ test('recurring payment and reminder dialogs use the same compact notification s
   // Both native inputs remain accessible while being visually clipped behind the custom track.
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
+
+  // A one-time reminder cannot repeat; select a recurring term first.
+  await page.locator('#reminderFrequency').selectOption('Ročne');
+  const reminderRepeat = page.locator('#reminderNotifyRepeat');
+  const reminderRepeatTrack = page.locator('.repeat-notification-row[for="reminderNotifyRepeat"]');
+  await expect(reminderRepeatTrack).toBeVisible();
+  await reminderRepeatTrack.click();
+  await expect(reminderRepeat).toBeChecked();
+  await reminderRepeatTrack.click();
+  await expect(reminderRepeat).not.toBeChecked();
 });
 
 
