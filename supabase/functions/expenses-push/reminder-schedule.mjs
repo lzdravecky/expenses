@@ -30,7 +30,7 @@ function monthlyNotificationDate(notifyDate, today) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBefore = 0, today }) {
+function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBefore = 0, notifyRepeat = true, today }) {
   if (!today) return { dueDate: null, notificationDate: null };
   if (!date) {
     return {
@@ -38,7 +38,9 @@ function paymentNotificationSchedule({ date, frequency, notifyDate, notifyDaysBe
       notificationDate: monthlyNotificationDate(notifyDate, today)
     };
   }
-  const dueDate = paymentDueDate(date, frequency, today);
+  const dueDate = !notifyRepeat && date && frequency !== 'Jednorazovo'
+    ? (date >= today ? date : null)
+    : paymentDueDate(date, frequency, today);
   const daysBefore = Math.max(0, Math.min(30, Number(notifyDaysBefore) || 0));
   return {
     dueDate,
