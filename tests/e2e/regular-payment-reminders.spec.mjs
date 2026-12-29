@@ -732,6 +732,7 @@ test('custom recurring payment notification time is saved and restored', async (
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: {
+        addEventListener: () => {},
         register: async () => ({
           pushManager: {
             getSubscription: async () => ({
@@ -785,6 +786,7 @@ test('changing a recurring payment reminder date also saves its newly selected t
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: {
+        addEventListener: () => {},
         register: async () => ({
           pushManager: {
             getSubscription: async () => ({
