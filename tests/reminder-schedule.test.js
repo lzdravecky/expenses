@@ -114,13 +114,13 @@ test('one-time payment notification does not advance to a later recurring due da
 test('recurring reminder notification advances by the configured annual period', () => {
   assert.equal(reminderNotificationDate({
     notifyDate: '2026-12-20', frequency: 'Ročne', today: '2027-12-21'
-  }), '2027-12-20');
+  }), '2028-12-20');
 });
 
 test('recurring reminder notification follows multi-year term periodicity', () => {
   assert.equal(reminderNotificationDate({
     notifyDate: '2026-06-15', frequency: 'Každé 2 roky', today: '2028-06-16'
-  }), '2028-06-15');
+  }), '2030-06-15');
 });
 
 test('one-time reminder notification does not recur', () => {
