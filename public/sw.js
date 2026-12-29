@@ -35,6 +35,20 @@ self.addEventListener("notificationclick", event => {
       const clientUrl = new URL(client.url);
       if (clientUrl.origin === self.location.origin && clientUrl.pathname.startsWith(new URL(APP_SCOPE_URL).pathname)) {
         try {
+          const channel = new MessageChannel();
+          const appAcceptedLink = new Promise(resolve => {
+            const timeout = setTimeout(() => resolve(false), 1000);
+            channel.port1.onmessage = message => {
+              clearTimeout(timeout);
+              resolve(message.data?.accepted === true);
+            };
+          });
+          client.postMessage({ type: "EXPENSES_OPEN_NOTIFICATION", url: targetUrl }, [channel.port2]);
+          if (await appAcceptedLink) return client.focus();
+        } catch {
+          // Fall back to navigation when the active app cannot receive the deep link.
+        }
+        try {
           const navigatedClient = await client.navigate(targetUrl);
           if (navigatedClient) return navigatedClient.focus();
         } catch {

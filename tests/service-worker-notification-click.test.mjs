@@ -5,15 +5,35 @@ import vm from 'node:vm';
 
 const serviceWorkerSource = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 const appScope = 'https://lzdravecky.github.io/expenses/';
-const detailUrl = appScope + '?reminder=reminder-123';
+const detailUrl = appScope + '?paymentReminder=payment-123&dueDate=2026-12-28';
 
-function createNotificationClickHarness({ navigate, clients = true } = {}) {
+class MockMessageChannel {
+  constructor() {
+    let onmessage = null;
+    this.port1 = {
+      set onmessage(handler) { onmessage = handler; },
+      close() {}
+    };
+    this.port2 = {
+      postMessage(data) { onmessage?.({ data }); },
+      close() {}
+    };
+  }
+}
+
+function createNotificationClickHarness({ navigate, clients = true, appAcceptsMessage = false } = {}) {
   const listeners = new Map();
   const calls = [];
-  const focused = { focus: async () => { calls.push('focus'); return 'focused'; } };
   const existingClient = {
     url: appScope,
-    navigate: navigate || (async () => { calls.push('navigate'); return focused; }),
+    postMessage: (message, ports) => {
+      calls.push(['postMessage', message]);
+      ports?.[0]?.postMessage({ accepted: appAcceptsMessage });
+    },
+    navigate: navigate || (async url => {
+      calls.push(['navigate', url]);
+      return { focus: async () => { calls.push('focus-navigated'); return 'focused-detail'; } };
+    }),
     focus: async () => { calls.push('focus-existing'); return 'focused-existing'; }
   };
   const self = {
@@ -26,7 +46,7 @@ function createNotificationClickHarness({ navigate, clients = true } = {}) {
     addEventListener: (name, handler) => listeners.set(name, handler)
   };
 
-  vm.runInNewContext(serviceWorkerSource, { self, URL });
+  vm.runInNewContext(serviceWorkerSource, { self, URL, MessageChannel: MockMessageChannel, setTimeout, clearTimeout });
   const event = {
     notification: {
       data: { url: detailUrl },
@@ -39,16 +59,27 @@ function createNotificationClickHarness({ navigate, clients = true } = {}) {
   return { event, calls };
 }
 
-test('notification click focuses the existing app after navigating it to the reminder detail', async () => {
-  const { event, calls } = createNotificationClickHarness({
-    navigate: async url => {
-      calls.push(['navigate', url]);
-      return { focus: async () => { calls.push('focus-navigated'); return 'focused-detail'; } };
-    }
-  });
+test('notification click sends the payment deep link to an active app and focuses it', async () => {
+  const { event, calls } = createNotificationClickHarness({ appAcceptsMessage: true });
+
+  assert.equal(await event.promise, 'focused-existing');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'close',
+    ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
+    'focus-existing'
+  ]);
+});
+
+test('notification click falls back to navigation when the active app cannot accept the deep link', async () => {
+  const { event, calls } = createNotificationClickHarness({ appAcceptsMessage: false });
 
   assert.equal(await event.promise, 'focused-detail');
-  assert.deepEqual(calls, ['close', ['navigate', detailUrl], 'focus-navigated']);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'close',
+    ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
+    ['navigate', detailUrl],
+    'focus-navigated'
+  ]);
 });
 
 test('notification click opens the deep link when existing-window navigation fails', async () => {
@@ -60,7 +91,12 @@ test('notification click opens the deep link when existing-window navigation fai
   });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, ['close', 'navigate-failed', ['openWindow', detailUrl]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'close',
+    ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
+    'navigate-failed',
+    ['openWindow', detailUrl]
+  ]);
 });
 
 test('notification click opens the deep link when navigation returns no client', async () => {
@@ -72,12 +108,17 @@ test('notification click opens the deep link when navigation returns no client',
   });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, ['close', 'navigate-no-client', ['openWindow', detailUrl]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'close',
+    ['postMessage', { type: 'EXPENSES_OPEN_NOTIFICATION', url: detailUrl }],
+    'navigate-no-client',
+    ['openWindow', detailUrl]
+  ]);
 });
 
 test('notification click opens the deep link when no app window is available', async () => {
   const { event, calls } = createNotificationClickHarness({ clients: false });
 
   assert.equal(await event.promise, 'opened');
-  assert.deepEqual(calls, ['close', ['openWindow', detailUrl]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['close', ['openWindow', detailUrl]]);
 });
