@@ -36,7 +36,7 @@ async function deliverReminderToSubscriptions({
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { paymentDueDate, paymentNotificationSchedule } from "./reminder-schedule.mjs";
+import { paymentDueDate, paymentNotificationSchedule, reminderNotificationDate } from "./reminder-schedule.mjs";
 import { paymentPushReservationCutoff, paymentPushScheduleKey } from "./payment-push-reservation.mjs";
 
 const corsHeaders = {
@@ -206,12 +206,15 @@ Deno.serve(async (req: Request) => {
       const currentTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
       const nowIso = now.toISOString();
       const { data: reminders, error: remindersError } = await admin.from("regular_items")
-        .select("id,household_id,name,note,date,notify_date,notify_time")
+        .select("id,household_id,name,note,date,frequency,notify_date,notify_time,notify_repeat")
         .eq("kind", "reminder").eq("notify", true);
       if (remindersError) return json({ error: remindersError.message }, 500);
       let sent = 0;
       for (const reminder of reminders || []) {
-        if ((reminder.notify_date || reminder.date) !== today || (reminder.notify_time || "09:00") > currentTime) continue;
+        const scheduledReminderDate = reminder.notify_repeat
+          ? reminderNotificationDate({ notifyDate: reminder.notify_date || reminder.date, frequency: reminder.frequency, today })
+          : (reminder.notify_date || reminder.date);
+        if (scheduledReminderDate !== today || (reminder.notify_time || "09:00") > currentTime) continue;
         const { data: members, error: membersError } = await admin.from("household_members").select("user_id").eq("household_id", reminder.household_id);
         if (membersError) continue;
         for (const member of members || []) {
