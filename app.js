@@ -537,6 +537,7 @@ async function reloadHouseholdFromDatabase() {
   if (settingsError) throw settingsError;
   if (monthsError) throw monthsError;
   if (incomeMonthsError) throw incomeMonthsError;
+  console.log('DEBUG_PAYMENT_EVENT_ROWS', data.regular_payment_events.map(row => ({ paid_amount: row.paid_amount, paidAmount: row.paidAmount, amount: row.amount })));
   state = {
     ...structuredClone(emptyState),
     categories: data.categories.map(row => ({ id: row.id, name: row.name, budget: Number(row.budget), icon: row.icon || '▣' })),
