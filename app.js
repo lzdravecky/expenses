@@ -1747,8 +1747,8 @@ $('#markPaymentPaidBtn').onclick = async () => {
 function updateReminderRepeatHint() {
   const frequency = $('#reminderFrequency').value || 'Jednorazovo';
   const enabled = $('#reminderNotifyRepeat').checked && frequency !== 'Jednorazovo';
-  $('#reminderNotifyRepeatHint').classList.toggle('hidden', !$('#reminderNotifyRepeat').checked);
-  $('#reminderNotifyRepeatHint').textContent = enabled ? 'Opakuje sa podľa periodicity termínu: ' + frequency : 'Pre opakovanie nastav periodicitu termínu.';
+  $('#reminderNotifyRepeatHint').classList.remove('hidden');
+  $('#reminderNotifyRepeatHint').textContent = enabled ? 'Opakuje sa podľa periodicity termínu: ' + frequency : 'Na opakovanie upozornenia musí byť zvolená periodicita termínu.';
   $('#reminderNotifyRepeat').disabled = frequency === 'Jednorazovo';
   if (frequency === 'Jednorazovo') $('#reminderNotifyRepeat').checked = false;
 }

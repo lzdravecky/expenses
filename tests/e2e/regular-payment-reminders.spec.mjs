@@ -321,15 +321,24 @@ test('recurring payment and reminder dialogs use the same compact notification s
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 
+  // Keep the guidance visible whenever repeat is off, including for one-time reminders.
+  const reminderRepeatHint = page.locator('#reminderNotifyRepeatHint');
+  await expect(reminderRepeatHint).toBeVisible();
+  await expect(reminderRepeatHint).toHaveText('Na opakovanie upozornenia musí byť zvolená periodicita termínu.');
+
   // A one-time reminder cannot repeat; select a recurring term first.
   await page.locator('#reminderFrequency').selectOption('Ročne');
   const reminderRepeat = page.locator('#reminderNotifyRepeat');
   const reminderRepeatTrack = page.locator('.repeat-notification-row[for="reminderNotifyRepeat"]');
   await expect(reminderRepeatTrack).toBeVisible();
+  await expect(reminderRepeatHint).toBeVisible();
+  await expect(reminderRepeatHint).toHaveText('Na opakovanie upozornenia musí byť zvolená periodicita termínu.');
   await reminderRepeatTrack.click();
   await expect(reminderRepeat).toBeChecked();
+  await expect(reminderRepeatHint).toHaveText('Opakuje sa podľa periodicity termínu: Ročne');
   await reminderRepeatTrack.click();
   await expect(reminderRepeat).not.toBeChecked();
+  await expect(reminderRepeatHint).toHaveText('Na opakovanie upozornenia musí byť zvolená periodicita termínu.');
 });
 
 
