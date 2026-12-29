@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-  paymentNotificationSchedule
+  paymentNotificationSchedule,
+  reminderNotificationDate
 } = require('../supabase/functions/expenses-push/reminder-schedule.mjs');
 const {
   PAYMENT_PUSH_RESERVATION_TTL_MS,
@@ -100,4 +101,30 @@ test('payment push idempotency key changes when its notification schedule change
     paymentPushScheduleKey({ notify_date: null, notify_days_before: null, notify_time: null }),
     'date=automatic|days=0|time=09:00'
   );
+});
+
+test('one-time payment notification does not advance to a later recurring due date', () => {
+  const schedule = paymentNotificationSchedule({
+    date: '2026-12-30', frequency: 'Mesačne', notifyDaysBefore: 1,
+    notifyRepeat: false, today: '2027-01-02'
+  });
+  assert.deepEqual(schedule, { dueDate: null, notificationDate: null });
+});
+
+test('recurring reminder notification advances by the configured annual period', () => {
+  assert.equal(reminderNotificationDate({
+    notifyDate: '2026-12-20', frequency: 'Ročne', today: '2027-12-21'
+  }), '2027-12-20');
+});
+
+test('recurring reminder notification follows multi-year term periodicity', () => {
+  assert.equal(reminderNotificationDate({
+    notifyDate: '2026-06-15', frequency: 'Každé 2 roky', today: '2028-06-16'
+  }), '2028-06-15');
+});
+
+test('one-time reminder notification does not recur', () => {
+  assert.equal(reminderNotificationDate({
+    notifyDate: '2026-06-15', frequency: 'Jednorazovo', today: '2028-06-16'
+  }), '2026-06-15');
 });
