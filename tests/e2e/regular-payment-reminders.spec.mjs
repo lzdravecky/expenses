@@ -1143,7 +1143,7 @@ test('recurring payment detail keeps five recent payments and opens the complete
   await page.locator('#openRegularPaymentHistoryBtn').click();
   await expect(page.locator('#regularPaymentHistoryDialog')).toBeVisible();
   await expect(page.locator('#regularPaymentHistoryList .regular-payment-history-entry')).toHaveCount(6);
-  await page.locator('#regularPaymentHistoryDialog [data-close]').first().click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('#regularPaymentHistoryDialog')).not.toBeVisible();
 });
 
