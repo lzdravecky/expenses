@@ -321,9 +321,7 @@ test('recurring payment and reminder dialogs use the same compact notification s
   expect(regularInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
   expect(reminderInputStyle).toEqual({ width: '1px', height: '1px', clipPath: 'inset(50%)' });
 
-  await page.locator('#regularDialog .modal-foot [data-close]').click();
-  await page.locator('.nav-btn[data-page="reminders"]:visible').click();
-  await page.locator('#addReminderBtn').click();
+  // The reminder dialog is still open, so verify its recurring switch directly.
   const reminderRepeat = page.locator('#reminderNotifyRepeat');
   const reminderRepeatTrack = page.locator('.repeat-notification-row[for="reminderNotifyRepeat"]');
   await expect(reminderRepeatTrack).toBeVisible();
