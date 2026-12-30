@@ -1125,12 +1125,12 @@ test('recurring payment detail keeps five recent payments and opens the complete
       notify: false
     }],
     paymentEvents: [
-      { id: 'history-1', regular_item_id: 'payment-history', due_date: '2026-07-30', paid_at: '2026-07-30T10:00:00.000Z', paid_amount: 25, paidAmount: 25, amount: 25 },
-      { id: 'history-2', regular_item_id: 'payment-history', due_date: '2026-08-30', paid_at: '2026-08-30T10:00:00.000Z', paid_amount: 25, paidAmount: 25, amount: 25 },
-      { id: 'history-3', regular_item_id: 'payment-history', due_date: '2026-09-30', paid_at: '2026-09-30T10:00:00.000Z', paid_amount: 26, paidAmount: 26, amount: 26 },
-      { id: 'history-4', regular_item_id: 'payment-history', due_date: '2026-10-30', paid_at: '2026-10-30T10:00:00.000Z', paid_amount: 27, paidAmount: 27, amount: 27 },
-      { id: 'history-5', regular_item_id: 'payment-history', due_date: '2026-11-30', paid_at: '2026-11-30T10:00:00.000Z', paid_amount: 29, paidAmount: 29, amount: 29 },
-      { id: 'history-6', regular_item_id: 'payment-history', due_date: '2026-12-30', paid_at: '2026-12-29T10:00:00.000Z', paid_amount: 29, paidAmount: 29, amount: 29 }
+      { id: 'history-1', regular_item_id: 'payment-history', due_date: '2026-07-30', paid_at: '2026-07-30T10:00:00.000Z', paid_amount: 25 },
+      { id: 'history-2', regular_item_id: 'payment-history', due_date: '2026-08-30', paid_at: '2026-08-30T10:00:00.000Z', paid_amount: 25 },
+      { id: 'history-3', regular_item_id: 'payment-history', due_date: '2026-09-30', paid_at: '2026-09-30T10:00:00.000Z', paid_amount: 26 },
+      { id: 'history-4', regular_item_id: 'payment-history', due_date: '2026-10-30', paid_at: '2026-10-30T10:00:00.000Z', paid_amount: 27 },
+      { id: 'history-5', regular_item_id: 'payment-history', due_date: '2026-11-30', paid_at: '2026-11-30T10:00:00.000Z', paid_amount: 29 },
+      { id: 'history-6', regular_item_id: 'payment-history', due_date: '2026-12-30', paid_at: '2026-12-29T10:00:00.000Z', paid_amount: 29 }
     ]
   });
 
@@ -1143,6 +1143,8 @@ test('recurring payment detail keeps five recent payments and opens the complete
   await page.locator('#openRegularPaymentHistoryBtn').click();
   await expect(page.locator('#regularPaymentHistoryDialog')).toBeVisible();
   await expect(page.locator('#regularPaymentHistoryList .regular-payment-history-entry')).toHaveCount(6);
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('25,00');
+  await expect(page.locator('#regularPaymentHistoryList')).toContainText('26,00');
   await page.keyboard.press('Escape');
   await expect(page.locator('#regularPaymentHistoryDialog')).not.toBeVisible();
 });
