@@ -55,7 +55,7 @@ test('recurring payment rows open a detail page with payment and reminder action
     session: { access_token: 'test-token', user: { id: 'user-1', email: 'owner@example.com' } },
     regularItems: [{
       id: 'payment-1', name: 'Netflix', amount: 9.49, frequency: 'Mesačne',
-      date: '2026-12-30', kind: 'payment', include: true, note: '',
+      date: '2027-01-30', kind: 'payment', include: true, note: '',
       notify: true, notify_date: null, notify_time: '17:39', notify_days_before: 2
     }]
   });
@@ -67,9 +67,9 @@ test('recurring payment rows open a detail page with payment and reminder action
   await expect(page.locator('#regularDetailPage')).toHaveClass(/active/);
   await expect(page.locator('#regularDetailName')).toHaveText('Netflix');
   await expect(page.locator('#regularDetailAmount')).toHaveText(/9,49/);
-  await expect(page.locator('#regularDetailDue')).toHaveText('30.12.2026');
+  await expect(page.locator('#regularDetailDue')).toHaveText('30.01.2027');
   await expect(page.locator('#regularDetailNotifyState')).toHaveText('Zapnuté');
-  await expect(page.locator('#regularDetailNotifyDescription')).toHaveText('Upozornenie 28.12.2026 o 17:39.');
+  await expect(page.locator('#regularDetailNotifyDescription')).toHaveText('Upozornenie 28.01.2027 o 17:39.');
   await page.locator('#regularDetailBack').click();
   const paymentRow = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
   const paymentAlignment = await paymentRow.evaluate(element => {
@@ -254,7 +254,7 @@ test('editing a recurring payment preserves its saved anchor date after a paid o
   await expect(page.locator('#regularDetailPaidBtn')).toHaveText('Označiť ako nezaplatené');
   await page.locator('#regularDetailPaidBtn').click();
   const row = page.locator('#regularList .regular-payment-row').filter({ hasText: 'Netflix' });
-  await expect(row).toContainText('30.12.2026');
+  await expect(row).toContainText('30.01.2027');
   await expect(row).not.toContainText('Zaplatené');
 });
 
@@ -949,7 +949,7 @@ test('disabling a recurring payment reminder clears its snooze label and resets 
       name: 'Netflix',
       amount: 9.49,
       frequency: 'Mesačne',
-      date: '2026-12-30',
+      date: '2027-01-30',
       kind: 'payment',
       include: true,
       note: '',
@@ -960,8 +960,8 @@ test('disabling a recurring payment reminder clears its snooze label and resets 
     paymentEvents: [{
       id: 'event-snoozed',
       regular_item_id: 'payment-disable-snooze',
-      due_date: '2026-12-30',
-      snoozed_until: '2026-12-28T18:00:00.000Z',
+      due_date: '2027-01-30',
+      snoozed_until: '2027-01-02T18:00:00.000Z',
       snooze_count: 2,
       paid_at: null,
       paid_by: null
