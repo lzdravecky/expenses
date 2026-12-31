@@ -72,6 +72,8 @@ test('main module dialogs open and close without browser errors', async ({ page 
     await page.locator(item.navigate).click();
     await page.locator(item.open).click();
     await expect(page.locator(item.dialog)).toBeVisible();
+    await expect(page.locator(item.dialog)).toBeFocused();
+    await expect(page.locator(item.dialog + ' input, ' + item.dialog + ' select, ' + item.dialog + ' textarea').first()).not.toBeFocused();
     await page.locator(item.dialog + ' .modal-foot [data-close]').click();
     await expect(page.locator(item.dialog)).not.toBeVisible();
   }
@@ -162,6 +164,52 @@ test('monthly incomes are copied as an unconfirmed draft and only count after co
   await expect(page.locator('#incomeTotalSettings')).toContainText('0');
   await page.locator('#confirmIncomeMonthBtn').click();
   await expect(page.locator('#incomeTotalSettings')).toContainText('120');
+
+  expect(errors).toEqual([]);
+});
+
+
+test('savings contribution comment is shown in the movement detail', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await page.locator('#savingsList [data-edit-saving="saving-2"]').click();
+  await page.locator('#savingContributionBtn').click();
+  await expect(page.locator('#savingContributionDialog')).toBeVisible();
+  await expect(page.locator('#savingContributionDialog')).toBeFocused();
+  await expect(page.locator('#savingContributionAmount')).not.toBeFocused();
+
+  await page.locator('#savingContributionAmount').fill('42.50');
+  await page.locator('#savingContributionNote').fill('Mesačný nákup ETF');
+  await page.locator('#savingContributionForm button[type="submit"]').click();
+  await expect(page.locator('#savingContributionDialog')).not.toBeVisible();
+
+  await page.locator('#savingsList [data-edit-saving="saving-2"]').click();
+  await page.locator('#savingReportBtn').click();
+  await expect(page.locator('#savingReportDialog')).toBeVisible();
+  await page.locator('#savingReportContent [data-saving-entry]').first().click();
+
+  await expect(page.locator('#savingEntryDialog')).toBeVisible();
+  await expect(page.locator('#savingEntryNoteWrap')).toBeVisible();
+  await expect(page.locator('#savingEntryNote')).toHaveText('Mesačný nákup ETF');
+  expect(errors).toEqual([]);
+});
+
+test('saving transfer and withdrawal dialogs do not open native controls automatically', async ({ page }) => {
+  const errors = await openAuthenticatedApp(page);
+
+  await page.locator('.nav-btn[data-page="savings"]').click();
+  await page.locator('#savingsList [data-edit-saving="saving-2"]').click();
+  await page.locator('#savingTransferBtn').click();
+  await expect(page.locator('#savingTransferDialog')).toBeVisible();
+  await expect(page.locator('#savingTransferDialog')).toBeFocused();
+  await expect(page.locator('#savingTransferDestination')).not.toBeFocused();
+
+  await page.locator('#savingTransferDialog [data-close]').click();
+  await page.locator('#savingWithdrawBtn').click();
+  await expect(page.locator('#savingWithdrawDialog')).toBeVisible();
+  await expect(page.locator('#savingWithdrawDialog')).toBeFocused();
+  await expect(page.locator('#savingWithdrawAmount')).not.toBeFocused();
 
   expect(errors).toEqual([]);
 });
