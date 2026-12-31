@@ -205,7 +205,7 @@ test('saving transfer and withdrawal dialogs do not open native controls automat
   await expect(page.locator('#savingTransferDialog')).toBeFocused();
   await expect(page.locator('#savingTransferDestination')).not.toBeFocused();
 
-  await page.locator('#savingTransferDialog [data-close]').first().click();
+  await page.locator('#savingTransferForm .modal-foot [data-close]').click();
   await page.locator('#savingWithdrawBtn').click();
   await expect(page.locator('#savingWithdrawDialog')).toBeVisible();
   await expect(page.locator('#savingWithdrawDialog')).toBeFocused();
