@@ -1606,17 +1606,16 @@ function esc(value) {
 }
 function showDialog(selector) {
   const dialog = $(selector);
-  if (['#regularDialog', '#reminderDialog', '#savingDialog'].includes(selector)) {
-    // Keep the dialog itself focused on open so mobile browsers do not
-    // automatically focus the first input and raise the on-screen keyboard.
-    const form = dialog.querySelector('form');
-    if (form) form.inert = true;
+  // Keep every dialog itself focused on open. Otherwise iOS Safari can
+  // autofocus the first input/select and immediately open its keyboard or picker.
+  const forms = [...dialog.querySelectorAll('form')];
+  forms.forEach(form => { form.inert = true; });
+  try {
     dialog.showModal();
-    if (form) form.inert = false;
-    dialog.focus({ preventScroll: true });
-    return;
+  } finally {
+    forms.forEach(form => { form.inert = false; });
   }
-  dialog.showModal();
+  dialog.focus({ preventScroll: true });
 }
 function closeDialogs() { $$('dialog').forEach(dialog => dialog.close()); }
 function setMoneyInput(input, value) {
@@ -1869,6 +1868,7 @@ $('#savingContributionBtn').onclick=()=>{
  input.value=monthName(currentMonth).replace(/^./,letter=>letter.toLocaleUpperCase('sk-SK'));
  $('#savingContributionSource').textContent='Fond: '+saving.name;
  $('#savingContributionAmount').value='';
+ $('#savingContributionNote').value='';
  $('#savingContributionError').textContent='';
  showDialog('#savingContributionDialog');
 };
@@ -1877,12 +1877,13 @@ $('#savingContributionForm').onsubmit=event=>{
  const saving=state.savings.find(row=>row.id===editingSavingId);
  const month=$('#savingContributionMonth').dataset.monthKey||'';
  const amount=Math.round((Number($('#savingContributionAmount').value)||0)*100)/100;
+ const note=$('#savingContributionNote').value.trim();
  if(!saving||!/^\d{4}-\d{2}$/.test(month)||!Number.isFinite(amount)||amount<=0){
   $('#savingContributionError').textContent='Vyber mesiac a zadaj platnú sumu vkladu.';
   return;
  }
  saving.contributions ||= [];
- saving.contributions.push({id:uid(),month,amount,type:'contribution',createdAt:new Date().toISOString()});
+ saving.contributions.push({id:uid(),month,amount,type:'contribution',note,createdAt:new Date().toISOString()});
  closeDialogs();
  save();
 };
@@ -2432,6 +2433,8 @@ $('#savingReportBtn').onclick=()=>{
    $('#savingEntryRelated').textContent=related?.name||'Názov fondu nie je dostupný';
    $('#savingEntryPurposeWrap').classList.toggle('hidden',!isWithdrawal);
    $('#savingEntryPurpose').textContent=entry.note||'Účel nie je evidovaný';
+   $('#savingEntryNoteWrap').classList.toggle('hidden',isWithdrawal||!entry.note?.trim());
+   $('#savingEntryNote').textContent=entry.note||'';
    showDialog('#savingEntryDialog');
   });
   const showMore=$('#savingReportShowMore');
